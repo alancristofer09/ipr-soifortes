@@ -1,1 +1,39 @@
-const CACHE='ipr-soifortes-shell-v1';const FILES=['./','./index.html','./styles.css','./manifest.webmanifest'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))))});
+const CACHE='ipr-soifortes-shell-v2';
+const FILES=['./','./index.html','./styles.css','./manifest.webmanifest'];
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
+  self.skipWaiting();
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith('ipr-soifortes-shell-')&&key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+  event.respondWith((async()=>{
+    const isAppFile=request.mode==='navigate'||/\.(html|js|css|webmanifest)$/.test(url.pathname);
+    if(isAppFile){
+      try{
+        const response=await fetch(request,{cache:'no-store'});
+        if(response.ok&&url.pathname.endsWith('.html')){
+          const cache=await caches.open(CACHE);
+          cache.put(request,response.clone());
+        }
+        return response;
+      }catch(error){
+        return (await caches.match(request))||(await caches.match('./index.html'));
+      }
+    }
+    const cached=await caches.match(request);
+    if(cached)return cached;
+    const response=await fetch(request);
+    if(response.ok){const cache=await caches.open(CACHE);cache.put(request,response.clone());}
+    return response;
+  })());
+});
