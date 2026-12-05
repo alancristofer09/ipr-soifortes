@@ -51,6 +51,7 @@
         <button class="nav-tab active" data-view="overview">Visão geral</button>
         <button class="nav-tab" data-view="participants">Participantes</button>
         <button class="nav-tab" data-view="groups">Grupos e equipes</button>
+        <button class="nav-tab" data-view="sessions">Agenda e chamada</button>
       </nav>
       <section id="overview-section" class="admin-section">
         <div class="content-grid">
@@ -78,6 +79,36 @@
           <form id="group-form" class="panel management-form"><h3>Novo grupo</h3><label for="group-name">Nome do grupo</label><input id="group-name" required maxlength="80" placeholder="Ex.: Louvor, Intercessão…"><label for="group-description">Descrição (opcional)</label><textarea id="group-description" rows="3" maxlength="300" placeholder="Uma breve descrição"></textarea><button class="primary" type="submit">Criar grupo <span>＋</span></button><p id="group-message" class="message" role="status"></p></form>
           <section class="panel management-list"><div class="section-heading"><h3>Grupos cadastrados</h3><button id="refresh-groups" class="secondary small-button" type="button">Atualizar</button></div><div id="groups-list" class="empty-state">Carregando…</div></section>
         </div>
+      <section id="sessions-section" class="admin-section" hidden>
+        <div class="section-heading page-section-heading"><div><span class="eyebrow">ENCONTROS</span><h2>Agenda e chamada</h2><p class="muted">Crie encontros únicos ou recorrentes e registre a presença de cada participante.</p></div></div>
+        <div class="management-grid">
+          <form id="session-form" class="panel management-form">
+            <h3>Novo encontro</h3>
+            <label for="session-title">Título</label><input id="session-title" required maxlength="140" placeholder="Ex.: Estudo de sexta-feira">
+            <label for="session-group">Grupo / público</label><select id="session-group" required><option value="">Selecione um grupo</option></select>
+            <label for="session-date">Data</label><input id="session-date" type="date" required>
+            <label for="session-time">Horário</label><input id="session-time" type="time" value="19:30" required>
+            <label for="session-description">Descrição (opcional)</label><textarea id="session-description" rows="3" maxlength="1000" placeholder="Local, tema ou orientações"></textarea>
+            <label for="session-repeat">Repetição</label><select id="session-repeat"><option value="0">Encontro único</option><option value="7">Toda semana</option><option value="14">A cada 2 semanas</option></select>
+            <p class="helper-note">Encontros recorrentes são gerados para até 12 meses à frente. Ao interromper a série, o histórico passado permanece.</p>
+            <button class="primary" type="submit">Salvar encontro <span>＋</span></button><p id="session-message" class="message" role="status"></p>
+          </form>
+          <section class="panel management-list"><div class="section-heading"><h3>Próximos encontros</h3><button id="refresh-sessions" class="secondary small-button" type="button">Atualizar</button></div><div id="sessions-list" class="empty-state">Carregando…</div><div class="section-heading" style="margin-top:22px"><h3>Repetições ativas</h3></div><div id="series-list" class="empty-state">Carregando…</div></section>
+        </div>
+        <section id="attendance-panel" class="panel attendance-panel" hidden>
+          <div class="section-heading"><div><span class="eyebrow">REGISTRO PRIVADO</span><h3 id="attendance-title">Chamada do encontro</h3></div><button id="close-attendance" class="secondary small-button" type="button">Fechar</button></div>
+          <p id="attendance-meta" class="muted"></p>
+          <div class="attendance-summary" id="attendance-summary"></div>
+          <div id="attendance-list" class="attendance-list"></div>
+          <button id="save-attendance" class="primary" type="button">Salvar chamada</button>
+          <p id="attendance-message" class="message" role="status"></p>
+        </section>
+        <section class="panel attendance-history">
+          <div class="section-heading"><h3>Resumo de frequência</h3><button id="refresh-attendance-history" class="secondary small-button" type="button">Atualizar</button></div>
+          <p class="helper-note">Visível somente para a liderança. Não é exibido aos participantes.</p>
+          <div id="attendance-history-list" class="empty-state">Carregando histórico…</div>
+        </section>
+      </section>
       </section>
     </section>
   </main>
