@@ -140,3 +140,25 @@ button{font-size:14px}
 .ai-actions .message{margin:0;flex:1;min-width:180px}
 #ai-generate:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.ai-studio{padding:18px}.ai-controls{grid-template-columns:1fr}.ai-controls .ai-wide{grid-column:auto}.ai-studio-heading{gap:8px}}
+
+/* Cadastro de participantes: edição rápida, atividades e preferências */
+.participant-card{align-items:flex-start}
+.participant-card .session-actions{flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+.participant-notify-control{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #e7e1ed;border-radius:9px;background:#faf9fc;color:#5c5870;font-size:11px;font-weight:650;white-space:nowrap}
+.participant-notify-control input{width:16px;height:16px;min-height:16px;accent-color:#8c6ab7}
+.activity-picker{margin:12px 0;padding:14px;border:1px solid #e8e1ef;border-radius:13px;background:#fcfaff}
+.activity-picker>strong,.participant-inline-panel>strong{display:block;margin-bottom:5px;color:#353047}
+.activity-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.activity-check{display:flex;align-items:center;gap:7px;padding:8px 9px;border:1px solid #e8e2ed;border-radius:9px;background:#fff;color:#514b60;font-size:12px}
+.activity-check input{width:16px;height:16px;min-height:16px;accent-color:#8c6ab7}
+.add-activity-inline{display:flex;gap:8px;margin-top:10px}
+.add-activity-inline input{flex:1;min-width:0}
+.participant-inline-panel,.participant-code-inline{width:100%;margin-top:10px;padding:12px;border-radius:11px;background:#f7f3fb;border:1px solid #e8e0f0}
+.participant-code-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffaf0;border-color:#f0e4c8}
+.participant-code-value{font-size:20px;letter-spacing:3px;color:#5b4381}
+.participant-birthday{font-size:12px;color:#6b6076}
+@media(max-width:760px){
+ .participant-card{display:block}
+ .participant-card .session-actions{max-width:none;justify-content:flex-start;margin-top:12px}
+ .activity-check-grid{grid-template-columns:1fr 1fr}
+}
