@@ -70,7 +70,20 @@ async function loadParticipants(){
   const category=p.participant_type==='child'?'Criança':p.participant_type==='youth'?'Jovem':'Sem classificação';
   const access=codeIds.has(p.id)?'Código ativo':'Sem acesso ao app';
   const detail=category+' · '+gs+' · '+access+(p.guardian_name?' · Responsável: '+p.guardian_name:'');
+  const typeSelect=el('select','small-button');
+  typeSelect.add(new Option('Classificar…',''));
+  typeSelect.add(new Option('Criança','child'));
+  typeSelect.add(new Option('Jovem','youth'));
+  typeSelect.value=p.participant_type||'';
+  typeSelect.setAttribute('aria-label','Classificar '+p.display_name);
+  typeSelect.addEventListener('change',async()=>{
+   if(!typeSelect.value)return;
+   const {error}=await db.from('participants').update({participant_type:typeSelect.value}).eq('id',p.id);
+   if(error){alert(error.message);typeSelect.value=p.participant_type||'';return}
+   await loadParticipants();await dashboard();
+  });
   item(box,p.display_name,detail,[
+   typeSelect,
    btn(codeIds.has(p.id)?'Gerar novo código':'Gerar código',async()=>{
     try{
      const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
