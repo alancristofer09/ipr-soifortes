@@ -21,9 +21,15 @@ async function showAdmin(user){
 async function count(table){const {count,error}=await db.from(table).select('id',{count:'exact',head:true});if(error)throw error;return count||0}
 async function dashboard(){
  try{
- const [p,g,s]=await Promise.all([db.from('participants').select('id',{count:'exact',head:true}).eq('active',true),db.from('groups').select('id',{count:'exact',head:true}).eq('active',true),db.from('study_sessions').select('id',{count:'exact',head:true}).eq('status','scheduled').gte('starts_at',new Date().toISOString())]);
- if(p.error||g.error||s.error)throw p.error||g.error||s.error;
- $('count-participants').textContent=p.count??0;$('count-groups').textContent=g.count??0;$('count-sessions').textContent=s.count??0;
+ const [p,ch,yo,g,s]=await Promise.all([
+ db.from('participants').select('id',{count:'exact',head:true}).eq('active',true),
+ db.from('participants').select('id',{count:'exact',head:true}).eq('active',true).eq('participant_type','child'),
+ db.from('participants').select('id',{count:'exact',head:true}).eq('active',true).eq('participant_type','youth'),
+ db.from('groups').select('id',{count:'exact',head:true}).eq('active',true),
+ db.from('study_sessions').select('id',{count:'exact',head:true}).eq('status','scheduled').gte('starts_at',new Date().toISOString())
+ ]);
+ if(p.error||ch.error||yo.error||g.error||s.error)throw p.error||ch.error||yo.error||g.error||s.error;
+ $('count-participants').textContent=p.count??0;$('count-children').textContent=ch.count??0;$('count-youth').textContent=yo.count??0;$('count-groups').textContent=g.count??0;$('count-sessions').textContent=s.count??0;
  const {data,error}=await db.from('announcements').select('id,title,body,priority,created_at').eq('published',true).order('created_at',{ascending:false}).limit(5);if(error)throw error;
  const box=$('overview-announcements');box.replaceChildren();if(!data.length)box.textContent='Nenhum aviso publicado.';
  data.forEach(a=>{const n=el('article','announcement'),t=el('strong','',a.title),p=el('p','',a.body),sm=el('small','',(a.priority==='urgent'?'URGENTE':a.priority==='important'?'IMPORTANTE':'AVISO')+' • '+new Date(a.created_at).toLocaleDateString('pt-BR'));n.append(t,p,sm);box.append(n)});
@@ -48,13 +54,35 @@ async function loadGroups(){
  data.forEach(g=>item(box,g.name,g.description||'Sem descrição',[btn('Desativar',async()=>{if(!confirm('Desativar este grupo?'))return;const {error}=await db.from('groups').update({active:false}).eq('id',g.id);if(error)return alert(error.message);await loadGroups();await dashboard()})]));
 }
 async function loadParticipants(){
- const {data,error}=await db.from('participants').select('id,display_name,guardian_name,guardian_contact,active').eq('active',true).order('display_name').limit(500);if(error)throw error;
- const [{data:links,error:le},{data:groups,error:ge}]=await Promise.all([db.from('participant_groups').select('participant_id,group_id'),db.from('groups').select('id,name').eq('active',true)]);if(le||ge)throw le||ge;
- const names=new Map(groups.map(g=>[g.id,g.name])),box=$('participants-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum participante cadastrado.';
- data.forEach(p=>{const gs=links.filter(x=>x.participant_id===p.id).map(x=>names.get(x.group_id)).filter(Boolean).join(', ')||'Sem grupo';item(box,p.display_name,gs+' · '+(p.guardian_name||'Sem responsável'),[
- btn('Novo código',async()=>{try{const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível gerar o código.');$('new-code-box').hidden=false;$('new-code').textContent=data.code;msg('participant-message','Novo código gerado para '+p.display_name+'.')}catch(e){alert(e.message)}}),
- btn('Desativar',async()=>{if(!confirm('Desativar '+p.display_name+'?'))return;const {error}=await db.from('participants').update({active:false}).eq('id',p.id);if(error)return alert(error.message);await loadParticipants();await dashboard()})
- ])});
+ const {data,error}=await db.from('participants').select('id,display_name,guardian_name,guardian_contact,active,participant_type,auth_user_id').eq('active',true).order('display_name').limit(500);if(error)throw error;
+ const ids=data.map(p=>p.id);
+ const [{data:links,error:le},{data:groups,error:ge},{data:codes,error:ce}]=await Promise.all([
+  db.from('participant_groups').select('participant_id,group_id'),
+  db.from('groups').select('id,name').eq('active',true),
+  ids.length?db.from('participant_access_codes').select('participant_id,active').in('participant_id',ids).eq('active',true):Promise.resolve({data:[],error:null})
+ ]);
+ if(le||ge||ce)throw le||ge||ce;
+ const names=new Map(groups.map(g=>[g.id,g.name])),codeIds=new Set((codes||[]).map(x=>x.participant_id)),box=$('participants-list');
+ box.replaceChildren();
+ if(!data.length)box.textContent='Nenhuma pessoa cadastrada ainda.';
+ data.forEach(p=>{
+  const gs=links.filter(x=>x.participant_id===p.id).map(x=>names.get(x.group_id)).filter(Boolean).join(', ')||'Sem grupo';
+  const category=p.participant_type==='child'?'Criança':p.participant_type==='youth'?'Jovem':'Sem classificação';
+  const access=codeIds.has(p.id)?'Código ativo':'Sem acesso ao app';
+  const detail=category+' · '+gs+' · '+access+(p.guardian_name?' · Responsável: '+p.guardian_name:'');
+  item(box,p.display_name,detail,[
+   btn(codeIds.has(p.id)?'Gerar novo código':'Gerar código',async()=>{
+    try{
+     const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
+     if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível gerar o código.');
+     $('new-code-box').hidden=false;$('new-code').textContent=data.code;
+     msg('participant-message','Código gerado para '+p.display_name+'. Entregue diretamente à pessoa ou responsável.');
+     await loadParticipants();
+    }catch(e){alert(e.message)}
+   }),
+   btn('Desativar',async()=>{if(!confirm('Desativar '+p.display_name+'?'))return;const {error}=await db.from('participants').update({active:false}).eq('id',p.id);if(error)return alert(error.message);await loadParticipants();await dashboard()})
+  ]);
+ });
 }
 async function loadSessions(){
  const {data:groups,error:ge}=await db.from('groups').select('id,name').eq('active',true);if(ge)throw ge;
@@ -110,7 +138,32 @@ async function loadContacts(){
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;msg('login-message','Entrando…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showAdmin(data.user)}catch(err){msg('login-message',err.message)}finally{b.disabled=false}});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();state.staff=null;$('dashboard-view').hidden=true;$('login-view').hidden=false});
-$('participant-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{const user=await currentUser(),{data,error}=await db.from('participants').insert({display_name:$('participant-name').value.trim(),guardian_name:$('participant-guardian').value.trim()||null,guardian_contact:$('participant-contact').value.trim()||null}).select('id').single();if(error)throw error;const group=$('participant-group').value;if(group){const {error}=await db.from('participant_groups').insert({participant_id:data.id,group_id:group});if(error)throw error}const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});if(ce)throw ce;if(!code?.success)throw new Error(code?.error||'Cadastro criado, mas não foi possível gerar o código.');$('new-code-box').hidden=false;$('new-code').textContent=code.code;e.currentTarget.reset();msg('participant-message','Cadastro concluído. Entregue o código ao participante.');await loadParticipants();await dashboard()}catch(err){msg('participant-message',err.message)}finally{b.disabled=false}});
+$('participant-form').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,b=form.querySelector('button');b.disabled=true;
+ try{
+  const {data,error}=await db.from('participants').insert({
+   display_name:$('participant-name').value.trim(),
+   participant_type:$('participant-type').value,
+   birth_date:$('participant-birth').value||null,
+   guardian_name:$('participant-guardian').value.trim()||null,
+   guardian_contact:$('participant-contact').value.trim()||null
+  }).select('id').single();
+  if(error)throw error;
+  const group=$('participant-group').value;
+  if(group){const {error}=await db.from('participant_groups').insert({participant_id:data.id,group_id:group});if(error)throw error}
+  $('new-code-box').hidden=true;
+  if($('participant-create-access').checked){
+   const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});
+   if(ce)throw ce;if(!code?.success)throw new Error(code?.error||'Cadastro salvo, mas não foi possível gerar o código.');
+   $('new-code-box').hidden=false;$('new-code').textContent=code.code;
+   msg('participant-message','Cadastro salvo e código gerado. Entregue-o diretamente ao participante.');
+  }else{
+   msg('participant-message','Cadastro salvo sem acesso ao app. Você poderá gerar um código depois.');
+  }
+  form.reset();await loadParticipants();await dashboard();
+ }catch(err){msg('participant-message',err.message)}
+ finally{b.disabled=false}
+});
 $('copy-code').addEventListener('click',()=>navigator.clipboard.writeText($('new-code').textContent).then(()=>msg('participant-message','Código copiado.')));
 $('group-form').addEventListener('submit',async e=>{e.preventDefault();try{const {error}=await db.from('groups').insert({name:$('group-name').value.trim(),description:$('group-description').value.trim()||null});if(error)throw error;e.currentTarget.reset();msg('group-message','Grupo criado.');await loadGroups();await dashboard()}catch(x){msg('group-message',x.message)}});
 $('refresh-groups').addEventListener('click',()=>loadGroups().catch(e=>alert(e.message)));$('refresh-participants').addEventListener('click',()=>loadParticipants().catch(e=>alert(e.message)));
