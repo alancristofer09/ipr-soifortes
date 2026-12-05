@@ -197,6 +197,46 @@ $('close-attendance').addEventListener('click',()=>{$('attendance-panel').hidden
 $('save-attendance').addEventListener('click',async()=>{if(!state.attendance)return;try{const user=await currentUser(),rows=[...document.querySelectorAll('#attendance-list select')].map(s=>({session_id:state.attendance.id,participant_id:s.dataset.pid,status:s.value,recorded_by:user.id}));if(!rows.length)throw new Error('Não há participantes nesta chamada.');const {error}=await db.from('attendance_records').upsert(rows,{onConflict:'session_id,participant_id'});if(error)throw error;msg('attendance-message','Chamada salva com sucesso.');await loadAttendanceHistory()}catch(e){msg('attendance-message',e.message)}});
 $('announcement-audience').addEventListener('change',()=>loadTargets().catch(e=>alert(e.message)));
 $('announcement-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),audience=$('announcement-audience').value,targets=[...$('announcement-targets').querySelectorAll('input:checked')].map(x=>x.value);if(['groups','participants'].includes(audience)&&!targets.length)throw new Error('Selecione pelo menos um destinatário.');const {data,error}=await db.from('announcements').insert({title:$('announcement-title').value.trim(),body:$('announcement-body').value.trim(),priority:$('announcement-priority').value,audience,published:$('announcement-publish').value==='true',publish_at:$('announcement-schedule').value?new Date($('announcement-schedule').value).toISOString():null,created_by:user.id}).select('id').single();if(error)throw error;if(audience==='groups'){const {error}=await db.from('announcement_group_targets').insert(targets.map(group_id=>({announcement_id:data.id,group_id})));if(error)throw error}if(audience==='participants'){const {error}=await db.from('announcement_participant_targets').insert(targets.map(participant_id=>({announcement_id:data.id,participant_id})));if(error)throw error}e.currentTarget.reset();$('announcement-targets').replaceChildren();msg('announcement-message','Aviso salvo.');await loadAnnouncements();await dashboard()}catch(x){msg('announcement-message',x.message)}});
+async function generateSpiritualDraft(){
+ const button=$('ai-generate'),status=$('ai-status');
+ const theme=$('ai-theme').value.trim();
+ const model=$('ai-model').value.trim();
+ const endpoint=$('ai-endpoint').value.trim().replace(/\\/$/,'');
+ const type=$('ai-content-type').value;
+ const audience=$('ai-audience').value;
+ if(!theme){msg('ai-status','Digite um tema para orientar a criação.');$('ai-theme').focus();return}
+ if(!model){msg('ai-status','Informe o nome do modelo instalado no Ollama.');return}
+ let localUrl;
+ try{localUrl=new URL(endpoint);if(!['localhost','127.0.0.1'].includes(localUrl.hostname))throw new Error('Por segurança, a IA deve apontar para o Ollama deste computador (localhost).')}
+ catch(e){msg('ai-status',e.message||'Endereço local inválido.');return}
+ button.disabled=true;button.textContent='Preparando conteúdo…';msg('ai-status','Conectando ao Ollama neste computador…');
+ const labels={devotional:'devocional cristão',study:'estudo bíblico',video:'pauta de recomendação de vídeo',bible_reading:'plano de leitura bíblica',sermon:'roteiro de mensagem'};
+ const systemPrompt=`Você é um assistente editorial cristão da IPR SOIFORTES. Produza material em português brasileiro, claro, acolhedor, bíblico e adequado ao público informado. Não substitua a Bíblia nem a liderança pastoral. Não invente versículos, citações, autores, estatísticas, vídeos, canais ou URLs. Quando não tiver certeza de uma referência bíblica, escolha uma referência conhecida e peça conferência da liderança. Evite aconselhamento clínico e promessas espirituais simplistas. Não trate temas controversos como consenso; sinalize para revisão pastoral. Responda SOMENTE JSON válido, sem markdown, com as chaves: title, summary, body, reference, search_query. Todas devem ser strings. Para devocional: body com leitura/reflexão, aplicação prática e oração curta. Para estudo: body com objetivo, texto bíblico para leitura, introdução, 3 pontos, perguntas para conversa e aplicação. Para plano de leitura: body com dias, passagens e uma pergunta breve por dia. Para roteiro de mensagem: body com tema, texto-base, introdução, pontos, aplicação e conclusão. Para vídeo: NÃO indique vídeo específico, canal, URL ou título como se existisse; crie uma pauta editorial e em search_query escreva termos para a liderança pesquisar no YouTube e verificar manualmente. Para qualquer formato, mantenha conteúdo original, respeitoso e adequado a ${audience}. `;
+ const userPrompt=`Crie um rascunho de ${labels[type]||type} para ${audience}. Tema: ${theme}. Inclua uma referência bíblica pertinente e uma estrutura prática. Não publique nada.`;
+ try{
+  const response=await fetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],stream:false,format:'json',options:{temperature:0.65}})});
+  if(!response.ok)throw new Error('Ollama respondeu com HTTP '+response.status+'. Confira se o serviço está ativo e se o modelo está instalado.');
+  const payload=await response.json();
+  const raw=payload?.message?.content;
+  if(!raw)throw new Error('O modelo não retornou conteúdo. Tente novamente.');
+  let draft;try{draft=JSON.parse(raw)}catch{throw new Error('A resposta da IA não veio em formato válido. Tente novamente.')}
+  for(const key of ['title','summary','body'])if(typeof draft[key]!=='string'||!draft[key].trim())throw new Error('A IA não preencheu todos os campos. Tente novamente.');
+  $('spiritual-title').value=draft.title.trim().slice(0,180);
+  const ref=draft.reference?.trim()?('Referência bíblica: '+draft.reference.trim()):'Referência bíblica: conferir com a liderança.';
+  const search=type==='video'&&draft.search_query?.trim()?(' | Busca sugerida no YouTube: '+draft.search_query.trim()):'';
+  $('spiritual-summary').value=(draft.summary.trim()+' | '+ref+search).slice(0,1000);
+  $('spiritual-type').value=type;
+  $('spiritual-body').value=draft.body.trim();
+  $('spiritual-url').value='';
+  $('spiritual-published').value='false';
+  msg('ai-status','Rascunho criado. Revise o conteúdo abaixo, ajuste o que desejar e clique em “Salvar conteúdo”.');
+  $('spiritual-title').focus();
+ }catch(error){
+  const message=error instanceof TypeError?'Não consegui acessar o Ollama local. Abra o Ollama e configure OLLAMA_ORIGINS para permitir https://alancristofer09.github.io.':error.message;
+  msg('ai-status',message);
+ }finally{button.disabled=false;button.textContent='✦ Gerar rascunho'}
+}
+$('ai-generate').addEventListener('click',generateSpiritualDraft);
 $('spiritual-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:$('spiritual-title').value.trim(),summary:$('spiritual-summary').value.trim()||null,content_type:$('spiritual-type').value,body:$('spiritual-body').value.trim()||null,external_url:$('spiritual-url').value.trim()||null,published:$('spiritual-published').value==='true',created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('spiritual-message','Conteúdo salvo.');await loadSpiritual()}catch(x){msg('spiritual-message',x.message)}});
 $('source-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('content_sources').insert({name:$('source-name').value.trim(),source_url:$('source-url').value.trim(),content_type:$('source-type').value,created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('source-message','Fonte cadastrada.');await loadSources()}catch(x){msg('source-message',x.message)}});
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();try{const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:$('contact-whatsapp').value.trim()||null});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo.');await loadContacts()}catch(x){msg('contact-message',x.message)}});
