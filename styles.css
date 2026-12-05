@@ -108,3 +108,19 @@ button{font-size:14px}
  #youth-home .panel{padding:22px}
  .management-form,.management-list{padding:18px}
 }
+
+/* Cadastro inclusivo: membros sem login também entram nas estatísticas e chamadas */
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+.access-toggle{display:flex!important;align-items:center;gap:10px;padding:13px 14px;background:#f3eef9;border:1px solid #e7def0;border-radius:12px;color:#5e477d!important;font-size:13px!important}
+.access-toggle input{width:18px!important;height:18px;min-height:18px!important;accent-color:#9270c2}
+.helper-note{font-size:12px;color:#77788a;line-height:1.6}
+.youth-nav .nav-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:80px}
+.youth-nav .nav-icon{font-size:20px;line-height:1.1;font-weight:800}
+@media(max-width:760px){
+ #youth-view{padding-bottom:95px}
+ .youth-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;margin:0!important;padding:9px 8px calc(9px + env(safe-area-inset-bottom))!important;background:#fff;border-top:1px solid #e9e4ef;box-shadow:0 -8px 26px #17243d12;display:flex;justify-content:space-around;gap:4px;overflow-x:auto}
+ .youth-nav .nav-tab{flex:1 0 58px;min-width:58px;min-height:58px;padding:6px 4px!important;border:0!important;background:transparent!important;color:#687087!important;font-size:10px!important;gap:4px}
+ .youth-nav .nav-tab.active{background:#f0eafa!important;color:#65458f!important;box-shadow:none}
+ .youth-nav .nav-icon{font-size:21px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
