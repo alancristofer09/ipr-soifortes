@@ -201,7 +201,7 @@ async function generateSpiritualDraft(){
  const button=$('ai-generate'),status=$('ai-status');
  const theme=$('ai-theme').value.trim();
  const model=$('ai-model').value.trim();
- const endpoint=$('ai-endpoint').value.trim().replace(/\\/$/,'');
+ const endpoint=$('ai-endpoint').value.trim().replace(/\/$/,'');
  const type=$('ai-content-type').value;
  const audience=$('ai-audience').value;
  if(!theme){msg('ai-status','Digite um tema para orientar a criação.');$('ai-theme').focus();return}
