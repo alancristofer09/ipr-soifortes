@@ -55,3 +55,56 @@ body{background:var(--bg);color:var(--text)}
 .attendance-summary{background:#f3eef9;color:#654a8c}
 .code-box{background:#fbf5e8;color:#735a2b;border:1px solid #eadbb8}
 footer{border-top-color:#e9e4ef;color:#8b8793}
+
+
+/* Ajustes de leitura, acesso e navegação */
+.login-panel{background:#fff!important;color:#17243d!important;border:1px solid #e7dfef!important;box-shadow:0 18px 48px #17243d12!important}
+.login-panel h2,.login-panel p{color:#17243d}
+.login-panel .muted{color:#737487!important}
+.login-panel label{color:#39435a!important;font-size:14px!important;font-weight:700}
+.login-panel input{background:#fff!important;color:#17243d!important;border:1.5px solid #d9d2e4!important;border-radius:13px!important;padding:15px 16px!important;font-size:16px!important;min-height:50px}
+.login-panel input::placeholder{color:#a3a0ad}
+.login-panel input:focus{border-color:#9270c2!important;box-shadow:0 0 0 4px #9270c21c!important}
+.login-panel .primary,.login-panel .secondary{min-height:50px;justify-content:center;gap:10px;font-size:15px!important;font-weight:800;border-radius:13px}
+.login-panel .secondary{background:#172d50!important;color:#fff!important;border:0!important}
+.login-panel .primary{background:#9270c2!important;color:#fff!important}
+.login-panel .message{color:#9b4260!important}
+.login-panel .panel-icon{background:#f1eafa;color:#805bb1}
+.login-foot{color:#737487!important;border-color:#eee9f3!important}
+.admin-nav,.youth-nav{gap:10px;border:0;padding:8px 0 16px;margin:22px 0}
+.nav-tab{background:#fff!important;border:1px solid #e6e0ed!important;color:#39435a!important;border-radius:13px!important;padding:13px 18px!important;font-size:14px!important;font-weight:700!important;min-height:46px}
+.nav-tab.active{background:#172d50!important;border-color:#172d50!important;color:#fff!important;box-shadow:0 5px 14px #172d5020}
+button{font-size:14px}
+.primary,.secondary{min-height:42px;font-size:14px;font-weight:750}
+.management-form label{color:#39435a!important;font-size:13px!important;font-weight:700}
+.management-form input,.management-form select,.management-form textarea,.attendance-row select{background:#fff!important;color:#17243d!important;border:1.5px solid #ded8e8!important;min-height:46px;font-size:14px!important}
+.management-form input:focus,.management-form select:focus,.management-form textarea:focus{border-color:#9270c2!important;box-shadow:0 0 0 3px #9270c21a}
+.management-item strong,.announcement strong{color:#17243d;font-size:15px}
+.small-button{font-size:12px!important;padding:9px 12px!important;min-height:36px}
+.dashboard-heading p{font-size:15px}
+.stat-card span,.stat-card small{font-size:13px}
+.youth-nav{display:flex;flex-wrap:wrap}
+.youth-nav .nav-tab{flex:0 0 auto}
+.youth-section[hidden]{display:none!important}
+#youth-home .content-grid{grid-template-columns:1.1fr .9fr;gap:18px}
+#youth-home .panel{padding:26px}
+#youth-daily-word{font-size:16px;line-height:1.75;color:#34415b;margin-top:14px}
+.verse-of-day{background:#172d50!important;color:#fff!important;border:0!important;position:relative;overflow:hidden}
+.verse-of-day .eyebrow{color:#e0c47d!important}
+.verse-of-day .verse-text{font:700 clamp(21px,3vw,29px)/1.4 Manrope;color:#fff;margin:18px 0}
+.verse-of-day .verse-reference{color:#e7c879;font-weight:800;font-size:14px}
+.verse-of-day .verse-reflection{color:#e0e6f0;font-size:14px;line-height:1.7;margin-top:14px}
+.youth-card{padding:24px!important}
+.youth-card h2{font:750 21px Manrope!important;color:#17243d}
+.youth-card p{font-size:15px!important;line-height:1.75;color:#5d6475}
+.youth-card a{background:#f0eafa;color:#694a96!important;padding:11px 15px;border-radius:11px;font-weight:750;text-decoration:none}
+@media(max-width:760px){
+ .login-layout{gap:20px}
+ .login-stack{gap:13px}
+ .login-panel{padding:22px!important}
+ .admin-nav,.youth-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:6px 0 14px}
+ .nav-tab{font-size:13px!important;padding:12px 15px!important}
+ #youth-home .content-grid{grid-template-columns:1fr}
+ #youth-home .panel{padding:22px}
+ .management-form,.management-list{padding:18px}
+}
