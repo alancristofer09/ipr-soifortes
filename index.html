@@ -1,119 +1,20 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#241b3b">
-<meta name="description" content="IPR SOIFORTES — comunicação e organização dos jovens.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles.css">
-<title>IPR SOIFORTES</title>
-</head>
-<body>
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark">S</span><span><strong>IPR SOIFORTES</strong><small>Juventude</small></span></a>
-    <span class="top-label">Comunicação • Comunhão • Propósito</span>
-  </header>
-  <main>
-    <section id="login-view" class="login-layout">
-      <div class="welcome">
-        <span class="eyebrow">BEM-VINDO(A)</span>
-        <h1>Uma juventude<br><em>conectada.</em></h1>
-        <p>Fique por dentro dos encontros, avisos e conteúdos da nossa igreja.</p>
-        <div class="welcome-note"><span class="note-dot"></span> Um só propósito, uma só família.</div>
-      </div>
-      <form id="login-form" class="panel login-panel">
-        <div class="panel-icon">✦</div>
-        <h2>Acesso da liderança</h2>
-        <p class="muted">Entre com o e-mail e a senha cadastrados pela administração.</p>
-        <label for="email">E-mail</label>
-        <input id="email" type="email" autocomplete="username" placeholder="seu@email.com" required>
-        <label for="password">Senha</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
-        <button class="primary" type="submit">Entrar <span>→</span></button>
-        <p id="login-message" class="message" role="status"></p>
-        <div class="login-foot">O acesso dos jovens por código individual será ativado na próxima etapa.</div>
-      </form>
-    </section>
-    <section id="dashboard-view" hidden>
-      <div class="dashboard-heading">
-        <div><span class="eyebrow">PAINEL DA LIDERANÇA</span><h1>Olá, <span id="staff-name">liderança</span>.</h1><p class="muted">Aqui começa a organização da nossa juventude.</p></div>
-        <button id="logout" class="secondary">Sair</button>
-      </div>
-      <div class="stats-grid">
-        <article class="stat-card"><span>Participantes ativos</span><strong id="count-participants">—</strong><small>Cadastro da juventude</small></article>
-        <article class="stat-card"><span>Grupos</span><strong id="count-groups">—</strong><small>Equipes e grupos</small></article>
-        <article class="stat-card"><span>Próximos encontros</span><strong id="count-sessions">—</strong><small>Agenda programada</small></article>
-      </div>
-      <nav class="admin-nav" aria-label="Administração">
-        <button class="nav-tab active" data-view="overview">Visão geral</button>
-        <button class="nav-tab" data-view="participants">Participantes</button>
-        <button class="nav-tab" data-view="groups">Grupos e equipes</button>
-        <button class="nav-tab" data-view="sessions">Agenda e chamada</button>
-      </nav>
-      <section id="overview-section" class="admin-section">
-        <div class="content-grid">
-          <section class="panel"><div class="section-heading"><div><span class="eyebrow">COMUNICAÇÃO</span><h2>Últimos avisos</h2></div><span class="soft-tag">Mural</span></div><div id="announcements-list" class="empty-state">Carregando avisos…</div></section>
-          <section class="panel next-panel"><span class="eyebrow">PRÓXIMAS ETAPAS</span><h2>Vamos reconstruindo por partes.</h2><ul class="feature-list"><li><span>01</span> Avisos direcionados e notificações</li><li><span>02</span> Agenda e chamada dos encontros</li><li><span>03</span> Estudos bíblicos e devocionais</li><li><span>04</span> Acesso dos jovens por código</li></ul></section>
-        </div>
-      </section>
-      <section id="participants-section" class="admin-section" hidden>
-        <div class="section-heading page-section-heading"><div><span class="eyebrow">CADASTRO</span><h2>Participantes</h2><p class="muted">Cadastre e organize os jovens. Participantes podem existir mesmo sem conta no aplicativo.</p></div></div>
-        <div class="management-grid">
-          <form id="participant-form" class="panel management-form">
-            <h3>Novo participante</h3>
-            <label for="participant-name">Nome completo</label><input id="participant-name" required maxlength="120" placeholder="Nome do jovem">
-            <label for="participant-group">Grupo / equipe</label><select id="participant-group"><option value="">Sem grupo por enquanto</option></select>
-            <label for="participant-guardian">Responsável (opcional)</label><input id="participant-guardian" maxlength="120" placeholder="Nome do responsável">
-            <label for="participant-contact">Contato do responsável (opcional)</label><input id="participant-contact" maxlength="80" placeholder="Telefone ou WhatsApp">
-            <button class="primary" type="submit">Salvar participante <span>＋</span></button><p id="participant-message" class="message" role="status"></p>
-          </form>
-          <section class="panel management-list"><div class="section-heading"><h3>Lista de participantes</h3><button id="refresh-participants" class="secondary small-button" type="button">Atualizar</button></div><div id="participants-list" class="empty-state">Carregando…</div></section>
-        </div>
-      </section>
-      <section id="groups-section" class="admin-section" hidden>
-        <div class="section-heading page-section-heading"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2>Grupos e equipes</h2><p class="muted">Crie equipes para direcionar avisos e organizar os participantes.</p></div></div>
-        <div class="management-grid">
-          <form id="group-form" class="panel management-form"><h3>Novo grupo</h3><label for="group-name">Nome do grupo</label><input id="group-name" required maxlength="80" placeholder="Ex.: Louvor, Intercessão…"><label for="group-description">Descrição (opcional)</label><textarea id="group-description" rows="3" maxlength="300" placeholder="Uma breve descrição"></textarea><button class="primary" type="submit">Criar grupo <span>＋</span></button><p id="group-message" class="message" role="status"></p></form>
-          <section class="panel management-list"><div class="section-heading"><h3>Grupos cadastrados</h3><button id="refresh-groups" class="secondary small-button" type="button">Atualizar</button></div><div id="groups-list" class="empty-state">Carregando…</div></section>
-        </div>
-      <section id="sessions-section" class="admin-section" hidden>
-        <div class="section-heading page-section-heading"><div><span class="eyebrow">ENCONTROS</span><h2>Agenda e chamada</h2><p class="muted">Crie encontros únicos ou recorrentes e registre a presença de cada participante.</p></div></div>
-        <div class="management-grid">
-          <form id="session-form" class="panel management-form">
-            <h3>Novo encontro</h3>
-            <label for="session-title">Título</label><input id="session-title" required maxlength="140" placeholder="Ex.: Estudo de sexta-feira">
-            <label for="session-group">Grupo / público</label><select id="session-group" required><option value="">Selecione um grupo</option></select>
-            <label for="session-date">Data</label><input id="session-date" type="date" required>
-            <label for="session-time">Horário</label><input id="session-time" type="time" value="19:30" required>
-            <label for="session-description">Descrição (opcional)</label><textarea id="session-description" rows="3" maxlength="1000" placeholder="Local, tema ou orientações"></textarea>
-            <label for="session-repeat">Repetição</label><select id="session-repeat"><option value="0">Encontro único</option><option value="7">Toda semana</option><option value="14">A cada 2 semanas</option></select>
-            <p class="helper-note">Encontros recorrentes são gerados para até 12 meses à frente. Ao interromper a série, o histórico passado permanece.</p>
-            <button class="primary" type="submit">Salvar encontro <span>＋</span></button><p id="session-message" class="message" role="status"></p>
-          </form>
-          <section class="panel management-list"><div class="section-heading"><h3>Próximos encontros</h3><button id="refresh-sessions" class="secondary small-button" type="button">Atualizar</button></div><div id="sessions-list" class="empty-state">Carregando…</div><div class="section-heading" style="margin-top:22px"><h3>Repetições ativas</h3></div><div id="series-list" class="empty-state">Carregando…</div></section>
-        </div>
-        <section id="attendance-panel" class="panel attendance-panel" hidden>
-          <div class="section-heading"><div><span class="eyebrow">REGISTRO PRIVADO</span><h3 id="attendance-title">Chamada do encontro</h3></div><button id="close-attendance" class="secondary small-button" type="button">Fechar</button></div>
-          <p id="attendance-meta" class="muted"></p>
-          <div class="attendance-summary" id="attendance-summary"></div>
-          <div id="attendance-list" class="attendance-list"></div>
-          <button id="save-attendance" class="primary" type="button">Salvar chamada</button>
-          <p id="attendance-message" class="message" role="status"></p>
-        </section>
-        <section class="panel attendance-history">
-          <div class="section-heading"><h3>Resumo de frequência</h3><button id="refresh-attendance-history" class="secondary small-button" type="button">Atualizar</button></div>
-          <p class="helper-note">Visível somente para a liderança. Não é exibido aos participantes.</p>
-          <div id="attendance-history-list" class="empty-state">Carregando histórico…</div>
-        </section>
-      </section>
-      </section>
-    </section>
-  </main>
-  <footer>IPR SOIFORTES <span>Feito para fortalecer nossa comunhão.</span></footer>
-</div>
-<script type="module" src="./app.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241b3b"><meta name="description" content="IPR SOIFORTES — comunicação e organização da juventude."><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>IPR SOIFORTES</title></head>
+<body><div class="app-shell"><header class="topbar"><a class="brand" href="./"><span class="brand-mark">S</span><span><strong>IPR SOIFORTES</strong><small>Juventude</small></span></a><span class="top-label">Comunicação • Comunhão • Propósito</span></header><main>
+<section id="login-view" class="login-layout"><div class="welcome"><span class="eyebrow">BEM-VINDO(A)</span><h1>Uma juventude<br><em>conectada.</em></h1><p>Encontros, avisos, estudos e comunhão em um só lugar.</p><div class="welcome-note"><span class="note-dot"></span> Um só propósito, uma só família.</div></div>
+<div class="login-stack"><form id="login-form" class="panel login-panel"><div class="panel-icon">✦</div><h2>Acesso da liderança</h2><p class="muted">Entre com seu e-mail e senha.</p><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Entrar <span>→</span></button><p id="login-message" class="message" role="status"></p></form>
+<form id="participant-login-form" class="panel login-panel"><h2>Acesso dos jovens</h2><p class="muted">Digite seu código individual de 4 números.</p><label for="participant-code">Código de acesso</label><input id="participant-code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required><button class="secondary" type="submit">Entrar como participante</button><p id="participant-login-message" class="message" role="status"></p></form></div></section>
+<section id="dashboard-view" hidden><div class="dashboard-heading"><div><span class="eyebrow">PAINEL DA LIDERANÇA</span><h1>Olá, <span id="staff-name">liderança</span>.</h1><p class="muted">Organização e cuidado com a juventude.</p></div><button id="logout" class="secondary">Sair</button></div>
+<div class="stats-grid"><article class="stat-card"><span>Participantes ativos</span><strong id="count-participants">—</strong><small>Cadastro da juventude</small></article><article class="stat-card"><span>Grupos</span><strong id="count-groups">—</strong><small>Equipes e grupos</small></article><article class="stat-card"><span>Próximos encontros</span><strong id="count-sessions">—</strong><small>Agenda programada</small></article></div>
+<nav class="admin-nav"><button class="nav-tab active" data-view="overview">Visão geral</button><button class="nav-tab" data-view="participants">Participantes</button><button class="nav-tab" data-view="groups">Grupos</button><button class="nav-tab" data-view="sessions">Agenda e chamada</button><button class="nav-tab" data-view="announcements">Avisos</button><button class="nav-tab" data-view="spiritual">Conteúdos</button><button class="nav-tab" data-view="sources">Fontes</button><button class="nav-tab" data-view="contacts">Liderança</button></nav>
+<section id="overview-section" class="admin-section"><div class="content-grid"><section class="panel"><div class="section-heading"><div><span class="eyebrow">COMUNICAÇÃO</span><h2>Últimos avisos</h2></div></div><div id="overview-announcements" class="empty-state">Carregando…</div></section><section class="panel"><span class="eyebrow">IPR SOIFORTES</span><h2>Um espaço para caminhar juntos.</h2><p class="muted">Gerencie encontros, acompanhe a juventude e compartilhe conteúdos com cuidado.</p></section></div></section>
+<section id="participants-section" class="admin-section" hidden><div class="section-heading page-section-heading"><div><span class="eyebrow">CADASTRO</span><h2>Participantes</h2></div></div><div class="management-grid"><form id="participant-form" class="panel management-form"><h3>Novo participante</h3><label>Nome completo</label><input id="participant-name" required maxlength="120"><label>Grupo</label><select id="participant-group"><option value="">Sem grupo</option></select><label>Responsável</label><input id="participant-guardian" maxlength="120"><label>Contato do responsável</label><input id="participant-contact" maxlength="80"><button class="primary">Cadastrar e gerar código</button><p id="participant-message" class="message"></p><div id="new-code-box" hidden class="code-box">Código de acesso: <strong id="new-code"></strong><button type="button" id="copy-code" class="secondary small-button">Copiar</button><p class="helper-note">Entregue o código diretamente ao participante ou responsável.</p></div></form><section class="panel management-list"><div class="section-heading"><h3>Lista de participantes</h3><button id="refresh-participants" class="secondary small-button">Atualizar</button></div><div id="participants-list" class="empty-state">Carregando…</div></section></div></section>
+<section id="groups-section" class="admin-section" hidden><div class="management-grid"><form id="group-form" class="panel management-form"><h3>Novo grupo</h3><label>Nome</label><input id="group-name" required maxlength="80"><label>Descrição</label><textarea id="group-description" rows="3"></textarea><button class="primary">Criar grupo</button><p id="group-message" class="message"></p></form><section class="panel management-list"><div class="section-heading"><h3>Grupos cadastrados</h3><button id="refresh-groups" class="secondary small-button">Atualizar</button></div><div id="groups-list" class="empty-state"></div></section></div></section>
+<section id="sessions-section" class="admin-section" hidden><div class="management-grid"><form id="session-form" class="panel management-form"><h3>Novo encontro</h3><label>Título</label><input id="session-title" required><label>Grupo</label><select id="session-group" required></select><label>Data</label><input id="session-date" type="date" required><label>Horário</label><input id="session-time" type="time" value="19:30" required><label>Descrição / local</label><textarea id="session-description" rows="3"></textarea><label>Repetição</label><select id="session-repeat"><option value="0">Único</option><option value="7">Semanal</option><option value="14">Quinzenal</option></select><button class="primary">Salvar encontro</button><p id="session-message" class="message"></p></form><section class="panel management-list"><h3>Agenda</h3><div id="sessions-list"></div><h3>Repetições ativas</h3><div id="series-list"></div></section></div><section id="attendance-panel" class="panel attendance-panel" hidden><div class="section-heading"><h3 id="attendance-title">Chamada</h3><button id="close-attendance" class="secondary small-button">Fechar</button></div><p id="attendance-meta" class="muted"></p><div id="attendance-summary" class="attendance-summary"></div><div id="attendance-list"></div><button id="save-attendance" class="primary">Salvar chamada</button><p id="attendance-message" class="message"></p></section><section class="panel attendance-history"><h3>Resumo de frequência (privado)</h3><div id="attendance-history-list"></div></section></section>
+<section id="announcements-section" class="admin-section" hidden><div class="management-grid"><form id="announcement-form" class="panel management-form"><h3>Novo aviso</h3><label>Título</label><input id="announcement-title" required maxlength="160"><label>Mensagem</label><textarea id="announcement-body" rows="5" required></textarea><label>Importância</label><select id="announcement-priority"><option value="normal">Normal</option><option value="important">Importante</option><option value="urgent">Urgente</option></select><label>Destinatários</label><select id="announcement-audience"><option value="all">Todos os jovens</option><option value="groups">Grupos selecionados</option><option value="participants">Pessoas selecionadas</option><option value="leaders">Liderança</option></select><div id="announcement-targets" class="target-picker"></div><label>Publicação</label><select id="announcement-publish"><option value="true">Publicar agora</option><option value="false">Salvar como rascunho</option></select><button class="primary">Salvar aviso</button><p id="announcement-message" class="message"></p></form><section class="panel management-list"><h3>Avisos cadastrados</h3><div id="announcements-list"></div></section></div></section>
+<section id="spiritual-section" class="admin-section" hidden><div class="management-grid"><form id="spiritual-form" class="panel management-form"><h3>Novo conteúdo espiritual</h3><label>Título</label><input id="spiritual-title" required><label>Tipo</label><select id="spiritual-type"><option value="study">Estudo bíblico</option><option value="devotional">Devocional</option><option value="video">Vídeo</option><option value="sermon">Pregação</option><option value="music">Música</option><option value="bible_reading">Leitura bíblica</option><option value="external">Outro link</option></select><label>Resumo / referência</label><input id="spiritual-summary"><label>Conteúdo / reflexão</label><textarea id="spiritual-body" rows="7"></textarea><label>Link externo (opcional)</label><input id="spiritual-url" type="url" placeholder="https://…"><label>Disponibilizar</label><select id="spiritual-published"><option value="true">Publicado</option><option value="false">Rascunho</option></select><button class="primary">Salvar conteúdo</button><p id="spiritual-message" class="message"></p></form><section class="panel management-list"><h3>Biblioteca espiritual</h3><div id="spiritual-list"></div></section></div></section>
+<section id="sources-section" class="admin-section" hidden><div class="management-grid"><form id="source-form" class="panel management-form"><h3>Fonte de conteúdo</h3><label>Nome da fonte</label><input id="source-name" required><label>URL</label><input id="source-url" type="url" required><label>Tipo</label><select id="source-type"><option value="video">Vídeo</option><option value="study">Estudo</option><option value="devotional">Devocional</option><option value="external">Outro</option></select><button class="primary">Salvar fonte</button><p id="source-message" class="message"></p></form><section class="panel management-list"><h3>Fontes cadastradas</h3><div id="sources-list"></div><p class="helper-note">Nesta etapa, as fontes são cadastradas para organização. Sincronização automática externa será ativada depois de configurar uma integração segura.</p></section></div></section>
+<section id="contacts-section" class="admin-section" hidden><div class="management-grid"><form id="contact-form" class="panel management-form"><h3>Contato da liderança</h3><label>Nome</label><input id="contact-name" required><label>Função</label><input id="contact-role" placeholder="Ex.: Líder de jovens"><label>WhatsApp</label><input id="contact-whatsapp" placeholder="5511999999999"><button class="primary">Salvar contato</button><p id="contact-message" class="message"></p></form><section class="panel management-list"><h3>Contatos cadastrados</h3><div id="contacts-list"></div></section></div></section>
+</section>
+<section id="youth-view" hidden><div class="dashboard-heading"><div><span class="eyebrow">ÁREA DO JOVEM</span><h1>Olá, <span id="youth-name"></span>!</h1><p class="muted">Que bom ter você por aqui.</p></div><button id="youth-logout" class="secondary">Sair</button></div><nav class="admin-nav youth-nav"><button class="nav-tab active" data-youth="home">Início</button><button class="nav-tab" data-youth="word">Devocionais</button><button class="nav-tab" data-youth="study">Estudos</button><button class="nav-tab" data-youth="videos">Vídeos</button><button class="nav-tab" data-youth="announcements">Avisos</button><button class="nav-tab" data-youth="contacts">Liderança</button></nav><section id="youth-home" class="youth-section"><div class="content-grid"><article class="panel"><span class="eyebrow">PALAVRA DO DIA</span><div id="youth-daily-word">Carregando conteúdo…</div></article><article class="panel"><span class="eyebrow">PRÓXIMO ENCONTRO</span><div id="youth-next-event">Carregando agenda…</div></article></div></section><section id="youth-word" class="youth-section" hidden><div id="youth-devotionals"></div></section><section id="youth-study" class="youth-section" hidden><div id="youth-studies"></div></section><section id="youth-videos" class="youth-section" hidden><div id="youth-videos-list"></div></section><section id="youth-announcements" class="youth-section" hidden><div id="youth-announcements-list"></div></section><section id="youth-contacts" class="youth-section" hidden><div id="youth-contacts-list"></div></section></section>
+</main><footer>IPR SOIFORTES <span>Feito para fortalecer nossa comunhão.</span></footer></div><script type="module" src="./app.js"></script></body></html>
