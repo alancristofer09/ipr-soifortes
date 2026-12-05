@@ -84,12 +84,24 @@ async function loadParticipants(){
   });
   item(box,p.display_name,detail,[
    typeSelect,
-   btn(codeIds.has(p.id)?'Gerar novo código':'Gerar código',async()=>{
+   btn(codeIds.has(p.id)?'Ver código':'Gerar código',async()=>{
     try{
-     const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
-     if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível gerar o código.');
-     $('new-code-box').hidden=false;$('new-code').textContent=data.code;
-     msg('participant-message','Código gerado para '+p.display_name+'. Entregue diretamente à pessoa ou responsável.');
+     let result;
+     if(codeIds.has(p.id)){
+      const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id,action:'view'}});
+      if(error)throw error;
+      if(data?.needs_reset){
+       if(!confirm('O código atual é antigo e não pode ser recuperado. Deseja gerar um novo código agora?'))return;
+       result=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
+      }else if(!data?.success)throw new Error(data?.error||'Não foi possível consultar o código.');
+      else result={data,error:null};
+     }else{
+      result=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
+     }
+     if(result.error)throw result.error;
+     if(!result.data?.success)throw new Error(result.data?.error||'Não foi possível gerar o código.');
+     $('new-code-box').hidden=false;$('new-code').textContent=result.data.code;
+     msg('participant-message','Código de '+p.display_name+': consulte o quadro acima. Não é necessário trocar o código para consultá-lo.');
      await loadParticipants();
     }catch(e){alert(e.message)}
    }),
