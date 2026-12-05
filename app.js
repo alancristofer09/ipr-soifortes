@@ -125,7 +125,43 @@ $('contact-form').addEventListener('submit',async e=>{e.preventDefault();try{con
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
 async function youthCall(action){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
 async function showYouth(){ $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;await youthSection('home')}
-async function youthSection(name){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));const data=await youthCall(name==='home'?'home':name);const key=name==='home'?'youth-daily-word':name==='word'?'youth-devotionals':name==='study'?'youth-studies':name==='videos'?'youth-videos-list':name==='announcements'?'youth-announcements-list':'youth-contacts-list';const box=$(key);box.replaceChildren();const arr=name==='home'?(data.contents||[]):name==='word'?(data.contents||[]):name==='study'?(data.contents||[]):name==='videos'?(data.contents||[]):name==='announcements'?(data.announcements||[]):(data.contacts||[]);if(name==='home'){const word=arr[0];box.textContent=word?word.title+' — '+(word.summary||word.body||''): 'Uma nova palavra será publicada em breve.';const next=data.next_session;$('youth-next-event').textContent=next?next.title+' · '+fmt(next.starts_at):'Nenhum encontro programado no momento.';return}if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}arr.forEach(x=>{const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','',x.body||x.summary||x.role_label||x.body||'');card.append(h,p);if(x.external_url){const a=el('a','','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}if(x.whatsapp){const a=el('a','','Conversar pelo WhatsApp');a.href='https://wa.me/'+x.whatsapp.replace(/\D/g,'');a.target='_blank';a.rel='noopener';card.append(a)}box.append(card)})}
+const dailyVerses=[
+ {text:'O Senhor é o meu pastor; nada me faltará.',ref:'Salmos 23:1',reflection:'Deus cuida de você em cada etapa. Mesmo quando o caminho parece incerto, você não caminha sozinho.'},
+ {text:'Tudo posso naquele que me fortalece.',ref:'Filipenses 4:13',reflection:'Sua força não precisa vir apenas de você. Busque em Cristo coragem para enfrentar o dia.'},
+ {text:'Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.',ref:'Salmos 37:5',reflection:'Confiança também é aprender a entregar a Deus aquilo que você não consegue controlar.'},
+ {text:'Não temas, porque eu sou contigo.',ref:'Isaías 41:10',reflection:'Nos momentos de medo, lembre-se: a presença de Deus é companhia e sustento.'},
+ {text:'A tua palavra é lâmpada para os meus pés e luz para o meu caminho.',ref:'Salmos 119:105',reflection:'A Palavra ilumina o próximo passo. Separe um momento hoje para ouvi-la e praticá-la.'},
+ {text:'Buscai primeiro o Reino de Deus, e a sua justiça.',ref:'Mateus 6:33',reflection:'Colocar Deus em primeiro lugar transforma a maneira como vivemos todas as outras áreas.'},
+ {text:'Sede firmes e constantes, sempre abundantes na obra do Senhor.',ref:'1 Coríntios 15:58',reflection:'Pequenas atitudes de fé, feitas com constância, também fazem parte de uma vida com propósito.'}
+];
+async function youthSection(name){
+ document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
+ document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
+ const data=await youthCall(name==='home'?'home':name);
+ const key=name==='home'?'youth-daily-word':name==='word'?'youth-devotionals':name==='study'?'youth-studies':name==='videos'?'youth-videos-list':name==='announcements'?'youth-announcements-list':'youth-contacts-list';
+ const box=$(key);box.replaceChildren();
+ const arr=name==='home'?(data.contents||[]):name==='word'?(data.contents||[]):name==='study'?(data.contents||[]):name==='videos'?(data.contents||[]):name==='announcements'?(data.announcements||[]):(data.contacts||[]);
+ if(name==='home'){
+  const day=Math.floor(Date.now()/86400000)%dailyVerses.length,verse=dailyVerses[day],verseBox=$('youth-daily-verse');
+  verseBox.replaceChildren();
+  const quote=el('div','verse-text','“'+verse.text+'”'),ref=el('div','verse-reference',verse.ref),reflection=el('p','verse-reflection',verse.reflection);
+  verseBox.append(quote,ref,reflection);
+  const word=arr[0];
+  if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',word.summary||word.body||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
+  else box.textContent='Uma nova reflexão será publicada em breve. Enquanto isso, medite no versículo do dia.';
+  const next=data.next_session;
+  $('youth-next-event').textContent=next?next.title+' · '+fmt(next.starts_at):'Nenhum encontro programado no momento.';
+  return;
+ }
+ if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
+ arr.forEach(x=>{
+  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','',x.body||x.summary||x.role_label||'');
+  card.append(h,p);
+  if(x.external_url){const a=el('a','','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
+  if(x.whatsapp){const a=el('a','','Conversar pelo WhatsApp');a.href='https://wa.me/'+x.whatsapp.replace(/\\D/g,'');a.target='_blank';a.rel='noopener';card.append(a)}
+  box.append(card);
+ });
+}
 document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
 $('youth-logout').addEventListener('click',async()=>{try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');$('youth-view').hidden=true;$('login-view').hidden=false}});
 const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
