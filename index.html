@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241b3b">
+<meta name="description" content="IPR SOIFORTES — comunicação e organização dos jovens.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+<title>IPR SOIFORTES</title>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">S</span><span><strong>IPR SOIFORTES</strong><small>Juventude</small></span></a>
+    <span class="top-label">Comunicação • Comunhão • Propósito</span>
+  </header>
+  <main>
+    <section id="login-view" class="login-layout">
+      <div class="welcome">
+        <span class="eyebrow">BEM-VINDO(A)</span>
+        <h1>Uma juventude<br><em>conectada.</em></h1>
+        <p>Fique por dentro dos encontros, avisos e conteúdos da nossa igreja.</p>
+        <div class="welcome-note"><span class="note-dot"></span> Um só propósito, uma só família.</div>
+      </div>
+      <form id="login-form" class="panel login-panel">
+        <div class="panel-icon">✦</div>
+        <h2>Acesso da liderança</h2>
+        <p class="muted">Entre com o e-mail e a senha cadastrados pela administração.</p>
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" placeholder="seu@email.com" required>
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+        <button class="primary" type="submit">Entrar <span>→</span></button>
+        <p id="login-message" class="message" role="status"></p>
+        <div class="login-foot">O acesso dos jovens por código individual será ativado na próxima etapa.</div>
+      </form>
+    </section>
+    <section id="dashboard-view" hidden>
+      <div class="dashboard-heading">
+        <div><span class="eyebrow">PAINEL DA LIDERANÇA</span><h1>Olá, <span id="staff-name">liderança</span>.</h1><p class="muted">Aqui começa a organização da nossa juventude.</p></div>
+        <button id="logout" class="secondary">Sair</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Participantes ativos</span><strong id="count-participants">—</strong><small>Cadastro da juventude</small></article>
+        <article class="stat-card"><span>Grupos</span><strong id="count-groups">—</strong><small>Equipes e grupos</small></article>
+        <article class="stat-card"><span>Próximos encontros</span><strong id="count-sessions">—</strong><small>Agenda programada</small></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel"><div class="section-heading"><div><span class="eyebrow">COMUNICAÇÃO</span><h2>Últimos avisos</h2></div><span class="soft-tag">Mural</span></div><div id="announcements-list" class="empty-state">Carregando avisos…</div></section>
+        <section class="panel next-panel"><span class="eyebrow">PRÓXIMAS ETAPAS</span><h2>Estamos preparando tudo.</h2><ul class="feature-list"><li><span>01</span> Avisos direcionados e notificações</li><li><span>02</span> Agenda de encontros e estudos</li><li><span>03</span> Estudos bíblicos e devocionais</li><li><span>04</span> Acesso dos jovens por código</li></ul></section>
+      </div>
+    </section>
+  </main>
+  <footer>IPR SOIFORTES <span>Feito para fortalecer nossa comunhão.</span></footer>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
