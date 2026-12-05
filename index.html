@@ -47,10 +47,38 @@
         <article class="stat-card"><span>Grupos</span><strong id="count-groups">—</strong><small>Equipes e grupos</small></article>
         <article class="stat-card"><span>Próximos encontros</span><strong id="count-sessions">—</strong><small>Agenda programada</small></article>
       </div>
-      <div class="content-grid">
-        <section class="panel"><div class="section-heading"><div><span class="eyebrow">COMUNICAÇÃO</span><h2>Últimos avisos</h2></div><span class="soft-tag">Mural</span></div><div id="announcements-list" class="empty-state">Carregando avisos…</div></section>
-        <section class="panel next-panel"><span class="eyebrow">PRÓXIMAS ETAPAS</span><h2>Estamos preparando tudo.</h2><ul class="feature-list"><li><span>01</span> Avisos direcionados e notificações</li><li><span>02</span> Agenda de encontros e estudos</li><li><span>03</span> Estudos bíblicos e devocionais</li><li><span>04</span> Acesso dos jovens por código</li></ul></section>
-      </div>
+      <nav class="admin-nav" aria-label="Administração">
+        <button class="nav-tab active" data-view="overview">Visão geral</button>
+        <button class="nav-tab" data-view="participants">Participantes</button>
+        <button class="nav-tab" data-view="groups">Grupos e equipes</button>
+      </nav>
+      <section id="overview-section" class="admin-section">
+        <div class="content-grid">
+          <section class="panel"><div class="section-heading"><div><span class="eyebrow">COMUNICAÇÃO</span><h2>Últimos avisos</h2></div><span class="soft-tag">Mural</span></div><div id="announcements-list" class="empty-state">Carregando avisos…</div></section>
+          <section class="panel next-panel"><span class="eyebrow">PRÓXIMAS ETAPAS</span><h2>Vamos reconstruindo por partes.</h2><ul class="feature-list"><li><span>01</span> Avisos direcionados e notificações</li><li><span>02</span> Agenda e chamada dos encontros</li><li><span>03</span> Estudos bíblicos e devocionais</li><li><span>04</span> Acesso dos jovens por código</li></ul></section>
+        </div>
+      </section>
+      <section id="participants-section" class="admin-section" hidden>
+        <div class="section-heading page-section-heading"><div><span class="eyebrow">CADASTRO</span><h2>Participantes</h2><p class="muted">Cadastre e organize os jovens. Participantes podem existir mesmo sem conta no aplicativo.</p></div></div>
+        <div class="management-grid">
+          <form id="participant-form" class="panel management-form">
+            <h3>Novo participante</h3>
+            <label for="participant-name">Nome completo</label><input id="participant-name" required maxlength="120" placeholder="Nome do jovem">
+            <label for="participant-group">Grupo / equipe</label><select id="participant-group"><option value="">Sem grupo por enquanto</option></select>
+            <label for="participant-guardian">Responsável (opcional)</label><input id="participant-guardian" maxlength="120" placeholder="Nome do responsável">
+            <label for="participant-contact">Contato do responsável (opcional)</label><input id="participant-contact" maxlength="80" placeholder="Telefone ou WhatsApp">
+            <button class="primary" type="submit">Salvar participante <span>＋</span></button><p id="participant-message" class="message" role="status"></p>
+          </form>
+          <section class="panel management-list"><div class="section-heading"><h3>Lista de participantes</h3><button id="refresh-participants" class="secondary small-button" type="button">Atualizar</button></div><div id="participants-list" class="empty-state">Carregando…</div></section>
+        </div>
+      </section>
+      <section id="groups-section" class="admin-section" hidden>
+        <div class="section-heading page-section-heading"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2>Grupos e equipes</h2><p class="muted">Crie equipes para direcionar avisos e organizar os participantes.</p></div></div>
+        <div class="management-grid">
+          <form id="group-form" class="panel management-form"><h3>Novo grupo</h3><label for="group-name">Nome do grupo</label><input id="group-name" required maxlength="80" placeholder="Ex.: Louvor, Intercessão…"><label for="group-description">Descrição (opcional)</label><textarea id="group-description" rows="3" maxlength="300" placeholder="Uma breve descrição"></textarea><button class="primary" type="submit">Criar grupo <span>＋</span></button><p id="group-message" class="message" role="status"></p></form>
+          <section class="panel management-list"><div class="section-heading"><h3>Grupos cadastrados</h3><button id="refresh-groups" class="secondary small-button" type="button">Atualizar</button></div><div id="groups-list" class="empty-state">Carregando…</div></section>
+        </div>
+      </section>
     </section>
   </main>
   <footer>IPR SOIFORTES <span>Feito para fortalecer nossa comunhão.</span></footer>
