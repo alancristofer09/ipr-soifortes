@@ -8,7 +8,7 @@ const esc=s=>String(s??'');
 const msg=(id,text)=>{if($(id))$(id).textContent=text};
 const fmt=v=>new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-function item(box,title,detail,actions=[]){const row=el('article','management-item'),info=el('div'),strong=el('strong','',title),p=el('p','',detail),right=el('div','session-actions');info.append(strong,p);actions.forEach(a=>right.append(a));row.append(info,right);box.append(row)}
+function item(box,title,detail,actions=[]){const row=el('article','management-item'),info=el('div'),strong=el('strong','',title),p=el('p','',detail),right=el('div','session-actions');info.append(strong,p);actions.forEach(a=>right.append(a));row.append(info,right);box.append(row);return row}
 function btn(label,fn,cls='secondary small-button'){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b}
 function formatBirthday(value){
  if(!value)return '';
@@ -161,7 +161,8 @@ async function loadParticipants(){
    btn('Atividades ('+acts.length+')',()=>{activityPanel.hidden=!activityPanel.hidden},'secondary small-button'),
    notifyLabel,
    btn(codeIds.has(p.id)?'Ver código':'Gerar código',async()=>{
-    const codeButton=actions.find(x=>x instanceof HTMLButtonElement && (x.textContent==='Ver código'||x.textContent==='Gerar código'));
+    const codeButton=actions[4];
+    if(codeButton?.textContent==='Ocultar código'){codePanel.hidden=true;codeButton.textContent=codeIds.has(p.id)?'Ver código':'Gerar código';return}
     if(codeButton){codeButton.disabled=true;codeButton.textContent='Consultando…'}
     try{
      let result;
@@ -185,8 +186,6 @@ async function loadParticipants(){
   const row=item(box,p.display_name,meta,actions);
   const info=row.firstElementChild;
   info.append(activityPanel,codePanel);
-  const hideCode=actions[4];
-  hideCode.addEventListener('click',()=>{if(hideCode.textContent==='Ocultar código'){codePanel.hidden=true;hideCode.textContent='Ver código'}});
   row.classList.add('participant-card');
  });
 }
