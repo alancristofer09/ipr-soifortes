@@ -12,6 +12,7 @@ async function showDashboard(user) {
   }
   loginView.hidden = true;
   dashboardView.hidden = false;
+  await showSection('overview');
   $('staff-name').textContent = user.user_metadata?.display_name || user.email?.split('@')[0] || 'liderança';
   await loadDashboard();
 }
@@ -42,6 +43,70 @@ async function loadDashboard() {
     $('announcements-list').textContent='Não foi possível carregar os dados: '+e.message;
   }
 }
+const escapeText = (value) => String(value ?? '');
+async function loadGroups() {
+  const {data,error}=await supabase.from('groups').select('id,name,description,active').eq('active',true).order('name');
+  if(error) throw error;
+  const select=$('participant-group');
+  select.replaceChildren(new Option('Sem grupo por enquanto',''));
+  data.forEach(g=>select.add(new Option(g.name,g.id)));
+  const list=$('groups-list'); list.replaceChildren();
+  if(!data.length){list.textContent='Nenhum grupo cadastrado ainda.';return;}
+  data.forEach(g=>{
+    const card=document.createElement('article');card.className='management-item';
+    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=g.name;
+    const desc=document.createElement('p');desc.textContent=g.description||'Sem descrição';
+    info.append(name,desc);const button=document.createElement('button');button.className='secondary small-button';button.type='button';button.textContent='Desativar';
+    button.addEventListener('click',async()=>{if(!confirm('Desativar o grupo '+g.name+'?'))return;const {error}=await supabase.from('groups').update({active:false}).eq('id',g.id);if(error){alert(error.message);return;}await loadGroups();});
+    card.append(info,button);list.append(card);
+  });
+}
+async function loadParticipants() {
+  const {data,error}=await supabase.from('participants').select('id,display_name,guardian_name,guardian_contact,active,created_at').eq('active',true).order('display_name').limit(300);
+  if(error) throw error;
+  const list=$('participants-list');list.replaceChildren();
+  if(!data.length){list.textContent='Nenhum participante cadastrado ainda.';return;}
+  const {data:links,error:linkError}=await supabase.from('participant_groups').select('participant_id,group_id');
+  if(linkError) throw linkError;
+  const {data:groups,error:groupError}=await supabase.from('groups').select('id,name').eq('active',true);
+  if(groupError) throw groupError;
+  const groupNames=new Map(groups.map(g=>[g.id,g.name]));
+  data.forEach(p=>{
+    const card=document.createElement('article');card.className='management-item';
+    const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.display_name;
+    const groupIds=links.filter(x=>x.participant_id===p.id).map(x=>groupNames.get(x.group_id)).filter(Boolean);
+    const detail=document.createElement('p');detail.textContent=groupIds.length?groupIds.join(', '):'Sem grupo vinculado';
+    info.append(name,detail);const button=document.createElement('button');button.className='secondary small-button';button.type='button';button.textContent='Desativar';
+    button.addEventListener('click',async()=>{if(!confirm('Desativar '+p.display_name+'?'))return;const {error}=await supabase.from('participants').update({active:false}).eq('id',p.id);if(error){alert(error.message);return;}await loadParticipants();});
+    card.append(info,button);list.append(card);
+  });
+}
+async function showSection(name) {
+  ['overview','participants','groups'].forEach(key=>{const section=$(key+'-section');if(section)section.hidden=key!==name;});
+  document.querySelectorAll('.nav-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view===name));
+  if(name==='participants'){await loadGroups();await loadParticipants();}
+  if(name==='groups')await loadGroups();
+}
+document.querySelectorAll('.nav-tab').forEach(tab=>tab.addEventListener('click',()=>showSection(tab.dataset.view).catch(e=>alert(e.message))));
+$('participant-form').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;
+  $('participant-message').textContent='';
+  try{
+    const {data,error}=await supabase.from('participants').insert({display_name:$('participant-name').value.trim(),guardian_name:$('participant-guardian').value.trim()||null,guardian_contact:$('participant-contact').value.trim()||null}).select('id').single();
+    if(error)throw error;
+    const groupId=$('participant-group').value;
+    if(groupId){const {error:groupError}=await supabase.from('participant_groups').insert({participant_id:data.id,group_id:groupId});if(groupError)throw groupError;}
+    e.currentTarget.reset();$('participant-message').textContent='Participante cadastrado.';await loadParticipants();await loadDashboard();
+  }catch(err){$('participant-message').textContent=err.message;}
+  finally{btn.disabled=false;}
+});
+$('group-form').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;$('group-message').textContent='';
+  try{const {error}=await supabase.from('groups').insert({name:$('group-name').value.trim(),description:$('group-description').value.trim()||null});if(error)throw error;e.currentTarget.reset();$('group-message').textContent='Grupo criado.';await loadGroups();await loadDashboard();}
+  catch(err){$('group-message').textContent=err.message;}finally{btn.disabled=false;}
+});
+$('refresh-participants').addEventListener('click',()=>loadParticipants().catch(e=>alert(e.message)));
+$('refresh-groups').addEventListener('click',()=>loadGroups().catch(e=>alert(e.message)));
 $('login-form').addEventListener('submit',async e=>{
   e.preventDefault(); const button=e.currentTarget.querySelector('button');button.disabled=true;button.textContent='Entrando…';message.textContent='';
   try {
