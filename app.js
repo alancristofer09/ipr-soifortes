@@ -153,7 +153,7 @@ async function loadParticipants(){
    btn('Aniversário',async()=>{
     const date=prompt('Data de nascimento (AAAA-MM-DD). Deixe vazio para apagar:',p.birth_date||'');if(date===null)return;
     const clean=date.trim();
-    if(clean&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(clean)){alert('Use o formato AAAA-MM-DD.');return}
+    if(clean&&!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(clean)){alert('Use o formato AAAA-MM-DD.');return}
     const {error}=await db.from('participants').update({birth_date:clean||null}).eq('id',p.id);
     if(error){alert('Não foi possível salvar a data: '+error.message);return}
     await loadParticipants();
@@ -170,13 +170,13 @@ async function loadParticipants(){
       const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id,action:'view'}});
       if(error)throw error;
       if(data?.needs_reset){
-       if(!confirm('Este código foi criado antes da consulta segura e não pode ser recuperado. Deseja gerar um novo código?'))return;
+       if(!confirm('Este código foi criado antes da consulta segura e não pode ser recuperado. Deseja gerar um novo código?')){if(codeButton)codeButton.textContent='Ver código';return}
        result=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
       }else result={data,error:null};
      }else result=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});
      if(result.error)throw result.error;
      if(!result.data?.success)throw new Error(result.data?.error||'A função não retornou um código. Confira a sessão de administrador e tente novamente.');
-     codeValue.textContent=result.data.code;codePanel.hidden=false;
+     codeIds.add(p.id);codeValue.textContent=result.data.code;codePanel.hidden=false;
      if(!codePanel.contains(birthday)&&p.birth_date)codePanel.append(birthday);
      if(codeButton)codeButton.textContent='Ocultar código';
     }catch(e){alert('Não foi possível consultar o código: '+e.message);if(codeButton)codeButton.textContent=codeIds.has(p.id)?'Ver código':'Gerar código'}
