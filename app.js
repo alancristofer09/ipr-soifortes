@@ -119,4 +119,4 @@ $('login-form').addEventListener('submit',async e=>{
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();dashboardView.hidden=true;loginView.hidden=false;});
 const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){try{await showDashboard(session.user)}catch(e){message.textContent=e.message;}}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{});}
