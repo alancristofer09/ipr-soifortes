@@ -19,3 +19,39 @@
 @media(max-width:760px){.attendance-row{align-items:flex-start;flex-direction:column}.attendance-row select{max-width:none;width:100%}.session-management-item{align-items:flex-start;flex-direction:column}.session-actions{width:100%}}
 
 .login-stack{display:grid;gap:16px}.login-stack .login-panel{justify-self:stretch;max-width:none}.login-stack .login-panel h2{margin-top:8px}.login-stack .login-panel label{display:block;font-size:12px;color:#d8d0e4;margin:14px 0 7px}.login-stack .login-panel input{width:100%;background:#120f1b;border:1px solid #403650;border-radius:11px;padding:13px;color:white;font:14px 'DM Sans'}.target-picker{display:grid;gap:7px;max-height:180px;overflow:auto;margin:10px 0}.target-option{display:flex;align-items:center;gap:9px;color:#d9d0e5;font-size:12px}.target-option input{width:auto}.code-box{margin-top:16px;padding:14px;border:1px solid #6e5793;border-radius:12px;background:#2a203b;color:#e8ddff}.code-box strong{font:800 24px Manrope;letter-spacing:5px;margin:0 10px}.helper-note{font-size:11px;color:var(--muted);line-height:1.6}.youth-card{margin:0 0 14px}.youth-card h2{margin:0 0 10px}.youth-card a{display:inline-block;color:var(--accent);margin:8px 12px 0 0;font-size:13px}.youth-nav{overflow:auto}.youth-nav button{white-space:nowrap}.login-layout{grid-template-columns:1fr 1fr}.login-stack{width:100%;max-width:440px;justify-self:end}.attendance-history{margin-top:18px}@media(max-width:760px){.login-layout{grid-template-columns:1fr}.login-stack{max-width:none}.code-box strong{display:inline-block;margin:10px 0}}
+
+
+/* Editorial jovem: lavanda, dourado e azul profundo */
+:root{
+ color-scheme:light;
+ --bg:#faf9fc;--panel:#ffffff;--panel2:#f3eff9;--line:#e9e4ef;
+ --text:#17243d;--muted:#77788a;--accent:#9876c9;--accent2:#c49a43;
+}
+body{background:var(--bg);color:var(--text)}
+.topbar{border-bottom:1px solid #e9e4ef}
+.brand{color:#17243d}
+.brand-mark{background:#9270c2;color:#fff;border-radius:13px;box-shadow:none}
+.top-label,.muted{color:#77788a}
+.eyebrow{color:#9270c2}
+.welcome h1 em,.dashboard-heading h1 span{color:#9270c2}
+.welcome p,.welcome-note{color:#77788a}
+.note-dot{background:#c49a43;box-shadow:none}
+.panel,.stat-card{background:#fff;border:1px solid #ebe6f0;box-shadow:0 8px 28px #17243d08;border-radius:20px}
+.panel-icon{background:#f0eafa;color:#9270c2}
+.panel h2,.management-form h3,.management-list h3{color:#17243d}
+.login-panel label,.management-form label{color:#65677a}
+.login-panel input,.management-form input,.management-form select,.management-form textarea,.attendance-row select{background:#fbfaff;border:1px solid #e6e0ed;color:#17243d}
+.login-panel input:focus,.management-form input:focus,.management-form select:focus,.management-form textarea:focus{border-color:#9876c9;box-shadow:0 0 0 3px #9876c91a}
+.primary{background:#9270c2;color:#fff;box-shadow:none}
+.secondary{background:#f2edf8;color:#654a8c;border:1px solid #e6dcef}
+.nav-tab{color:#77788a}
+.nav-tab.active{background:#eee8f7;border-color:#e1d5ef;color:#65458f}
+.admin-nav{border-bottom-color:#e9e4ef}
+.stat-card span,.stat-card small,.empty-state,.announcement p,.management-item p{color:#77788a}
+.stat-card strong{color:#17243d}
+.soft-tag{background:#f4eddb;color:#98752f}
+.announcement,.management-item,.attendance-row{border-color:#eee9f1}
+.announcement small,.message{color:#9876c9}
+.attendance-summary{background:#f3eef9;color:#654a8c}
+.code-box{background:#fbf5e8;color:#735a2b;border:1px solid #eadbb8}
+footer{border-top-color:#e9e4ef;color:#8b8793}
