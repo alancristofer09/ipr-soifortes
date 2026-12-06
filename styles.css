@@ -343,3 +343,6 @@ button{font-size:14px}
 }
 
 .publication-toggle{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--border-color,rgba(148,163,184,.25));border-radius:12px;cursor:pointer;margin:12px 0}.publication-toggle input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--primary,#2563eb)}.publication-toggle span{display:grid;gap:5px}.publication-toggle small{opacity:.75;line-height:1.45}.publication-settings .message{margin-top:8px}
+
+/* Análise de fontes confiáveis */
+.source-inspection-panel{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);min-width:0}.source-inspection-head p{margin:5px 0}.source-inspection-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-top:12px}.source-inspection-card{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#faf9fc);min-width:0}.source-inspection-card strong{overflow-wrap:anywhere}.source-inspection-card p{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.source-inspection-card button{align-self:flex-start}.source-inspection-error{color:#a33}.source-inspection-panel>.secondary{margin-top:12px}
