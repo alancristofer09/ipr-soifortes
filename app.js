@@ -4,7 +4,7 @@ const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 function parseAppUrl(raw){const a=document.createElement('a');a.href=String(raw||'').trim();if(!/^https?:$/.test(a.protocol)||!a.hostname)throw new Error('Informe um link válido começando com https:// ou http://.');return a;}
-const APP_VERSION='0.2.16';
+const APP_VERSION='0.2.17';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -290,6 +290,24 @@ async function loadDailyVerses(){
  data.forEach(v=>item(box,v.verse_reference||v.title,(new Date(v.publish_date+'T12:00:00').toLocaleDateString('pt-BR')+' · '+(v.published?'Publicado':'Rascunho')+' · '+(v.content_sources?.name||'Fonte cadastrada')),[btn(v.published?'Retirar publicação':'Publicar',async()=>{if(!v.published&&!confirm('Publicar o versículo para os jovens?'))return;const {error}=await db.from('spiritual_contents').update({published:!v.published}).eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()}),btn('Excluir',async()=>{if(!confirm('Excluir este versículo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()})]));
 }
 $('spiritual-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:$('spiritual-title').value.trim(),summary:$('spiritual-summary').value.trim()||null,content_type:$('spiritual-type').value,body:$('spiritual-body').value.trim()||null,external_url:$('spiritual-url').value.trim()||null,published:$('spiritual-published').value==='true',created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('spiritual-message','Conteúdo salvo.');await loadSpiritual()}catch(x){msg('spiritual-message',x.message)}});
+$('source-load-link').addEventListener('click',async()=>{
+ const button=$('source-load-link'),url=$('source-url').value.trim(),box=$('source-link-results');
+ if(!url){msg('source-message','Cole um link para carregar as informações.');$('source-url').focus();return}
+ button.disabled=true;button.textContent='Carregando…';box.hidden=false;
+ try{
+  const parsed=parseAppUrl(url),host=parsed.hostname.toLowerCase(),user=await currentUser();
+  let {data:source,error}=await db.from('content_sources').select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours').eq('source_url',url).limit(1).maybeSingle();
+  if(error)throw error;
+  if(!source){
+   const name=$('source-name').value.trim()||host;
+   const {data:created,error:insertError}=await db.from('content_sources').insert({name,description:$('source-description').value.trim()||null,source_url:url,content_type:'external',active:true,auto_publish:false,auto_sync:false,sync_interval_hours:24,created_by:user.id}).select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours').single();
+   if(insertError)throw insertError;source=created;
+  }
+  await inspectSource(source,box);await loadSources();
+  msg('source-message','Link carregado. Escolha os materiais encontrados abaixo.');
+ }catch(error){box.replaceChildren(el('strong','source-inspection-error','Não foi possível carregar este link'),el('p','',error.message||'Erro desconhecido.'));msg('source-message',error.message||'Falha ao carregar o link.')}
+ finally{button.disabled=false;button.textContent='Carregar informações do link'}
+});
 $('source-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),url=$('source-url').value.trim(),host=parseAppUrl(url).hostname.toLowerCase();const type=$('source-kind').value;const title=$('source-name').value.trim()||host;const {error}=await db.from('content_sources').insert({name:title,description:$('source-description').value.trim()||null,source_url:url,content_type:type,auto_publish:$('source-auto-publish').checked,auto_sync:$('source-auto-sync').checked,sync_interval_hours:Number($('source-sync-interval').value||24),created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('source-message','Link salvo.');await loadSources()}catch(x){msg('source-message',x.message)}});
 function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(digits.length<12||digits.length>13||!digits.startsWith('55'))throw new Error('Informe o WhatsApp com código do Brasil, DDD e número. Ex.: 5511999999999.');return digits}
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
