@@ -146,7 +146,7 @@ async function generateSpiritualDraft(){
  const type=$('ai-content-type').value;
  const audience=$('ai-audience').value;
  const referenceText=$('ai-reference-content').value.trim();
- if(!theme){msg('ai-status','Digite um tema para orientar a criação.');$('ai-theme').focus();return}
+ if(!theme){msg('ai-status','Digite um tema ou escolha uma ideia na pesquisa online.');$('ai-theme').focus();return}
  if(!model){msg('ai-status','Informe o nome do modelo instalado no Ollama.');return}
  let localUrl;
  try{localUrl=new URL(endpoint);if(!['localhost','127.0.0.1'].includes(localUrl.hostname))throw new Error('Por segurança, a IA deve apontar para o Ollama deste computador (localhost).')}
@@ -175,6 +175,25 @@ async function generateSpiritualDraft(){
   msg('ai-status',message);
  }finally{button.disabled=false;button.textContent='✦ Gerar rascunho'}
 }
+$('ai-discover').addEventListener('click',async()=>{
+ const button=$('ai-discover'),box=$('ai-discovery-results'),theme=$('ai-theme').value.trim(),type=$('ai-content-type').value;
+ button.disabled=true;box.replaceChildren();msg('ai-status','Pesquisando nas fontes confiáveis cadastradas…');
+ try{
+  const {data,error}=await db.functions.invoke('content-discovery',{body:{theme,content_type:type}});
+  if(error){let message=error.message;try{const x=await error.context?.json();if(x?.error)message=x.error}catch{}throw new Error(message)}
+  if(!data?.success)throw new Error(data?.error||'Não foi possível pesquisar.');
+  box.append(el('h3','','O que encontrei'));
+  if(!data.results?.length){box.append(el('p','muted',data.message||'Nenhum material encontrado.'));msg('ai-status','Pesquisa concluída. Tente outro tema ou cadastre mais fontes confiáveis.');return}
+  box.append(el('p','helper-note',data.results.length+' materiais encontrados em '+data.source_count+' fontes cadastradas. Confira a origem antes de usar.'));
+  data.results.forEach(result=>{
+   const card=el('article','ai-discovery-card'),title=el('h4','',result.title),snippet=el('p','',result.snippet||'Sem descrição pública disponível.'),meta=el('small','muted',(result.source_name||result.source_domain||'Fonte cadastrada')+' · '+(result.kind==='video'?'Vídeo/canal':result.kind==='feed'?'Feed atualizado':'Página'));
+   const actions=el('div','ai-discovery-card-actions'),link=el('a','secondary small-button','Abrir fonte');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
+   const use=btn('Preparar com IA',async()=>{$('ai-theme').value=result.title.slice(0,180);$('ai-reference-content').value='Fonte selecionada: '+result.title+'\nDescrição: '+(result.snippet||'')+'\nURL: '+result.url+'\nOrigem: '+(result.source_name||result.source_domain||'Fonte confiável')+'\n\nUse esta referência como ponto de partida. Não invente detalhes além do material encontrado.';if(result.kind==='video')$('ai-content-type').value='video';msg('ai-reference-status','Referência selecionada. A IA local vai elaborar um rascunho com base nela.');await generateSpiritualDraft()},'primary small-button');
+   actions.append(link,use);card.append(meta,title,snippet,actions);box.append(card);
+  });
+  msg('ai-status','Pesquisa concluída. Escolha uma ideia para a IA transformar em rascunho. Nada será publicado automaticamente.');
+ }catch(e){msg('ai-status',e.message)}finally{button.disabled=false}
+});
 $('ai-read-link').addEventListener('click',async()=>{const button=$('ai-read-link'),url=$('ai-reference-url').value.trim();if(!url){msg('ai-reference-status','Cole o link que deseja consultar.');return}button.disabled=true;msg('ai-reference-status','Lendo a fonte cadastrada…');try{const {data,error}=await db.functions.invoke('source-reader',{body:{url}});if(error){let message=error.message;try{const x=await error.context?.json();if(x?.error)message=x.error}catch{}throw new Error(message)}if(!data?.success)throw new Error(data?.error||'Não foi possível ler o link.');$('ai-reference-content').value=(data.title?'Título: '+data.title+'\n':'')+(data.author?'Autor/canal: '+data.author+'\n':'')+(data.text||'');msg('ai-reference-status',data.kind==='video_metadata'?'Informações do vídeo carregadas. O YouTube não forneceu transcrição; a IA usará apenas título e descrição.':'Material da página carregado. Agora a IA poderá usar esse conteúdo como referência.')}catch(e){msg('ai-reference-status',e.message)}finally{button.disabled=false}});
 $('ai-generate').addEventListener('click',generateSpiritualDraft);
 async function loadDailyVerses(){
