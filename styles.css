@@ -195,3 +195,9 @@ button{font-size:14px}
 .content-analytics .management-item{padding:10px 0}
 .youth-card{cursor:default}
 @media(max-width:760px){.target-picker{grid-template-columns:1fr}.group-manager>summary{align-items:flex-start;flex-direction:column}.group-manager>summary:after{position:absolute;right:28px}.topbar-right{gap:7px}.youth-notification-toggle{font-size:10px;padding:6px 8px}}
+
+.source-workflow-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.source-pending{margin-bottom:20px}
+.source-pending .management-item{padding:12px 0}
+#source-pending-list .management-item p{max-width:60ch;overflow-wrap:anywhere}
+@media(max-width:650px){.source-workflow-actions{display:grid;grid-template-columns:1fr}.source-workflow-actions button{width:100%}}
