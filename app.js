@@ -162,7 +162,7 @@ async function inspectSource(source,container){
   ];
   const classify=entry=>{
    const raw=String(entry.kind||'').toLowerCase();
-   const textValue=(String(entry.title||'')+' '+String(entry.description||'')+' '+String(entry.url||'')).toLowerCase();
+   const textValue=(String(entry.title||'')+' '+String(entry.description||'')+' '+String(entry.body||'')+' '+String(entry.url||'')).toLowerCase();
    if(raw==='video'||/youtube|youtu\.be|\.mp4|vídeo|video/.test(textValue))return 'video';
    if(raw==='study'||/estudo bíblico|estudo biblico/.test(textValue))return 'study';
    if(raw==='devotional'||/devocional/.test(textValue))return 'devotional';
