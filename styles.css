@@ -279,3 +279,6 @@ button{font-size:14px}
 /* Assistente ChatGPT: fluxo manual, sem Ollama ou API externa */
 #ai-copy-prompt{justify-content:center;text-align:center}
 .ai-reference-tools .ai-reference-row a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--primary);font-weight:700}
+
+/* Ações da lista de fontes: permitir ver os botões de apagar no celular */
+#sources-list .session-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}#sources-list .management-item{align-items:flex-start;gap:12px}#sources-list .management-item>div:first-child{min-width:0;overflow-wrap:anywhere}
