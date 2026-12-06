@@ -341,3 +341,5 @@ button{font-size:14px}
  #growth-sources .management-list{padding:13px}
  #growth-sources .management-item .session-actions{display:grid;grid-template-columns:1fr 1fr}
 }
+
+.publication-toggle{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--border-color,rgba(148,163,184,.25));border-radius:12px;cursor:pointer;margin:12px 0}.publication-toggle input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--primary,#2563eb)}.publication-toggle span{display:grid;gap:5px}.publication-toggle small{opacity:.75;line-height:1.45}.publication-settings .message{margin-top:8px}
