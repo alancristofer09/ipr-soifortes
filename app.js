@@ -3,7 +3,7 @@ const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-const APP_VERSION='0.2.3';
+const APP_VERSION='0.2.6';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
