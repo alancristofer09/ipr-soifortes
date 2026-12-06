@@ -3,6 +3,7 @@ const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
+const APP_VERSION='0.1.6';
 const state={staff:null,attendance:null,youthToken:null,youth:null};
 const esc=s=>String(s??'');
 const msg=(id,text)=>{if($(id))$(id).textContent=text};
@@ -28,7 +29,6 @@ async function loadActivities(){
  const {data,error}=await db.from('church_activities').select('id,name,active,sort_order').eq('active',true).order('sort_order').order('name');
  if(error)throw error;
  state.activities=data||[];
- const picker=$('new-participant-activities');if(picker)renderActivityChecks(picker);
 }
 async function saveParticipantActivities(participantId,container){
  const selected=[...container.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
@@ -44,7 +44,7 @@ async function addChurchActivity(){
  if(!name)return;
  const {error}=await db.from('church_activities').insert({name,sort_order:(state.activities?.length||0)+10});
  if(error){alert(error.message);return}
- input.value='';await loadActivities();msg('participant-message','Atividade adicionada. Agora ela pode ser marcada nos cadastros.');
+ input.value='';await loadActivities();msg('participant-message','Atividade adicionada. Agora ela pode ser selecionada no perfil de cada participante.');
 }
 $('add-activity').addEventListener('click',addChurchActivity);
 $('new-activity-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addChurchActivity()}});
@@ -132,7 +132,7 @@ async function loadParticipants(){
    try{await saveParticipantActivities(p.id,activityChecks);await loadParticipants()}
    catch(e){alert('Não foi possível salvar as atividades: '+e.message);saveActivities.disabled=false}
   },'primary small-button');
-  activityPanel.append(el('strong','','Atividades / equipes'),activityChecks,saveActivities);
+  activityPanel.append(el('strong','','Perfil • atividades e equipes'),el('p','helper-note','Marque tudo o que essa pessoa faz na igreja. Você pode voltar aqui e alterar quando quiser.'),activityChecks,saveActivities);
   const codePanel=el('div','participant-code-inline');codePanel.hidden=true;
   const codeValue=el('strong','participant-code-value','');
   const codeText=el('span','muted','Código de acesso: ');
@@ -158,7 +158,7 @@ async function loadParticipants(){
     if(error){alert('Não foi possível salvar a data: '+error.message);return}
     await loadParticipants();
    }),
-   btn('Atividades ('+acts.length+')',()=>{activityPanel.hidden=!activityPanel.hidden},'secondary small-button'),
+   btn('Perfil / classificar',()=>{activityPanel.hidden=!activityPanel.hidden},'secondary small-button'),
    notifyLabel,
    btn(codeIds.has(p.id)?'Ver código':'Gerar código',async()=>{
     const codeButton=actions[4];
@@ -258,8 +258,6 @@ $('participant-form').addEventListener('submit',async e=>{
   if(error)throw error;
   const group=$('participant-group').value;
   if(group){const {error}=await db.from('participant_groups').insert({participant_id:data.id,group_id:group});if(error)throw error}
-  const activityContainer=$('new-participant-activities');
-  await saveParticipantActivities(data.id,activityContainer);
   $('new-code-box').hidden=true;
   if($('participant-create-access').checked){
    const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});
@@ -267,7 +265,7 @@ $('participant-form').addEventListener('submit',async e=>{
    $('new-code-box').hidden=false;$('new-code').textContent=code.code;
    msg('participant-message','Cadastro salvo e código gerado. Entregue-o diretamente ao participante.');
   }else msg('participant-message','Cadastro salvo sem acesso ao app. Você poderá gerar o código depois.');
-  form.reset();$('participant-notifications').checked=true;renderActivityChecks(activityContainer);
+  form.reset();$('participant-notifications').checked=true;
   await loadParticipants();await dashboard();
  }catch(err){msg('participant-message',err.message)}
  finally{b.disabled=false}
