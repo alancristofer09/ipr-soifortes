@@ -3,9 +3,10 @@ const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-const APP_VERSION='0.1.7';
+const APP_VERSION='0.1.8';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null};
+let editingDailyVerseId=null;
 const esc=s=>String(s??'');
 const msg=(id,text)=>{if($(id))$(id).textContent=text};
 const fmt=v=>new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
@@ -79,7 +80,7 @@ async function showSection(name){
  if(name==='overview')await dashboard();
  if(name==='participants'){await Promise.all([loadGroups(),loadActivities()]);await loadParticipants()}
  if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements()])}
- if(name==='spiritual')await Promise.all([loadSpiritual(),loadSources()]);
+ if(name==='spiritual'){showGrowthTab('library');await loadSpiritual()}
  if(name==='contacts')await loadContacts();
 }
 async function loadGroups(){
@@ -223,13 +224,16 @@ async function loadAnnouncements(){
  const box=$('announcements-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum aviso cadastrado.';
  data.forEach(a=>item(box,a.title,(a.published?'Publicado':'Rascunho')+' · '+a.audience+' · '+a.priority,[btn(a.published?'Tornar rascunho':'Publicar',async()=>{const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)return alert(error.message);await loadAnnouncements()}),btn('Excluir',async()=>{if(!confirm('Excluir este aviso?'))return;const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)return alert(error.message);await loadAnnouncements()})]));
 }
+function showGrowthTab(name){document.querySelectorAll('[data-growth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.growthTab===name));document.querySelectorAll('.growth-panel').forEach(p=>p.hidden=p.id!=='growth-'+name);if(name==='library')loadSpiritual().catch(e=>msg('spiritual-message',e.message));if(name==='sources')loadSources().catch(e=>msg('source-message',e.message));if(name==='verse')Promise.all([loadSources(),loadDailyVerses()]).catch(e=>msg('daily-verse-message',e.message));}
+document.querySelectorAll('[data-growth-tab]').forEach(b=>b.addEventListener('click',()=>showGrowthTab(b.dataset.growthTab)));
 async function loadSpiritual(){
- const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').order('created_at',{ascending:false}).limit(150);if(error)throw error;
+ const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','daily_verse').order('created_at',{ascending:false}).limit(150);if(error)throw error;
  const box=$('spiritual-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';
  data.forEach(c=>item(box,c.title,(c.content_type+' · '+(c.published?'Publicado':'Rascunho')),[btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})]));
 }
 async function loadSources(){
  const {data,error}=await db.from('content_sources').select('id,name,source_url,content_type,active').order('created_at',{ascending:false});if(error)throw error;
+ const sourceSelect=$('daily-verse-source');if(sourceSelect){const selected=sourceSelect.value;sourceSelect.replaceChildren(new Option('Selecione a fonte (opcional)',''));(data||[]).filter(x=>x.active).forEach(x=>sourceSelect.add(new Option(x.name,x.id)));if(selected)sourceSelect.value=selected;}
  const box=$('sources-list');box.replaceChildren();if(!data.length)box.textContent='Nenhuma fonte cadastrada.';
  data.forEach(s=>item(box,s.name,s.source_url,[btn(s.active?'Desativar':'Ativar',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}),btn('Excluir',async()=>{if(!confirm('Excluir fonte?'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert(error.message);await loadSources()})]));
 }
@@ -288,8 +292,8 @@ async function generateSpiritualDraft(){
  try{localUrl=new URL(endpoint);if(!['localhost','127.0.0.1'].includes(localUrl.hostname))throw new Error('Por segurança, a IA deve apontar para o Ollama deste computador (localhost).')}
  catch(e){msg('ai-status',e.message||'Endereço local inválido.');return}
  button.disabled=true;button.textContent='Preparando conteúdo…';msg('ai-status','Conectando ao Ollama neste computador…');
- const labels={devotional:'devocional cristão',study:'estudo bíblico',video:'pauta de recomendação de vídeo',bible_reading:'plano de leitura bíblica',sermon:'roteiro de mensagem'};
- const systemPrompt=`Você é um assistente editorial cristão da IPR SOIFORTES. Produza material em português brasileiro, claro, acolhedor, bíblico e adequado ao público informado. Não substitua a Bíblia nem a liderança pastoral. Não invente versículos, citações, autores, estatísticas, vídeos, canais ou URLs. Quando não tiver certeza de uma referência bíblica, escolha uma referência conhecida e peça conferência da liderança. Evite aconselhamento clínico e promessas espirituais simplistas. Não trate temas controversos como consenso; sinalize para revisão pastoral. Responda SOMENTE JSON válido, sem markdown, com as chaves: title, summary, body, reference, search_query. Todas devem ser strings. Para devocional: body com leitura/reflexão, aplicação prática e oração curta. Para estudo: body com objetivo, texto bíblico para leitura, introdução, 3 pontos, perguntas para conversa e aplicação. Para plano de leitura: body com dias, passagens e uma pergunta breve por dia. Para roteiro de mensagem: body com tema, texto-base, introdução, pontos, aplicação e conclusão. Para vídeo: NÃO indique vídeo específico, canal, URL ou título como se existisse; crie uma pauta editorial e em search_query escreva termos para a liderança pesquisar no YouTube e verificar manualmente. Para qualquer formato, mantenha conteúdo original, respeitoso e adequado a ${audience}. `;
+ const labels={devotional:'devocional cristão',study:'estudo bíblico',video:'pauta de recomendação de vídeo',bible_reading:'plano de leitura bíblica',sermon:'roteiro de mensagem',daily_verse:'sugestão de versículo do dia e reflexão curta'};
+ const systemPrompt=`Você é um assistente editorial cristão da IPR SOIFORTES. Produza material em português brasileiro, claro, acolhedor, bíblico e adequado ao público informado. Não substitua a Bíblia nem a liderança pastoral. Não invente versículos, citações, autores, estatísticas, vídeos, canais ou URLs. Quando não tiver certeza de uma referência bíblica, escolha uma referência conhecida e peça conferência da liderança. Evite aconselhamento clínico e promessas espirituais simplistas. Não trate temas controversos como consenso; sinalize para revisão pastoral. Responda SOMENTE JSON válido, sem markdown, com as chaves: title, summary, body, reference, search_query. Todas devem ser strings. Para devocional: body com leitura/reflexão, aplicação prática e oração curta. Para estudo: body com objetivo, texto bíblico para leitura, introdução, 3 pontos, perguntas para conversa e aplicação. Para plano de leitura: body com dias, passagens e uma pergunta breve por dia. Para roteiro de mensagem: body com tema, texto-base, introdução, pontos, aplicação e conclusão. Para vídeo: NÃO indique vídeo específico, canal, URL ou título como se existisse; crie uma pauta editorial e em search_query escreva termos para a liderança pesquisar no YouTube e verificar manualmente. Para versículo do dia: sugira somente uma referência bíblica conhecida e uma reflexão breve; NÃO invente nem transcreva o texto do versículo, deixe body como reflexão e preencha reference; a liderança vai conferir e colar o texto de uma tradução autorizada. Para qualquer formato, mantenha conteúdo original, respeitoso e adequado a ${audience}. `;
  const userPrompt=`Crie um rascunho de ${labels[type]||type} para ${audience}. Tema: ${theme}. Inclua uma referência bíblica pertinente e uma estrutura prática. Não publique nada.`;
  try{
   const response=await fetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}],stream:false,format:'json',options:{temperature:0.65}})});
@@ -299,37 +303,40 @@ async function generateSpiritualDraft(){
   if(!raw)throw new Error('O modelo não retornou conteúdo. Tente novamente.');
   let draft;try{draft=JSON.parse(raw)}catch{throw new Error('A resposta da IA não veio em formato válido. Tente novamente.')}
   for(const key of ['title','summary','body'])if(typeof draft[key]!=='string'||!draft[key].trim())throw new Error('A IA não preencheu todos os campos. Tente novamente.');
-  $('spiritual-title').value=draft.title.trim().slice(0,180);
-  const ref=draft.reference?.trim()?('Referência bíblica: '+draft.reference.trim()):'Referência bíblica: conferir com a liderança.';
-  const search=type==='video'&&draft.search_query?.trim()?(' | Busca sugerida no YouTube: '+draft.search_query.trim()):'';
-  $('spiritual-summary').value=(draft.summary.trim()+' | '+ref+search).slice(0,1000);
-  $('spiritual-type').value=type;
-  $('spiritual-body').value=draft.body.trim();
-  $('spiritual-url').value='';
-  $('spiritual-published').value='false';
-  msg('ai-status','Rascunho criado. Revise o conteúdo abaixo, ajuste o que desejar e clique em “Salvar conteúdo”.');
-  $('spiritual-title').focus();
+  if(type==='daily_verse'){
+   $('daily-verse-date').value=new Date().toISOString().slice(0,10);$('daily-verse-reference').value=draft.reference?.trim()||'';$('daily-verse-text').value='';$('daily-verse-reflection').value=draft.body.trim();$('daily-verse-source').value='';$('daily-verse-published').value='false';
+   editingDailyVerseId=null;$('daily-verse-form-title').textContent='Preparar versículo';$('daily-verse-cancel').hidden=true;showGrowthTab('verse');
+   msg('ai-status','Sugestão pronta. Confira a referência, cole o texto bíblico de uma fonte confiável e salve como rascunho para revisar.');$('daily-verse-reference').focus();
+  }else{
+   $('spiritual-title').value=draft.title.trim().slice(0,180);const ref=draft.reference?.trim()?('Referência bíblica: '+draft.reference.trim()):'Referência bíblica: conferir com a liderança.';const search=type==='video'&&draft.search_query?.trim()?(' | Busca sugerida no YouTube: '+draft.search_query.trim()):'';$('spiritual-summary').value=(draft.summary.trim()+' | '+ref+search).slice(0,1000);$('spiritual-type').value=type;$('spiritual-body').value=draft.body.trim();$('spiritual-url').value='';$('spiritual-published').value='false';showGrowthTab('library');msg('ai-status','Rascunho criado. Revise o conteúdo e publique somente quando estiver aprovado.');$('spiritual-title').focus();
+  }
  }catch(error){
   const message=error instanceof TypeError?'Não consegui acessar o Ollama local. Abra o Ollama e configure OLLAMA_ORIGINS para permitir https://alancristofer09.github.io.':error.message;
   msg('ai-status',message);
  }finally{button.disabled=false;button.textContent='✦ Gerar rascunho'}
 }
 $('ai-generate').addEventListener('click',generateSpiritualDraft);
+async function loadDailyVerses(){
+ const {data,error}=await db.from('spiritual_contents').select('id,title,summary,body,publish_date,verse_reference,source_id,published,content_sources(name)').eq('content_type','daily_verse').order('publish_date',{ascending:false}).limit(120);if(error)throw error;
+ const box=$('daily-verses-list');box.replaceChildren();if(!data?.length){box.textContent='Nenhum versículo preparado ainda.';return}
+ data.forEach(v=>item(box,v.verse_reference||v.title,(new Date(v.publish_date+'T12:00:00').toLocaleDateString('pt-BR')+' · '+(v.published?'Publicado':'Rascunho')+' · '+(v.content_sources?.name||'Sem fonte vinculada')),[
+  btn('Editar',()=>{editingDailyVerseId=v.id;$('daily-verse-date').value=v.publish_date;$('daily-verse-reference').value=v.verse_reference||'';$('daily-verse-text').value=v.summary||'';$('daily-verse-reflection').value=v.body||'';$('daily-verse-source').value=v.source_id||'';$('daily-verse-published').value=String(v.published);$('daily-verse-form-title').textContent='Editar versículo';$('daily-verse-cancel').hidden=false;$('daily-verse-form').scrollIntoView({behavior:'smooth',block:'start'})}),
+  btn(v.published?'Retirar':'Publicar',async()=>{if(!v.published){const {error:unpublishError}=await db.from('spiritual_contents').update({published:false}).eq('content_type','daily_verse').eq('publish_date',v.publish_date);if(unpublishError)return alert(unpublishError.message)}const {error}=await db.from('spiritual_contents').update({published:!v.published}).eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()}),
+  btn('Excluir',async()=>{if(!confirm('Excluir este versículo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()})
+ ]));
+}
+function resetDailyVerseForm(){editingDailyVerseId=null;$('daily-verse-form').reset();$('daily-verse-date').value=new Date().toISOString().slice(0,10);$('daily-verse-form-title').textContent='Preparar versículo';$('daily-verse-cancel').hidden=true}
+$('daily-verse-date').value=new Date().toISOString().slice(0,10);
+$('daily-verse-cancel').addEventListener('click',resetDailyVerseForm);
+$('daily-verse-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const date=$('daily-verse-date').value,published=$('daily-verse-published').value==='true';const payload={title:$('daily-verse-reference').value.trim(),verse_reference:$('daily-verse-reference').value.trim(),summary:$('daily-verse-text').value.trim(),body:$('daily-verse-reflection').value.trim()||null,publish_date:date,source_id:$('daily-verse-source').value||null,content_type:'daily_verse',audience:'all',published,created_by:(await currentUser()).id};if(published){const {error:unpublishError}=await db.from('spiritual_contents').update({published:false}).eq('content_type','daily_verse').eq('publish_date',date).neq('id',editingDailyVerseId||'00000000-0000-0000-0000-000000000000');if(unpublishError)throw unpublishError}const query=editingDailyVerseId?db.from('spiritual_contents').update(payload).eq('id',editingDailyVerseId):db.from('spiritual_contents').insert(payload);const {error}=await query;if(error)throw error;msg('daily-verse-message',published?'Versículo publicado!':'Versículo salvo como rascunho.');resetDailyVerseForm();await loadDailyVerses()}catch(x){msg('daily-verse-message',x.message)}finally{b.disabled=false}});
 $('spiritual-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:$('spiritual-title').value.trim(),summary:$('spiritual-summary').value.trim()||null,content_type:$('spiritual-type').value,body:$('spiritual-body').value.trim()||null,external_url:$('spiritual-url').value.trim()||null,published:$('spiritual-published').value==='true',created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('spiritual-message','Conteúdo salvo.');await loadSpiritual()}catch(x){msg('spiritual-message',x.message)}});
 $('source-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('content_sources').insert({name:$('source-name').value.trim(),source_url:$('source-url').value.trim(),content_type:$('source-type').value,created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('source-message','Fonte cadastrada.');await loadSources()}catch(x){msg('source-message',x.message)}});
-$('contact-form').addEventListener('submit',async e=>{e.preventDefault();try{const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:$('contact-whatsapp').value.trim()||null});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo.');await loadContacts()}catch(x){msg('contact-message',x.message)}});
+function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(digits.length<12||digits.length>13||!digits.startsWith('55'))throw new Error('Informe o WhatsApp com código do Brasil, DDD e número. Ex.: 5511999999999.');return digits}
+$('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
 async function youthCall(action){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
 async function showYouth(){ $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;await youthSection('home')}
-const dailyVerses=[
- {text:'O Senhor é o meu pastor; nada me faltará.',ref:'Salmos 23:1',reflection:'Deus cuida de você em cada etapa. Mesmo quando o caminho parece incerto, você não caminha sozinho.'},
- {text:'Tudo posso naquele que me fortalece.',ref:'Filipenses 4:13',reflection:'Sua força não precisa vir apenas de você. Busque em Cristo coragem para enfrentar o dia.'},
- {text:'Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.',ref:'Salmos 37:5',reflection:'Confiança também é aprender a entregar a Deus aquilo que você não consegue controlar.'},
- {text:'Não temas, porque eu sou contigo.',ref:'Isaías 41:10',reflection:'Nos momentos de medo, lembre-se: a presença de Deus é companhia e sustento.'},
- {text:'A tua palavra é lâmpada para os meus pés e luz para o meu caminho.',ref:'Salmos 119:105',reflection:'A Palavra ilumina o próximo passo. Separe um momento hoje para ouvi-la e praticá-la.'},
- {text:'Buscai primeiro o Reino de Deus, e a sua justiça.',ref:'Mateus 6:33',reflection:'Colocar Deus em primeiro lugar transforma a maneira como vivemos todas as outras áreas.'},
- {text:'Sede firmes e constantes, sempre abundantes na obra do Senhor.',ref:'1 Coríntios 15:58',reflection:'Pequenas atitudes de fé, feitas com constância, também fazem parte de uma vida com propósito.'}
-];
+
 async function youthSection(name){
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
@@ -338,10 +345,7 @@ async function youthSection(name){
  const box=$(key);box.replaceChildren();
  const arr=name==='home'?(data.contents||[]):name==='word'?(data.contents||[]):name==='study'?(data.contents||[]):name==='videos'?(data.contents||[]):name==='announcements'?(data.announcements||[]):(data.contacts||[]);
  if(name==='home'){
-  const day=Math.floor(Date.now()/86400000)%dailyVerses.length,verse=dailyVerses[day],verseBox=$('youth-daily-verse');
-  verseBox.replaceChildren();
-  const quote=el('div','verse-text','“'+verse.text+'”'),ref=el('div','verse-reference',verse.ref),reflection=el('p','verse-reflection',verse.reflection);
-  verseBox.append(quote,ref,reflection);
+  const verse=data.daily_verse,verseBox=$('youth-daily-verse');verseBox.replaceChildren();if(verse){const quote=el('div','verse-text','“'+verse.summary+'”'),ref=el('div','verse-reference',verse.verse_reference),reflection=el('p','verse-reflection',verse.body||'');verseBox.append(quote,ref,reflection);if(verse.content_sources?.name)verseBox.append(el('small','verse-source','Fonte: '+verse.content_sources.name))}else verseBox.append(el('p','muted','O versículo do dia será publicado em breve.'));
   const word=arr[0];
   if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',word.summary||word.body||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
   else box.textContent='Uma nova reflexão será publicada em breve. Enquanto isso, medite no versículo do dia.';
