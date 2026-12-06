@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
+const SUPABASE_URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
-const db=createClient(URL,KEY);
+const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 const APP_VERSION='0.2.10';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
