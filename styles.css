@@ -204,3 +204,29 @@ button{font-size:14px}
 
 /* Lembretes configuráveis na comunicação */
 .reminder-picker{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px}.reminder-picker legend{padding:0 6px;font-size:12px;font-weight:750;color:var(--text)}.reminder-picker label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}.reminder-picker input{width:16px;min-height:16px;accent-color:var(--accent)}.reminder-picker .helper-note{flex-basis:100%;margin:0}
+
+
+/* Funções recolhidas e histórico detalhado de presença — v0.2.1 */
+.group-manager{margin:0 0 16px;padding:0;overflow:hidden}
+.group-manager>summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;list-style:none}
+.group-manager>summary::-webkit-details-marker{display:none}
+.group-manager>summary strong{font-size:13px;color:var(--text)}
+.group-manager-count{font-size:11px;font-weight:700;color:var(--primary);background:#f2edf8;border-radius:999px;padding:5px 9px}
+.group-manager>summary .helper-note{margin:0;font-size:11px}
+.group-manager-content{padding:0 16px 15px;border-top:1px solid var(--line)}
+.group-manager-content .section-heading{margin:12px 0 8px}
+.group-manager-content h3{font-size:13px;margin:0}
+.group-compact-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.group-compact-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.group-compact-row strong{font-size:12px}
+.group-compact-row span{font-size:10px;color:var(--muted);white-space:nowrap}
+.attendance-person-history{border-top:1px solid var(--line);padding:11px 0}
+.attendance-person-history>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.attendance-person-history>summary::-webkit-details-marker{display:none}
+.attendance-person-history>summary strong{font-size:13px}
+.attendance-person-totals{font-size:10px;color:var(--muted);text-align:right}
+.attendance-person-sessions{padding:6px 0 0 12px}
+.attendance-person-session{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.attendance-person-session strong{font-size:11px}
+.attendance-person-session span{font-size:11px;color:var(--muted);white-space:nowrap}
+@media(max-width:650px){.group-manager>summary{align-items:flex-start;flex-wrap:wrap}.group-manager>summary .helper-note{flex-basis:100%}.attendance-person-history>summary,.attendance-person-session{align-items:flex-start;flex-direction:column}.attendance-person-totals{text-align:left}.attendance-person-session span{white-space:normal}}
