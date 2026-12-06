@@ -201,3 +201,6 @@ button{font-size:14px}
 .source-pending .management-item{padding:12px 0}
 #source-pending-list .management-item p{max-width:60ch;overflow-wrap:anywhere}
 @media(max-width:650px){.source-workflow-actions{display:grid;grid-template-columns:1fr}.source-workflow-actions button{width:100%}}
+
+/* Lembretes configuráveis na comunicação */
+.reminder-picker{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px}.reminder-picker legend{padding:0 6px;font-size:12px;font-weight:750;color:var(--text)}.reminder-picker label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}.reminder-picker input{width:16px;min-height:16px;accent-color:var(--accent)}.reminder-picker .helper-note{flex-basis:100%;margin:0}
