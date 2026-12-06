@@ -112,25 +112,84 @@ async function loadAnnouncements(){
 function showGrowthTab(name){document.querySelectorAll('[data-growth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.growthTab===name));document.querySelectorAll('.growth-panel').forEach(p=>p.hidden=p.id!=='growth-'+name);if(name==='library')loadSpiritual().catch(e=>msg('spiritual-message',e.message));if(name==='views')loadContentViews().catch(e=>msg('content-views-list',e.message));if(name==='sources')Promise.all([loadSources(),loadDailyVerses()]).catch(e=>msg('daily-verse-message',e.message));}
 document.querySelectorAll('[data-growth-tab]').forEach(b=>b.addEventListener('click',()=>showGrowthTab(b.dataset.growthTab)));
 $('source-ai-shortcut').addEventListener('click',()=>showGrowthTab('ai'));
-async function loadSpiritual(){const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);if(error)throw error;const box=$('spiritual-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';data.forEach(c=>item(box,c.title,c.content_type+' · '+(c.published?'Publicado':'Rascunho'),[btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})]));}
+async function loadSpiritual(){
+ const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);
+ if(error)throw error;
+ const box=$('spiritual-list');box.replaceChildren();
+ if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';
+ const labels={study:'Estudo bíblico',devotional:'Devocional',video:'Vídeo',sermon:'Pregação',music:'Música',bible_reading:'Leitura bíblica',external:'Artigo / reflexão / link'};
+ data.forEach(c=>item(box,c.title,(labels[c.content_type]||c.content_type)+' · '+(c.published?'Publicado':'Rascunho')+(c.summary?' · '+c.summary:''),[
+  btn('Editar',async()=>{
+   try{
+    const {data:full,error}=await db.from('spiritual_contents').select('title,summary,content_type,body,external_url,published').eq('id',c.id).single();
+    if(error)throw error;
+    const title=prompt('Título:',full.title);if(title===null)return;
+    const summary=prompt('Resumo / referência:',full.summary||'');if(summary===null)return;
+    const body=prompt('Conteúdo / reflexão:',full.body||'');if(body===null)return;
+    const url=prompt('Link externo (opcional):',full.external_url||'');if(url===null)return;
+    const type=prompt('Tipo: study, devotional, video, sermon, music, bible_reading ou external',full.content_type);if(type===null)return;
+    if(!['study','devotional','video','sermon','music','bible_reading','external'].includes(type))throw new Error('Tipo inválido.');
+    const {error:up}=await db.from('spiritual_contents').update({title:title.trim(),summary:summary.trim()||null,body:body.trim()||null,external_url:url.trim()||null,content_type:type}).eq('id',c.id);
+    if(up)throw up;
+    await loadSpiritual();
+   }catch(e){alert('Não foi possível editar: '+e.message)}
+  }),
+  btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),
+  btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})
+ ]));
+}
 async function loadContentViews(){const {data,error}=await db.from('content_views').select('content_id,spiritual_contents(title,content_type)').order('viewed_at',{ascending:false}).limit(5000);if(error)throw error;const stats=new Map();(data||[]).forEach(v=>{if(!stats.has(v.content_id))stats.set(v.content_id,{title:v.spiritual_contents?.title||'Conteúdo',type:v.spiritual_contents?.content_type||'',views:0});stats.get(v.content_id).views++});const box=$('content-views-list');box.replaceChildren();const top=[...stats.values()].sort((a,b)=>b.views-a.views).slice(0,10);if(!top.length){box.textContent='As visualizações aparecerão quando os jovens abrirem os conteúdos.';return}top.forEach((x,i)=>item(box,(i+1)+'. '+x.title,x.type+' · '+x.views+' visualizaç'+(x.views===1?'ão':'ões')))}
 async function inspectSource(source,container){
  container.replaceChildren(el('p','helper-note','Consultando o endereço e identificando o formato…'));
  try{
   const {data,error}=await db.functions.invoke('source-inspector',{body:{source_id:source.id}});
-  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível analisar o link.');
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Não foi possível analisar o link.');
   container.replaceChildren();
-  const head=el('div','source-inspection-head');head.append(el('strong','',data.title||source.name),el('p','helper-note',(data.kind||'Fonte')+' · HTTP '+data.http_status+' · '+data.content_type),el('p','',data.message||''));container.append(head);
+  const head=el('div','source-inspection-head');
+  head.append(el('strong','',data.title||source.name),el('p','helper-note',(data.kind||'Fonte')+' · HTTP '+data.http_status+' · '+data.content_type),el('p','',data.message||''));
+  container.append(head);
   if(data.description)container.append(el('p','',data.description));
   const results=el('div','source-inspection-results');
+  const labels={study:'Estudo bíblico',devotional:'Devocional',external:'Artigo / reflexão',video:'Vídeo',sermon:'Pregação',bible_reading:'Leitura bíblica'};
   (data.items||[]).forEach((entry,index)=>{
-   const card=el('article','source-inspection-card'),title=el('strong','',entry.title||'Conteúdo'),desc=el('p','',entry.description||'Sem descrição disponível.'),url=el('a','content-source-link','Abrir origem');url.href=entry.url||source.source_url;url.target='_blank';url.rel='noopener noreferrer';
-   const save=btn('Salvar como rascunho',async()=>{save.disabled=true;try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:String(entry.title||'Conteúdo da fonte').slice(0,180),summary:String(entry.description||'Conteúdo importado de uma fonte confiável.').slice(0,1800),content_type:'external',body:'Conteúdo identificado na fonte: '+source.name+'\n\n'+String(entry.description||''),external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id});if(error)throw error;save.textContent='Rascunho salvo';await loadSources()}catch(e){alert('Não foi possível salvar o rascunho: '+e.message);save.disabled=false}},'secondary small-button');
-   card.append(title,desc,url,save);results.append(card);
+   const card=el('article','source-inspection-card');
+   const title=el('strong','',entry.title||'Conteúdo');
+   const desc=el('p','',entry.description||'Sem descrição disponível.');
+   const url=el('a','content-source-link','Abrir origem');
+   url.href=entry.url||source.source_url;url.target='_blank';url.rel='noopener noreferrer';
+   const typeLabel=el('label','source-item-type-label','Salvar na biblioteca como');
+   const type=el('select','source-item-type');
+   Object.entries(labels).forEach(([value,label])=>{const option=el('option','',label);option.value=value;type.append(option)});
+   type.value=entry.kind==='video'?'video':'external';
+   const save=btn('Salvar como rascunho',async()=>{
+    save.disabled=true;
+    try{
+     const user=await currentUser();
+     const {error}=await db.from('spiritual_contents').insert({
+      title:String(entry.title||'Conteúdo da fonte').slice(0,180),
+      summary:String(entry.description||'Conteúdo importado de uma fonte confiável.').slice(0,1800),
+      content_type:type.value,
+      body:'Conteúdo identificado na fonte: '+source.name+'\n\n'+String(entry.description||''),
+      external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id
+     });
+     if(error)throw error;
+     save.textContent='Rascunho salvo';type.disabled=true;
+     await loadSources();await loadSpiritual();
+    }catch(e){alert('Não foi possível salvar o rascunho: '+e.message);save.disabled=false}
+   },'secondary small-button');
+   card.append(title,desc,url,typeLabel,type,save);results.append(card);
   });
+  if(!(data.items||[]).length)results.append(el('p','helper-note','Nenhum item identificável foi encontrado nesta consulta. Você ainda pode cadastrar um material manualmente na aba Conteúdos.'));
   container.append(results);
-  const copy=btn('Copiar resumo para o ChatGPT',()=>{const prompt='Analise esta fonte para o IPR SOIFORTES. Não invente informações; avalie relevância bíblica, adequação para jovens, confiabilidade e possíveis riscos. Sugira quais itens vale salvar como rascunho.\nFonte: '+source.name+'\nURL: '+source.source_url+'\nTipo detectado: '+data.kind+'\n'+(data.items||[]).map(x=>'- '+x.title+' | '+x.description+' | '+x.url).join('\n');navigator.clipboard.writeText(prompt).then(()=>alert('Resumo copiado. Cole nesta conversa do ChatGPT para fazer a curadoria.')).catch(()=>alert(prompt))},'secondary small-button');container.append(copy);
- }catch(e){container.replaceChildren(el('strong','source-inspection-error','Não foi possível analisar esta fonte'),el('p','',e.message||'Erro desconhecido.'),el('p','helper-note','Confira o endereço, o acesso público e se a fonte permite consulta automatizada. Alguns sites bloqueiam robôs ou exigem autenticação.'))}
+  const copy=btn('Copiar resumo para o ChatGPT',()=>{
+   const prompt='Analise esta fonte para o IPR SOIFORTES. Não invente informações; avalie relevância bíblica, adequação para jovens, confiabilidade e possíveis riscos. Classifique cada item como estudo bíblico, devocional, artigo/reflexão, vídeo, pregação ou leitura bíblica.\nFonte: '+source.name+'\nURL: '+source.source_url+'\nTipo detectado: '+data.kind+'\n'+(data.items||[]).map(x=>'- '+x.title+' | '+x.description+' | '+x.url).join('\n');
+   navigator.clipboard.writeText(prompt).then(()=>alert('Resumo copiado. Cole nesta conversa do ChatGPT para fazer a curadoria.')).catch(()=>alert(prompt))
+  },'secondary small-button');
+  container.append(copy);
+ }catch(e){
+  container.replaceChildren(el('strong','source-inspection-error','Não foi possível analisar esta fonte'),el('p','',e.message||'Erro desconhecido.'),el('p','helper-note','Confira o endereço, o acesso público e se a fonte permite consulta automatizada. Alguns sites bloqueiam robôs ou exigem autenticação.'));
+ }
 }
 async function loadSources(){
  const {data,error}=await db.from('content_sources').select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled').order('created_at',{ascending:false});if(error)throw error;
