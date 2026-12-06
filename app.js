@@ -4,7 +4,7 @@ const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 function parseAppUrl(raw){const a=document.createElement('a');a.href=String(raw||'').trim();if(!/^https?:$/.test(a.protocol)||!a.hostname)throw new Error('Informe um link válido começando com https:// ou http://.');return a;}
-const APP_VERSION='0.2.17';
+const APP_VERSION='0.2.18';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -198,7 +198,7 @@ async function inspectSource(source,container){
         title:String(entry.title||'Conteúdo da fonte').slice(0,180),
         summary:String(entry.description||'Conteúdo identificado em '+source.name+'.').slice(0,1800),
         content_type:type.value,
-        body:String(entry.description||'Material identificado na fonte '+source.name+'.'),
+        body:String(entry.body||entry.description||'Material identificado na fonte '+source.name+'.').slice(0,16000),
         external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id
        });
        if(error)throw error;
