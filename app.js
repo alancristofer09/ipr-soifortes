@@ -4,7 +4,7 @@ const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 function parseAppUrl(raw){const a=document.createElement('a');a.href=String(raw||'').trim();if(!/^https?:$/.test(a.protocol)||!a.hostname)throw new Error('Informe um link válido começando com https:// ou http://.');return a;}
-const APP_VERSION='0.2.13';
+const APP_VERSION='0.2.14';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -114,17 +114,36 @@ document.querySelectorAll('[data-growth-tab]').forEach(b=>b.addEventListener('cl
 $('source-ai-shortcut').addEventListener('click',()=>showGrowthTab('ai'));
 async function loadSpiritual(){const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);if(error)throw error;const box=$('spiritual-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';data.forEach(c=>item(box,c.title,c.content_type+' · '+(c.published?'Publicado':'Rascunho'),[btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})]));}
 async function loadContentViews(){const {data,error}=await db.from('content_views').select('content_id,spiritual_contents(title,content_type)').order('viewed_at',{ascending:false}).limit(5000);if(error)throw error;const stats=new Map();(data||[]).forEach(v=>{if(!stats.has(v.content_id))stats.set(v.content_id,{title:v.spiritual_contents?.title||'Conteúdo',type:v.spiritual_contents?.content_type||'',views:0});stats.get(v.content_id).views++});const box=$('content-views-list');box.replaceChildren();const top=[...stats.values()].sort((a,b)=>b.views-a.views).slice(0,10);if(!top.length){box.textContent='As visualizações aparecerão quando os jovens abrirem os conteúdos.';return}top.forEach((x,i)=>item(box,(i+1)+'. '+x.title,x.type+' · '+x.views+' visualizaç'+(x.views===1?'ão':'ões')))}
+async function inspectSource(source,container){
+ container.replaceChildren(el('p','helper-note','Consultando o endereço e identificando o formato…'));
+ try{
+  const {data,error}=await db.functions.invoke('source-inspector',{body:{source_id:source.id}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível analisar o link.');
+  container.replaceChildren();
+  const head=el('div','source-inspection-head');head.append(el('strong','',data.title||source.name),el('p','helper-note',(data.kind||'Fonte')+' · HTTP '+data.http_status+' · '+data.content_type),el('p','',data.message||''));container.append(head);
+  if(data.description)container.append(el('p','',data.description));
+  const results=el('div','source-inspection-results');
+  (data.items||[]).forEach((entry,index)=>{
+   const card=el('article','source-inspection-card'),title=el('strong','',entry.title||'Conteúdo'),desc=el('p','',entry.description||'Sem descrição disponível.'),url=el('a','content-source-link','Abrir origem');url.href=entry.url||source.source_url;url.target='_blank';url.rel='noopener noreferrer';
+   const save=btn('Salvar como rascunho',async()=>{save.disabled=true;try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:String(entry.title||'Conteúdo da fonte').slice(0,180),summary:String(entry.description||'Conteúdo importado de uma fonte confiável.').slice(0,1800),content_type:'external',body:'Conteúdo identificado na fonte: '+source.name+'\n\n'+String(entry.description||''),external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id});if(error)throw error;save.textContent='Rascunho salvo';await loadSources()}catch(e){alert('Não foi possível salvar o rascunho: '+e.message);save.disabled=false}},'secondary small-button');
+   card.append(title,desc,url,save);results.append(card);
+  });
+  container.append(results);
+  const copy=btn('Copiar resumo para o ChatGPT',()=>{const prompt='Analise esta fonte para o IPR SOIFORTES. Não invente informações; avalie relevância bíblica, adequação para jovens, confiabilidade e possíveis riscos. Sugira quais itens vale salvar como rascunho.\nFonte: '+source.name+'\nURL: '+source.source_url+'\nTipo detectado: '+data.kind+'\n'+(data.items||[]).map(x=>'- '+x.title+' | '+x.description+' | '+x.url).join('\n');navigator.clipboard.writeText(prompt).then(()=>alert('Resumo copiado. Cole nesta conversa do ChatGPT para fazer a curadoria.')).catch(()=>alert(prompt))},'secondary small-button');container.append(copy);
+ }catch(e){container.replaceChildren(el('strong','source-inspection-error','Não foi possível analisar esta fonte'),el('p','',e.message||'Erro desconhecido.'),el('p','helper-note','Confira o endereço, o acesso público e se a fonte permite consulta automatizada. Alguns sites bloqueiam robôs ou exigem autenticação.'))}
+}
 async function loadSources(){
  const {data,error}=await db.from('content_sources').select('id,name,description,source_url,content_type,active,auto_publish').order('created_at',{ascending:false});if(error)throw error;
  const box=$('sources-list');box.replaceChildren();if(!data?.length)box.textContent='Nenhum link salvo ainda.';
  (data||[]).forEach(s=>{
   const actions=[];
+  actions.push(btn('Analisar link',async()=>{let panel=document.getElementById('inspect-'+s.id);if(!panel){panel=el('section','source-inspection-panel');panel.id='inspect-'+s.id;row.firstElementChild.append(panel)}panel.hidden=false;await inspectSource(s,panel)}));
   if(s.content_type==='bible')actions.push(btn('Sincronizar agora',async()=>{try{const {data,error}=await db.functions.invoke('daily-verse-sync',{body:{source_id:s.id}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Falha na sincronização.');alert(data.message||'Sincronização concluída.');await loadDailyVerses();await loadSources()}catch(e){alert('Não foi possível sincronizar: '+e.message)}}));
   actions.push(btn(s.auto_publish?'Auto-publicação: ligada':'Auto-publicação: desligada',async()=>{const {error}=await db.from('content_sources').update({auto_publish:!s.auto_publish}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
   actions.push(btn('Editar link',async()=>{const name=prompt('Nome da fonte:',s.name||'');if(name===null)return;const url=prompt('Endereço da fonte:',s.source_url);if(url===null)return;try{const parsed=parseAppUrl(url),host=parsed.hostname.toLowerCase(),type=prompt('Tipo da fonte: bible, video, rss ou external',s.content_type||'external');if(type===null)return;if(!['bible','video','rss','external'].includes(type))throw new Error('Tipo inválido. Use bible, video, rss ou external.');const {error}=await db.from('content_sources').update({name:name.trim()||host,source_url:url.trim(),content_type:type}).eq('id',s.id);if(error)throw error;await loadSources()}catch(e){alert('Não foi possível atualizar o link: '+e.message)}}));
   actions.push(btn(s.active?'Desativar':'Ativar',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
   actions.push(btn('Apagar link',async()=>{if(!confirm('Apagar este link salvo?'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  item(box,s.name||'Link salvo',(s.description?s.description+' · ':'')+s.source_url+' · '+(s.active?'Ativo':'Inativo'),actions)
+  const row=item(box,s.name||'Link salvo',(s.description?s.description+' · ':'')+s.source_url+' · '+(s.active?'Ativo':'Inativo'),actions)
  });
  const {data:drafts,error:de}=await db.from('spiritual_contents').select('id,title,summary,content_type,body,created_at').eq('published',false).neq('content_type','verse').order('created_at',{ascending:false}).limit(40);if(de)throw de;
  const pending=$('source-pending-list');pending.replaceChildren();if(!drafts?.length)pending.textContent='Nenhum rascunho aguardando revisão.';
