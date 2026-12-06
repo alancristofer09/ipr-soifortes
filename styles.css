@@ -162,3 +162,6 @@ button{font-size:14px}
  .participant-card .session-actions{max-width:none;justify-content:flex-start;margin-top:12px}
  .activity-check-grid{grid-template-columns:1fr 1fr}
 }
+
+/* Barra de versão e gestão de atividades */
+.topbar-right{display:flex;align-items:center;gap:14px}.app-version{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--muted);border:1px solid #ffffff24;border-radius:999px;padding:5px 9px;white-space:nowrap}.activity-manager{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}.activity-manager .add-activity-inline{min-width:min(360px,100%)}.activity-manager .helper-note{margin:4px 0 0}@media(max-width:640px){.topbar-right .top-label{display:none}.activity-manager{align-items:stretch;flex-direction:column}.activity-manager .add-activity-inline{min-width:0}}
