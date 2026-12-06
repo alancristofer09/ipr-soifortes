@@ -275,3 +275,7 @@ button{font-size:14px}
 
 /* Curadoria: interface mais limpa e legível */
 .ai-studio{background:#fff;border:1px solid #e8e3ee;box-shadow:0 12px 34px rgba(34,28,54,.045)}.ai-studio-heading{padding-bottom:15px;border-bottom:1px solid #eee9f2}.ai-controls{margin-top:18px}.ai-discovery-tools{background:#f8f6fb;border:1px solid #ece6f2}.ai-discovery-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}.ai-discovery-card{display:flex;flex-direction:column;gap:5px;box-shadow:0 5px 18px rgba(35,27,53,.035)}.ai-discovery-card h4{line-height:1.4}.ai-discovery-card p{color:#596176}.ai-discovery-card-actions{margin-top:auto;padding-top:10px}.ai-discovery-card-actions button,.ai-discovery-card-actions a{min-height:36px}.ai-curator-review{background:#f8f6fc;border-color:#e7dff0}.ai-curator-pick{padding:13px 0}
+
+/* Assistente ChatGPT: fluxo manual, sem Ollama ou API externa */
+#ai-copy-prompt{justify-content:center;text-align:center}
+.ai-reference-tools .ai-reference-row a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--primary);font-weight:700}
