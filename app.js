@@ -3,6 +3,7 @@ const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
+if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const APP_VERSION='0.1.6';
 const state={staff:null,attendance:null,youthToken:null,youth:null};
 const esc=s=>String(s??'');
@@ -77,7 +78,7 @@ async function showSection(name){
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
- if(name==='participants'){await loadGroups();await loadActivities();await loadParticipants()}
+ if(name==='participants'){await Promise.all([loadGroups(),loadActivities()]);await loadParticipants()}
  if(name==='groups')await loadGroups();
  if(name==='sessions'){await loadGroups();await loadSessions();await loadAttendanceHistory()}
  if(name==='announcements'){await loadTargets();await loadAnnouncements()}
@@ -179,7 +180,7 @@ async function loadParticipants(){
      codeIds.add(p.id);codeValue.textContent=result.data.code;codePanel.hidden=false;
      if(!codePanel.contains(birthday)&&p.birth_date)codePanel.append(birthday);
      if(codeButton)codeButton.textContent='Ocultar código';
-    }catch(e){alert('Não foi possível consultar o código: '+e.message);if(codeButton)codeButton.textContent=codeIds.has(p.id)?'Ver código':'Gerar código'}
+    }catch(e){let reason=e.message;try{const payload=await e.context?.json();if(payload?.error)reason=payload.error+(payload.missing?.length?' Faltando: '+payload.missing.join(', '):'')+(payload.detail?' ('+payload.detail+')':'')}catch{}alert('Não foi possível gerar/consultar o código: '+reason);if(codeButton)codeButton.textContent=codeIds.has(p.id)?'Ver código':'Gerar código'}
     finally{if(codeButton)codeButton.disabled=false}
    })
   );
@@ -261,7 +262,7 @@ $('participant-form').addEventListener('submit',async e=>{
   $('new-code-box').hidden=true;
   if($('participant-create-access').checked){
    const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});
-   if(ce)throw ce;if(!code?.success)throw new Error(code?.error||'Cadastro salvo, mas não foi possível gerar o código.');
+   if(ce){let reason=ce.message;try{const payload=await ce.context?.json();if(payload?.error)reason=payload.error+(payload.missing?.length?' Faltando: '+payload.missing.join(', '):'')+(payload.detail?' ('+payload.detail+')':'')}catch{}throw new Error(reason)}if(!code?.success)throw new Error(code?.error||'Cadastro salvo, mas não foi possível gerar o código.');
    $('new-code-box').hidden=false;$('new-code').textContent=code.code;
    msg('participant-message','Cadastro salvo e código gerado. Entregue-o diretamente ao participante.');
   }else msg('participant-message','Cadastro salvo sem acesso ao app. Você poderá gerar o código depois.');
