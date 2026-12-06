@@ -263,3 +263,9 @@ button{font-size:14px}
 .ai-discovery-card p{font-size:.9rem;line-height:1.5;margin:7px 0 12px;overflow-wrap:anywhere}
 .ai-discovery-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-discovery-card-actions a{display:inline-flex;align-items:center;text-decoration:none}
+
+.ai-curator-review{grid-column:1/-1;padding:16px;border:1px solid #ded5f5;border-radius:14px;background:#f7f3ff}
+.ai-curator-review h3{margin:0 0 8px}
+.ai-curator-review>p{margin:0 0 12px}
+.ai-curator-pick{padding:11px 0;border-top:1px solid #e4dcf2}
+.ai-curator-pick p{margin:5px 0;font-size:.92rem}
