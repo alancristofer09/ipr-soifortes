@@ -3,7 +3,7 @@ const URL='https://qztqcjgpczxpypfjvkfc.supabase.co';
 const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-const APP_VERSION='0.1.6';
+const APP_VERSION='0.1.7';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null};
 const esc=s=>String(s??'');
@@ -60,18 +60,17 @@ async function showAdmin(user){
 async function count(table){const {count,error}=await db.from(table).select('id',{count:'exact',head:true});if(error)throw error;return count||0}
 async function dashboard(){
  try{
- const [p,ch,yo,g,s]=await Promise.all([
+ const [p,ch,yo,s]=await Promise.all([
  db.from('participants').select('id',{count:'exact',head:true}).eq('active',true),
  db.from('participants').select('id',{count:'exact',head:true}).eq('active',true).eq('participant_type','child'),
  db.from('participants').select('id',{count:'exact',head:true}).eq('active',true).eq('participant_type','youth'),
- db.from('groups').select('id',{count:'exact',head:true}).eq('active',true),
  db.from('study_sessions').select('id',{count:'exact',head:true}).eq('status','scheduled').gte('starts_at',new Date().toISOString())
  ]);
- if(p.error||ch.error||yo.error||g.error||s.error)throw p.error||ch.error||yo.error||g.error||s.error;
- $('count-participants').textContent=p.count??0;$('count-children').textContent=ch.count??0;$('count-youth').textContent=yo.count??0;$('count-groups').textContent=g.count??0;$('count-sessions').textContent=s.count??0;
- const {data,error}=await db.from('announcements').select('id,title,body,priority,created_at').eq('published',true).order('created_at',{ascending:false}).limit(5);if(error)throw error;
+ if(p.error||ch.error||yo.error||s.error)throw p.error||ch.error||yo.error||s.error;
+ $('count-participants').textContent=p.count??0;$('count-children').textContent=ch.count??0;$('count-youth').textContent=yo.count??0;$('count-sessions').textContent=s.count??0;
+ const {data,error}=await db.from('announcements').select('id,title,body,priority,created_at,media_url,media_type').eq('published',true).order('created_at',{ascending:false}).limit(5);if(error)throw error;
  const box=$('overview-announcements');box.replaceChildren();if(!data.length)box.textContent='Nenhum aviso publicado.';
- data.forEach(a=>{const n=el('article','announcement'),t=el('strong','',a.title),p=el('p','',a.body),sm=el('small','',(a.priority==='urgent'?'URGENTE':a.priority==='important'?'IMPORTANTE':'AVISO')+' • '+new Date(a.created_at).toLocaleDateString('pt-BR'));n.append(t,p,sm);box.append(n)});
+ data.forEach(a=>{const n=el('article',a.media_url?'announcement announcement-visual':'announcement'),t=el('strong','',a.title),p=el('p','',a.body),sm=el('small','',(a.priority==='urgent'?'URGENTE':a.priority==='important'?'IMPORTANTE':'AVISO')+' • '+new Date(a.created_at).toLocaleDateString('pt-BR'));if(a.media_url){const m=a.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=a.media_url;if(a.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=a.title;const o=el('div','announcement-overlay');o.append(t,p,sm);n.append(m,o)}else n.append(t,p,sm);box.append(n)});
  }catch(e){console.error(e)}
 }
 async function showSection(name){
@@ -79,11 +78,8 @@ async function showSection(name){
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
  if(name==='participants'){await Promise.all([loadGroups(),loadActivities()]);await loadParticipants()}
- if(name==='groups')await loadGroups();
- if(name==='sessions'){await loadGroups();await loadSessions();await loadAttendanceHistory()}
- if(name==='announcements'){await loadTargets();await loadAnnouncements()}
- if(name==='spiritual')await loadSpiritual();
- if(name==='sources')await loadSources();
+ if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements()])}
+ if(name==='spiritual')await Promise.all([loadSpiritual(),loadSources()]);
  if(name==='contacts')await loadContacts();
 }
 async function loadGroups(){
@@ -223,7 +219,7 @@ async function loadTargets(){
  data.forEach(x=>{const label=el('label','target-option'),cb=el('input');cb.type='checkbox';cb.value=x.id;label.append(cb,document.createTextNode(audience==='groups'?x.name:x.display_name));box.append(label)});
 }
 async function loadAnnouncements(){
- const {data,error}=await db.from('announcements').select('id,title,body,priority,audience,published,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+ const {data,error}=await db.from('announcements').select('id,title,body,priority,audience,published,created_at,media_url,media_type').order('created_at',{ascending:false}).limit(100);if(error)throw error;
  const box=$('announcements-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum aviso cadastrado.';
  data.forEach(a=>item(box,a.title,(a.published?'Publicado':'Rascunho')+' · '+a.audience+' · '+a.priority,[btn(a.published?'Tornar rascunho':'Publicar',async()=>{const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)return alert(error.message);await loadAnnouncements()}),btn('Excluir',async()=>{if(!confirm('Excluir este aviso?'))return;const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)return alert(error.message);await loadAnnouncements()})]));
 }
@@ -278,7 +274,7 @@ $('session-form').addEventListener('submit',async e=>{e.preventDefault();const b
 $('close-attendance').addEventListener('click',()=>{$('attendance-panel').hidden=true;state.attendance=null});
 $('save-attendance').addEventListener('click',async()=>{if(!state.attendance)return;try{const user=await currentUser(),rows=[...document.querySelectorAll('#attendance-list select')].map(s=>({session_id:state.attendance.id,participant_id:s.dataset.pid,status:s.value,recorded_by:user.id}));if(!rows.length)throw new Error('Não há participantes nesta chamada.');const {error}=await db.from('attendance_records').upsert(rows,{onConflict:'session_id,participant_id'});if(error)throw error;msg('attendance-message','Chamada salva com sucesso.');await loadAttendanceHistory()}catch(e){msg('attendance-message',e.message)}});
 $('announcement-audience').addEventListener('change',()=>loadTargets().catch(e=>alert(e.message)));
-$('announcement-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),audience=$('announcement-audience').value,targets=[...$('announcement-targets').querySelectorAll('input:checked')].map(x=>x.value);if(['groups','participants'].includes(audience)&&!targets.length)throw new Error('Selecione pelo menos um destinatário.');const {data,error}=await db.from('announcements').insert({title:$('announcement-title').value.trim(),body:$('announcement-body').value.trim(),priority:$('announcement-priority').value,audience,published:$('announcement-publish').value==='true',publish_at:$('announcement-schedule').value?new Date($('announcement-schedule').value).toISOString():null,created_by:user.id}).select('id').single();if(error)throw error;if(audience==='groups'){const {error}=await db.from('announcement_group_targets').insert(targets.map(group_id=>({announcement_id:data.id,group_id})));if(error)throw error}if(audience==='participants'){const {error}=await db.from('announcement_participant_targets').insert(targets.map(participant_id=>({announcement_id:data.id,participant_id})));if(error)throw error}e.currentTarget.reset();$('announcement-targets').replaceChildren();msg('announcement-message','Aviso salvo.');await loadAnnouncements();await dashboard()}catch(x){msg('announcement-message',x.message)}});
+$('announcement-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),audience=$('announcement-audience').value,mediaFile=$('announcement-media').files?.[0],targets=[...$('announcement-targets').querySelectorAll('input:checked')].map(x=>x.value);if(['groups','participants'].includes(audience)&&!targets.length)throw new Error('Selecione pelo menos um destinatário.');let media_url=null,media_type=null;if(mediaFile){if(mediaFile.size>50*1024*1024)throw new Error('O arquivo deve ter no máximo 50 MB.');if(!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(mediaFile.type))throw new Error('Formato de mídia não permitido.');const path=Date.now()+'-'+crypto.randomUUID()+'-'+mediaFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:uploadError}=await db.storage.from('announcement-media').upload(path,mediaFile,{contentType:mediaFile.type,upsert:false});if(uploadError)throw uploadError;media_url=db.storage.from('announcement-media').getPublicUrl(path).data.publicUrl;media_type=mediaFile.type.startsWith('video/')?'video':'image'}const {data,error}=await db.from('announcements').insert({title:$('announcement-title').value.trim(),body:$('announcement-body').value.trim(),priority:$('announcement-priority').value,audience,published:$('announcement-publish').value==='true',publish_at:$('announcement-schedule').value?new Date($('announcement-schedule').value).toISOString():null,media_url,media_type,created_by:user.id}).select('id').single();if(error)throw error;if(audience==='groups'){const {error}=await db.from('announcement_group_targets').insert(targets.map(group_id=>({announcement_id:data.id,group_id})));if(error)throw error}if(audience==='participants'){const {error}=await db.from('announcement_participant_targets').insert(targets.map(participant_id=>({announcement_id:data.id,participant_id})));if(error)throw error}e.currentTarget.reset();$('announcement-targets').replaceChildren();msg('announcement-message','Aviso salvo.');await loadAnnouncements();await dashboard()}catch(x){msg('announcement-message',x.message)}});
 async function generateSpiritualDraft(){
  const button=$('ai-generate'),status=$('ai-status');
  const theme=$('ai-theme').value.trim();
@@ -356,7 +352,7 @@ async function youthSection(name){
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
  arr.forEach(x=>{
   const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','',x.body||x.summary||x.role_label||'');
-  card.append(h,p);
+  if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
   if(x.external_url){const a=el('a','','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','','Conversar pelo WhatsApp');a.href='https://wa.me/'+x.whatsapp.replace(/\\D/g,'');a.target='_blank';a.rel='noopener';card.append(a)}
   box.append(card);
