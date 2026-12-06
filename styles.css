@@ -346,3 +346,22 @@ button{font-size:14px}
 
 /* Análise de fontes confiáveis */
 .source-inspection-panel{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);min-width:0}.source-inspection-head p{margin:5px 0}.source-inspection-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-top:12px}.source-inspection-card{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#faf9fc);min-width:0}.source-inspection-card strong{overflow-wrap:anywhere}.source-inspection-card p{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.source-inspection-card button{align-self:flex-start}.source-inspection-error{color:#a33}.source-inspection-panel>.secondary{margin-top:12px}
+
+/* Resultados da análise de fontes: foco nos materiais encontrados */
+.source-results-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.source-results-heading strong{font:750 17px Manrope;color:var(--text)}
+.source-results-heading span{font-size:12px;color:var(--muted)}
+.source-results-description{font-size:12px;color:var(--muted);margin:10px 0}
+.source-result-group{margin-top:16px}
+.source-result-group h4{font-size:13px;color:var(--primary);margin:0 0 9px}
+.source-inspection-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+.source-inspection-card{padding:13px;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.source-inspection-card>strong{font-size:13px;line-height:1.45;color:var(--text)}
+.source-inspection-card>p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.source-inspection-card .content-source-link{margin:0}
+.source-inspection-card .source-item-type-label{font-size:11px;font-weight:700;color:var(--muted);margin:2px 0 -5px}
+.source-inspection-card .source-item-type{width:100%;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;color:var(--text)}
+.source-inspection-card button{width:100%;justify-content:center}
+.source-inspection-card .source-saved{background:#eaf5ee;color:#23613a;border-color:#cde8d5}
+.source-empty-results{padding:14px;border-radius:10px;background:var(--surface-2,#f7f5fa);font-size:13px;color:var(--muted)}
+.source-result-no-description{font-style:italic}
