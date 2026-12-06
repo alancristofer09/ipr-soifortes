@@ -358,7 +358,7 @@ async function youthSection(name){
   const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','',x.body||x.summary||x.role_label||'');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
   if(x.external_url){const a=el('a','','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
-  if(x.whatsapp){const a=el('a','','Conversar pelo WhatsApp');a.href='https://wa.me/'+x.whatsapp.replace(/\\D/g,'');a.target='_blank';a.rel='noopener';card.append(a)}
+  if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   box.append(card);
  });
 }
