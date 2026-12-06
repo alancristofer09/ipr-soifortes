@@ -253,3 +253,13 @@ button{font-size:14px}
 .home-leader-contact small{margin-left:auto}
 .profile-progress{margin:16px 0;background:#faf9ff}
 @media(max-width:600px){.notification-onboarding{align-items:flex-start;flex-direction:column}.notification-onboarding button{width:100%}}
+
+/* Curadoria online no Estúdio de IA */
+.ai-discovery-tools{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbfaff}
+.ai-discovery-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ai-discovery-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.ai-discovery-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.ai-discovery-card h4{margin:7px 0;font-size:1rem;overflow-wrap:anywhere}
+.ai-discovery-card p{font-size:.9rem;line-height:1.5;margin:7px 0 12px;overflow-wrap:anywhere}
+.ai-discovery-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-discovery-card-actions a{display:inline-flex;align-items:center;text-decoration:none}
