@@ -244,3 +244,12 @@ button{font-size:14px}
 .participant-birthday-editor input{min-height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
 .participant-birthday-editor .helper-note{flex-basis:100%;margin:0}
 @media(max-width:760px){.participant-card .session-actions>button,.participant-card .session-actions>.access-code-action{max-width:none}}
+
+/* Página inicial jovem: convite de avisos e contato pastoral */
+.notification-onboarding{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;background:linear-gradient(135deg,#f5f0ff,#fffaf0)}
+.notification-onboarding h2{margin:0 0 5px;font-size:1.05rem}
+.notification-onboarding p{margin:0}
+.home-leader-contact{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.home-leader-contact small{margin-left:auto}
+.profile-progress{margin:16px 0;background:#faf9ff}
+@media(max-width:600px){.notification-onboarding{align-items:flex-start;flex-direction:column}.notification-onboarding button{width:100%}}
