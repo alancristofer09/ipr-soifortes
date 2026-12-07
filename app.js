@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.41';
+const APP_VERSION='0.2.42';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -599,7 +599,10 @@ async function openSpiritualReader(content,sectionName){
  const favoriteButton=btn(favorite?'♥ Favorito':'♡ Favoritar',()=>{favorite=!favorite;favoriteButton.textContent=favorite?'♥ Favorito':'♡ Favoritar';favoriteButton.classList.toggle('is-active',favorite);saveState({is_favorite:favorite}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
  const laterButton=btn(readLater?'✓ Ler depois':'＋ Ler depois',()=>{readLater=!readLater;laterButton.textContent=readLater?'✓ Na lista de leitura':'＋ Ler depois';laterButton.classList.toggle('is-active',readLater);saveState({read_later:readLater}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
  if(favorite)favoriteButton.classList.add('is-active');if(readLater)laterButton.classList.add('is-active');
- readerActions.append(favoriteButton,laterButton);top.append(back,type,readerActions);
+ const optionsDetails=el('details','spiritual-reader-options');
+ const optionsSummary=el('summary','',favorite||readLater?'♡ Salvos e organização':'♡ Opções');
+ optionsDetails.append(optionsSummary,favoriteButton,laterButton);
+ readerActions.append(optionsDetails);top.append(back,type,readerActions);
  const hero=el('section','spiritual-reader-hero');
  hero.append(el('span','spiritual-reader-kicker','UM TEMPO PARA CRESCER'),el('h2','',content.title||'Leitura'),el('p','spiritual-reader-meta',minutes+' min de leitura'));
  if(content.verse_reference)hero.append(el('p','spiritual-reader-reference',content.verse_reference));
