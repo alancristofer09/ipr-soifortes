@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.23';
+const APP_VERSION='0.2.24';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -306,11 +306,50 @@ async function showYouth(){ $('login-view').hidden=true;$('dashboard-view').hidd
 function youtubeEmbedUrl(raw){
  try{const u=parseAppUrl(raw);let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/.test(u.hostname)){if(u.pathname==='/watch')id=new URLSearchParams(u.search).get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:null}catch{return null}
 }
+async function startContentActivity(contentId){return await youthCall('start_content',{content_id:contentId})}
+async function prepareReadingCompletion(content,card){
+ const status=el('p','activity-status',''),start=btn('Começar leitura',async()=>{
+  start.disabled=true;start.textContent='Iniciando…';
+  try{
+   const d=await startContentActivity(content.id);
+   if(d.completed){status.textContent='Atividade já concluída. Seus pontos foram registrados anteriormente.';start.textContent='Concluído';return}
+   const finish=btn('Concluir leitura',async()=>{
+    finish.disabled=true;finish.textContent='Registrando…';
+    try{const result=await youthCall('complete_content',{content_id:content.id});status.textContent=result.already_counted?'Esta atividade já tinha sido pontuada.':'Atividade concluída! '+(result.awarded||0)+' pontos adicionados.';finish.textContent='Concluído'}
+    catch(e){status.textContent=e.message;finish.disabled=false;finish.textContent='Concluir leitura'}
+   },'primary small-button');
+   status.textContent=d.minimum_seconds>0?'Leia com atenção. A conclusão será liberada após o tempo mínimo.':'Leia o material e marque quando terminar.';
+   if(d.minimum_seconds>0){finish.disabled=true;setTimeout(()=>{finish.disabled=false;status.textContent='Quando terminar, conclua sua leitura.'},d.minimum_seconds*1000)}
+   card.append(finish);start.textContent='Leitura iniciada';
+  }catch(e){status.textContent=e.message;start.disabled=false;start.textContent='Começar leitura'}
+ },'secondary small-button');
+ card.append(start,status);
+}
+let youtubeApiPromise=null;
+function loadYouTubeApi(){
+ if(window.YT?.Player)return Promise.resolve();
+ if(!youtubeApiPromise)youtubeApiPromise=new Promise(resolve=>{
+  const previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{if(typeof previous==='function')previous();resolve()};
+  if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';document.head.append(script)}
+ });
+ return youtubeApiPromise;
+}
+async function attachVideoProgress(frame,content,card){
+ const status=el('p','activity-status','Acompanhe o vídeo até o final para registrar a conclusão.');card.append(status);
+ try{
+  await loadYouTubeApi();let started=false,completed=false;
+  new window.YT.Player(frame,{events:{onStateChange:async event=>{
+   if(event.data===1&&!started){started=true;try{await startContentActivity(content.id);status.textContent='Vídeo em reprodução. A conclusão será registrada ao terminar.'}catch(e){status.textContent=e.message}}
+   if(event.data===0&&!completed&&started){completed=true;try{const result=await youthCall('complete_content',{content_id:content.id,player_ended:true});status.textContent=result.already_counted?'Vídeo já concluído anteriormente.':'Vídeo concluído! '+(result.awarded||0)+' pontos adicionados.'}catch(e){status.textContent=e.message}}
+  }}});
+ }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
+}
 async function youthSection(name){
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
  const data=await youthCall(name);
- if(name==='profile'){const p=data.profile||{};state.youthProfile=p;$('youth-birth-date').value=p.birth_date_self_reported?p.birth_date||'':'';updateYouthNotificationToggle();return}
+ if(name==='profile'){const p=data.profile||{},g=data.progress||{};state.youthProfile=p;$('youth-birth-date').value=p.birth_date_self_reported?p.birth_date||'':'';const progress=$('youth-progress-summary');progress.replaceChildren();const stats=[['Pontos',g.points||0],['Ofensiva diária',String(g.daily_access_streak||0)+' dias'],['Ofensiva de participação',String(g.participation_streak||0)+' dias'],['Ofensiva de presença',String(g.attendance_streak||0)+' dias'],['Conteúdos concluídos',g.completed_contents||0]];stats.forEach(([label,value])=>{const item=el('div','progress-stat'),strong=el('strong','',String(value)),small=el('small','',label);item.append(strong,small);progress.append(item)});updateYouthNotificationToggle();return}
  const key=name==='home'?'youth-daily-word':name==='word'?'youth-devotionals':name==='study'?'youth-studies':name==='videos'?'youth-videos-list':name==='verses'?'youth-verses-list':name==='announcements'?'youth-announcements-list':'youth-contacts-list';
  const box=$(key);box.replaceChildren();
  const arr=name==='home'?(data.contents||[]):name==='word'?(data.contents||[]):name==='study'?(data.contents||[]):name==='videos'?(data.contents||[]):name==='verses'?(data.contents||[]):name==='announcements'?(data.announcements||[]):(data.contacts||[]);
@@ -326,10 +365,10 @@ async function youthSection(name){
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
  arr.forEach(x=>{
-  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','',(['study','verses'].includes(name)?(x.summary||x.verse_reference||'Conteúdo para leitura e reflexão.'):x.body||x.summary||x.role_label||''));
+  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','content-description-preview',x.summary||x.verse_reference||x.role_label||'Conteúdo para leitura e reflexão.');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
-  if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed;frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame)}}
-  if(name==='study'||name==='verses'||name==='videos'){const details=el('details','content-more'),summary=el('summary','','Ver mais informações');details.append(summary);if(x.body)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}card.append(details)}
+  if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
+  if(['word','study','verses','videos'].includes(name)){const details=el('details','content-more'),summary=el('summary','','Ver mais');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}card.append(details);if(name!=='videos')prepareReadingCompletion(x,card)}
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   box.append(card);
