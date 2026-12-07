@@ -586,7 +586,8 @@ async function openSpiritualReader(content,sectionName){
  const words=fullText.trim()?fullText.trim().split(/\s+/).length:0;
  const minutes=Math.max(1,Math.ceil(words/220));
  const libraryData=await youthCall('reading_library').catch(()=>({items:[]}));
- const saved=(libraryData.items||[]).find(x=>x.content_id===content.id)||{};
+ let localSaved={};try{localSaved=JSON.parse(localStorage.getItem('ipr-reading-'+content.id)||'{}')||{}}catch{}
+ const saved=(libraryData.items||[]).find(x=>x.content_id===content.id)||localSaved;
  let favorite=!!saved.is_favorite,readLater=!!saved.read_later,theme=saved.reading_theme||'light';
  let fontSize=Number(saved.font_size)||18,lineSpacing=Number(saved.line_spacing)||1.95;
  const dialog=el('dialog','spiritual-reader-dialog');dialog.id='spiritual-reader-dialog';
