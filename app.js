@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.33';
+const APP_VERSION='0.2.34';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -159,11 +159,18 @@ function openAnnouncementEditor(a){
  const eventType=['study','rehearsal','event'].includes(a.communication_type);
  const eventBox=el('div','dialog-event-fields');eventBox.hidden=!eventType;
  eventBox.append(field('Data',date),field('Horário',time),field('Local',location));
- const mediaInfo=el('p','helper-note',a.media_url?'Mídia atual: '+(a.media_type==='video'?'vídeo':'imagem')+'. Selecione um arquivo para substituir.':'Esta comunicação ainda não tem imagem ou vídeo.');
+ const mediaInfo=el('p','helper-note',a.media_url?'Mídia atual da publicação:':'Esta comunicação ainda não tem imagem ou vídeo.');
+ const mediaPreview=el('div','announcement-edit-media-preview');
+ if(a.media_url){
+  const currentMedia=a.media_type==='video'?el('video','announcement-edit-current-media'):el('img','announcement-edit-current-media');
+  currentMedia.src=a.media_url;
+  if(a.media_type==='video'){currentMedia.controls=true;currentMedia.playsInline=true}else currentMedia.alt='Imagem atualmente publicada';
+  mediaPreview.append(currentMedia);
+ }else mediaPreview.append(el('p','helper-note','Nenhuma mídia cadastrada nesta comunicação.'));
  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime';
  const removeWrap=el('label','dialog-check'),remove=el('input');remove.type='checkbox';removeWrap.append(remove,document.createTextNode(' Remover a mídia atual'));
  const actions=el('div','dialog-actions'),cancel=btn('Cancelar',()=>dialog.close(),'secondary'),save=btn('Salvar alterações',null,'primary');save.type='submit';actions.append(cancel,save);
- form.append(heading,field('Título',title),field('Mensagem',body),field('Importância',priority),eventBox,field('Substituir imagem ou vídeo',file),mediaInfo);
+ form.append(heading,field('Título',title),field('Mensagem',body),field('Importância',priority),eventBox,mediaInfo,mediaPreview,field('Substituir imagem ou vídeo',file));
  if(a.media_url)form.append(removeWrap);
  form.append(actions);dialog.append(form);document.body.append(dialog);
  form.addEventListener('submit',async e=>{
