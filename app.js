@@ -14,8 +14,8 @@ function detectSourceFormat(raw){
   if(/facebook\.com$|fb\.watch$/.test(h))return {kind:'external',label:'Página ou vídeo do Facebook'};
   if(/t\.me$|telegram\.me$/.test(h))return {kind:'external',label:'Canal ou publicação do Telegram'};
   if(/\.(rss|atom|xml)$/.test(p)||/[?&](format|output)=((rss)|(atom))\b/.test(u.search))return {kind:'rss',label:'Feed RSS / Atom'};
-  if(/\.json$/.test(p)||/\/(api|v[0-9]+)\//.test(p))return {kind:'external',label:'API / JSON (formato será confirmado ao consultar)'};
   if(/bibliaon\.com|api\.midvash\.com/.test(h))return {kind:'bible',label:'Fonte bíblica / versículo'};
+  if(/\.json$/.test(p)||/\/(api|v[0-9]+)\//.test(p))return {kind:'external',label:'API / JSON (formato será confirmado ao consultar)'};
   return {kind:'external',label:'Site ou página web'};
  }catch{return {kind:'external',label:'Aguardando um link válido'}}
 }
@@ -174,7 +174,7 @@ async function inspectSource(source,container){
   const labels={study:'Estudo bíblico',devotional:'Devocional',sermon:'Pregação',bible_reading:'Leitura bíblica',video:'Vídeo',external:'Artigo / reflexão'};
   const groups=[{label:'Estudos bíblicos',types:['study']},{label:'Devocionais',types:['devotional']},{label:'Reflexões e artigos',types:['external']},{label:'Pregações',types:['sermon']},{label:'Leituras bíblicas',types:['bible_reading']},{label:'Vídeos',types:['video']}];
   const classify=entry=>{if(labels[entry.kind])return entry.kind;const v=(String(entry.title||'')+' '+String(entry.description||'')+' '+String(entry.body||'')+' '+String(entry.url||'')).toLowerCase();if(/youtube|youtu\.be|\.mp4|vídeo|video/.test(v))return 'video';if(/estudo bíblico|estudo biblico|estudo sobre|estudo de /.test(v))return 'study';if(/devocional|devocional diário/.test(v))return 'devotional';if(/pregação|pregacao|sermão|sermao/.test(v))return 'sermon';if(/plano de leitura|leitura bíblica|leitura biblica/.test(v))return 'bible_reading';return 'external'};
-  const heading=el('div','source-results-heading');heading.append(el('strong','','Materiais individuais encontrados'),el('span','',items.length+' item'+(items.length===1?'':'s')));container.append(heading);if(data.kind)container.append(el('p','source-detected-badge','Formato identificado: '+data.kind));
+  const heading=el('div','source-results-heading');heading.append(el('strong','','Materiais individuais encontrados'),el('span','',items.length+' item'+(items.length===1?'':'s')));container.append(heading);if(data.kind)container.append(el('p','source-detected-badge','Formato identificado: '+data.kind));if(data.kind)container.append(el('p','source-detected-badge','Formato identificado: '+data.kind));
   if(data.message)container.append(el('p','source-results-description',data.message));
   if(!items.length){container.append(el('p','source-empty-results','Não encontrei materiais individuais acessíveis nesta fonte. Você ainda pode cadastrar um conteúdo manualmente.'));return}
   const filterWrap=el('div','source-filter-row'),filterLabel=el('label','','Mostrar categoria'),filter=el('select','source-filter');
@@ -185,7 +185,7 @@ async function inspectSource(source,container){
   const saveSelected=btn('Importar selecionados',async()=>{
    const chosen=cards.filter(x=>selected.has(x.index));if(!chosen.length){alert('Selecione pelo menos um material.');return}
    saveSelected.disabled=true;saveSelected.textContent='Importando…';let saved=0,failed=[];
-   try{const user=await currentUser();for(const x of chosen){const entry=x.entry,body=String(entry.body||'').trim();if(!body){failed.push((entry.title||'Material')+' (texto integral indisponível)');continue}
+   try{const user=await currentUser();for(const x of chosen){const entry=x.entry,body=String(entry.body||'').trim()||(x.kind==='video'?'Vídeo externo: '+String(entry.title||'Vídeo')+'\nLink original: '+String(entry.url||source.source_url):'');if(!body){failed.push((entry.title||'Material')+' (texto integral indisponível)');continue}
     const {error}=await db.from('spiritual_contents').insert({title:String(entry.title||'Conteúdo da fonte').slice(0,180),summary:String(entry.description||body.slice(0,450)).slice(0,1800),content_type:x.kind,body:body.slice(0,16000),external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id});
     if(error)failed.push((entry.title||'Conteúdo')+': '+error.message);else{saved++;selected.delete(x.index);x.check.checked=false;x.card.classList.add('source-saved-card')}
    }count.textContent=selected.size+' selecionado(s)';await loadSources();await loadSpiritual();alert(saved+' conteúdo(s) importado(s) como rascunho.'+(failed.length?' Não importados: '+failed.join(' | '):''))}
