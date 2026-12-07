@@ -202,6 +202,7 @@ async function loadPastoralDashboard(){
  if(!people.length){list.append(el('p','empty-state','Nenhum jovem ativo cadastrado.'));return}
  const flagged=[];
  const outcomeLabel={contacted:'Conversa realizada',attempted:'Tentativa de contato',pending:'Retorno pendente'};
+ list.parentElement.querySelectorAll('.pastoral-filters').forEach(node=>node.remove());
  const filters=el('div','pastoral-filters');
  const search=el('input');search.type='search';search.placeholder='Pesquisar jovem pelo nome…';search.setAttribute('aria-label','Pesquisar jovem pelo nome');
  const filter=el('select');[['all','Todos os jovens'],['attention','Precisam de atenção'],['no-records','Sem chamadas'],['contacted','Com contato registrado']].forEach(([v,l])=>filter.add(new Option(l,v)));
@@ -223,7 +224,7 @@ async function loadPastoralDashboard(){
   const totals=el('div','pastoral-person-totals');
   totals.append(el('span','','🙋 '+counts.present+' presentes'),el('span','','✖ '+counts.absent+' ausências'),el('span','','🟡 '+counts.justified+' justificadas'));
   details.append(totals);
-  if(consecutive){const cue=el('p','pastoral-care-cue','Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.');details.append(cue);flagged.push(person.display_name)}
+  if(careNeeded){const cueText=consecutive?'Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.':'Há um retorno marcado como pendente no acompanhamento. Vale verificar se alguém da liderança pode dar continuidade.';details.append(el('p','pastoral-care-cue',cueText));flagged.push(person.display_name)}
   const history=el('div','pastoral-person-history');
   if(own.length){own.slice(0,8).forEach(r=>{
    const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
@@ -267,7 +268,7 @@ async function loadPastoralDashboard(){
  if(flagged.length){
   attention.hidden=false;
   attention.append(el('strong','','Acompanhamento sugerido'));
-  attention.append(el('p','',flagged.length+' jovem(ns) tiveram duas ausências consecutivas nas chamadas registradas. Isso é apenas um lembrete para a liderança conversar com carinho; não é diagnóstico nem notificação automática.'));
+  attention.append(el('p','',flagged.length+' jovem(ns) têm um ponto de acompanhamento: ausência consecutiva ou retorno pendente. É um lembrete privado para a liderança, não um diagnóstico nem uma notificação automática.'));
  }
  if(!records.length)list.prepend(el('p','empty-state','Ainda não há chamadas no período. Você já pode registrar contatos pastorais; os indicadores de frequência aparecerão após as primeiras chamadas.'));
 }
