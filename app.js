@@ -632,7 +632,7 @@ async function youthSection(name){
   if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
   if(['word','study','verses'].includes(name)){
    const read=btn('Começar a leitura  →',()=>openSpiritualReader(x,name),'primary small-button');read.classList.add('spiritual-read-button');card.append(read);
-   card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
+   card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
   }else if(name==='videos'){
    const details=el('details','content-more'),summary=el('summary','','Ver descrição');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}card.append(details);
   }
