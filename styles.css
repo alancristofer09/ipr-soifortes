@@ -1267,3 +1267,10 @@ button{font-size:14px}
 .youth-calendar-panel .calendar-attendance-person{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #eee8f2;color:#30263b}
 .youth-calendar-panel .calendar-attendance-person span{font-weight:600;white-space:nowrap}
 @media(max-width:520px){.youth-calendar-panel .calendar-attendance-person{align-items:flex-start;flex-direction:column;gap:3px}}
+
+
+/* Resumo individual de presença no acompanhamento pastoral */
+#pastoral-section .pastoral-person-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0 2px;font-size:11px;color:#d2cadd}
+#pastoral-section .pastoral-older-history{margin:9px 0 0;padding:8px 10px;border:1px solid rgba(210,202,221,.2);border-radius:8px}
+#pastoral-section .pastoral-older-history summary{cursor:pointer;font-size:11px;font-weight:700;color:#e6dcf2}
+#pastoral-section .pastoral-older-history-list{padding-top:5px}
