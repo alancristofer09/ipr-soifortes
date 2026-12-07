@@ -1274,3 +1274,15 @@ button{font-size:14px}
 #pastoral-section .pastoral-older-history{margin:9px 0 0;padding:8px 10px;border:1px solid rgba(210,202,221,.2);border-radius:8px}
 #pastoral-section .pastoral-older-history summary{cursor:pointer;font-size:11px;font-weight:700;color:#e6dcf2}
 #pastoral-section .pastoral-older-history-list{padding-top:5px}
+
+
+/* Gráfico mensal de frequência por jovem */
+#pastoral-section .pastoral-attendance-trend{margin:12px 0;padding:12px;border:1px solid rgba(210,202,221,.2);border-radius:10px;background:rgba(255,255,255,.035)}
+#pastoral-section .pastoral-attendance-trend>strong{display:block;margin-bottom:9px;font-size:12px}
+#pastoral-section .pastoral-trend-bars{display:grid;gap:8px}
+#pastoral-section .pastoral-trend-row{display:grid;grid-template-columns:38px minmax(50px,1fr) 38px;align-items:center;gap:9px}
+#pastoral-section .pastoral-trend-month{font-size:10px;text-transform:capitalize;color:#d2cadd}
+#pastoral-section .pastoral-trend-track{height:9px;overflow:hidden;border-radius:99px;background:rgba(210,202,221,.18)}
+#pastoral-section .pastoral-trend-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#62c5d8,#8f78c9)}
+#pastoral-section .pastoral-trend-value{font-size:10px;text-align:right;color:#e6dcf2}
+#pastoral-section .pastoral-trend-note{display:block;margin-top:9px;font-size:10px;color:#d2cadd}
