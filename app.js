@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.44';
+const APP_VERSION='0.2.45';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -128,7 +128,7 @@ async function ensureSessionForAnnouncement(a){
  if(existing){const {data:rows,error}=await db.from('study_sessions').update({status:'scheduled'}).eq('announcement_id',a.id).select('id');if(error)throw error;sessionIds=(rows||[]).map(x=>x.id)}
  else{
   const user=await currentUser(),first=new Date(a.event_starts_at),count=interval?12:1,seriesKey=interval?crypto.randomUUID():null;
-  const rows=Array.from({length:count},(_,i)=>({announcement_id:a.id,title:a.title,description:a.body,starts_at:new Date(first.getTime()+i*interval*86400000).toISOString(),location:a.event_location||null,status:'scheduled',audience:a.audience==='all'?'all':'targeted',group_id:null,recurrence_key:seriesKey,created_by:user.id}));
+  const rows=Array.from({length:count},(_,i)=>({announcement_id:a.id,title:a.title,description:a.body,starts_at:new Date(first.getTime()+i*interval*86400000).toISOString(),location:a.event_location||null,status:'scheduled',audience:a.audience==='all'?'all':'targeted',group_id:null,recurrence_key:seriesKey?`${seriesKey}:${i+1}`:null,created_by:user.id}));
   const {data:created,error}=await db.from('study_sessions').insert(rows).select('id');if(error)throw error;sessionIds=(created||[]).map(x=>x.id);
  }
  if(a.audience!=='all'&&sessionIds.length){
@@ -205,9 +205,25 @@ function openAnnouncementEditor(a){
 }
 
 async function loadAnnouncements(){
- const {data,error}=await db.from('announcements').select('id,title,body,priority,audience,published,created_at,media_url,media_type,communication_type,event_starts_at,event_location,recurrence_interval_days').order('created_at',{ascending:false}).limit(100);if(error)throw error;
- const box=$('announcements-list');box.replaceChildren();if(!data.length)box.textContent='Nenhuma comunicação cadastrada.';
- data.forEach(a=>item(box,a.title,(a.communication_type==='study'?'Estudo semanal':a.communication_type==='rehearsal'?'Ensaio':a.communication_type==='event'?'Evento':a.communication_type==='urgent'?'Aviso urgente':'Aviso')+' · '+(a.published?'Publicado':'Rascunho')+' · '+(a.audience==='all'?'Todos':'Público selecionado')+(a.event_starts_at?' · '+fmt(a.event_starts_at):''),[btn('Editar',()=>openAnnouncementEditor(a)),btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;if(a.published&&a.communication_type!=='notice'){const {error:ce}=await db.from('study_sessions').update({status:'cancelled'}).eq('announcement_id',a.id);if(ce)throw ce}await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}),btn('Excluir',async()=>{if(!confirm('Excluir esta comunicação?'))return;try{await db.from('study_sessions').update({status:'cancelled'}).eq('announcement_id',a.id);const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert(e.message)}})]));
+ const {data,error}=await db.from('announcements').select('id,title,body,priority,audience,published,created_at,media_url,media_type,communication_type,event_starts_at,event_location,recurrence_interval_days,expires_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+ const box=$('announcements-list');box.replaceChildren();if(!data?.length){box.textContent='Nenhuma comunicação cadastrada.';return}
+ const ids=data.map(a=>a.id),now=new Date();
+ const {data:futureSessions,error:sessionError}=await db.from('study_sessions').select('announcement_id').in('announcement_id',ids).eq('status','scheduled').gte('starts_at',now.toISOString());if(sessionError)throw sessionError;
+ const hasFuture=new Set((futureSessions||[]).map(x=>x.announcement_id));
+ const expired=a=>(a.expires_at&&new Date(a.expires_at)<=now)||(['study','rehearsal','event'].includes(a.communication_type)&&a.event_starts_at&&new Date(a.event_starts_at)<=now&&!hasFuture.has(a.id));
+ const active=data.filter(a=>!expired(a)),history=data.filter(expired);
+ const tabs=el('div','announcement-admin-tabs'),activeBox=el('div','announcement-admin-list'),historyBox=el('div','announcement-admin-list');
+ const activeBtn=btn('Ativos · '+active.length,()=>{activeBox.hidden=false;historyBox.hidden=true;activeBtn.classList.add('active');historyBtn.classList.remove('active')},'secondary small-button active');
+ const historyBtn=btn('Histórico · '+history.length,()=>{activeBox.hidden=true;historyBox.hidden=false;historyBtn.classList.add('active');activeBtn.classList.remove('active')},'secondary small-button');tabs.append(activeBtn,historyBtn);historyBox.hidden=true;
+ const render=(rows,target,isHistory)=>{if(!rows.length){target.append(el('p','empty-state',isHistory?'Nenhuma comunicação no histórico.':'Nenhuma comunicação ativa.'));return}
+ rows.forEach(a=>{const row=el('article','management-item announcement-admin-item'),preview=el('div','announcement-admin-preview');
+ if(a.media_url){const m=a.media_type==='video'?el('video','announcement-admin-thumb'):el('img','announcement-admin-thumb');m.src=a.media_url;if(a.media_type==='video'){m.muted=true;m.preload='metadata';m.playsInline=true}else{m.alt='Prévia de '+a.title;m.loading='lazy'}preview.append(m)}else preview.append(el('div','announcement-admin-no-media','Sem imagem'));
+ const info=el('div','announcement-admin-info'),title=el('strong','',a.title),detail=el('p','',(a.communication_type==='study'?'Estudo semanal':a.communication_type==='rehearsal'?'Ensaio':a.communication_type==='event'?'Evento':a.communication_type==='urgent'?'Aviso urgente':'Aviso')+' · '+(a.published?'Publicado':'Rascunho')+' · '+(a.audience==='all'?'Todos':'Público selecionado')+(a.event_starts_at?' · '+fmt(a.event_starts_at):''));info.append(title,detail);if(isHistory)info.append(el('small','announcement-history-label','No histórico · chamadas de estudo preservadas'));
+ const actions=el('div','session-actions');actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
+ actions.append(btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}));
+ actions.append(btn('Arquivar',async()=>{if(!confirm('Arquivar esta comunicação? As chamadas e os registros de estudo vinculados serão preservados.'))return;try{const {error}=await db.from('announcements').update({published:false}).eq('id',a.id);if(error)throw error;await loadAnnouncements()}catch(e){alert('Não foi possível arquivar: '+e.message)}}));
+ row.append(preview,info,actions);target.append(row)})};
+ render(active,activeBox,false);render(history,historyBox,true);box.append(tabs,activeBox,historyBox);
 }
 
 function showGrowthTab(name){document.querySelectorAll('[data-growth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.growthTab===name));document.querySelectorAll('.growth-panel').forEach(p=>p.hidden=p.id!=='growth-'+name);if(name==='library')loadSpiritual().catch(e=>msg('spiritual-message',e.message));if(name==='views')loadContentViews().catch(e=>msg('content-views-list',e.message));if(name==='sources')Promise.all([loadSources(),loadDailyVerses()]).catch(e=>msg('daily-verse-message',e.message));}
@@ -563,6 +579,14 @@ async function attachVideoProgress(frame,content,card){
   }}});
  }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
 }
+async function shareAnnouncement(a){
+ const url=location.origin+location.pathname,text=[a.title,a.body].filter(Boolean).join('\n\n');
+ try{if(navigator.share){await navigator.share({title:a.title||'Comunicação IPR SOIFORTES',text,url});return}
+ const value=[a.title,text,url].filter(Boolean).join('\n\n');
+ if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);alert('Texto e link copiados. Agora é só enviar para seus contatos.');return}
+ const area=el('textarea');area.value=value;document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'Texto e link copiados.':'Não foi possível copiar automaticamente.');
+ }catch(e){if(e?.name!=='AbortError')alert('Não foi possível compartilhar: '+(e.message||'tente novamente.'))}
+}
 function openAnnouncementDetails(a){
  const old=document.getElementById('announcement-detail-dialog');if(old)old.remove();
  const dialog=document.createElement('dialog');dialog.id='announcement-detail-dialog';dialog.className='app-dialog announcement-detail-dialog';
@@ -701,6 +725,7 @@ async function youthSection(name){
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   if(name==='announcements'){
+   const share=btn('↗ Compartilhar',()=>shareAnnouncement(x),'secondary small-button');share.classList.add('announcement-share-button');card.append(share);
    card.classList.add('announcement-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir comunicação: '+(x.title||'comunicação'));
    card.addEventListener('click',e=>{if(e.target.closest('video,button,a'))return;openAnnouncementDetails(x)});
    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAnnouncementDetails(x)}});
