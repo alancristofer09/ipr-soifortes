@@ -968,3 +968,27 @@ button{font-size:14px}
 .calendar-event-info small{color:var(--muted)}
 .calendar-event-actions{flex-shrink:0}
 @media(max-width:600px){.calendar-weekdays,.youth-calendar-grid{gap:3px}.calendar-day,.calendar-day-spacer{min-height:43px}.calendar-day{border-radius:8px;font-size:.9rem}.calendar-heading{display:block}.calendar-month-controls{margin-top:12px;justify-content:space-between}.calendar-month-controls strong{flex:1}.calendar-event-card{align-items:flex-start;flex-direction:column}.calendar-event-actions,.calendar-event-actions button{width:100%}}
+
+/* Ajustes solicitados: identidade roxa, ver mais, biblioteca recolhida e RSVP */
+.topbar{background:linear-gradient(115deg,#171223 0%,#302044 58%,#49306e 100%)!important;border-bottom:1px solid rgba(196,165,255,.45)!important;box-shadow:0 8px 24px rgba(15,10,25,.3)!important}
+.topbar .brand{background:#171223!important;border:1px solid rgba(196,165,255,.55)!important;color:var(--text)!important}
+.topbar .top-label,.topbar .app-version{color:#f6f1ff!important}
+.install-app-button{background:linear-gradient(135deg,#8f6bd1,#63469a)!important;border-color:#c4a5ff!important;box-shadow:0 4px 14px rgba(80,55,125,.28)!important}
+.install-app-button:focus-visible{outline-color:#c4a5ff!important}
+.video-description-below{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.video-description-details{margin-top:4px}
+.video-description-details>summary{display:inline-flex;cursor:pointer;color:var(--accent);font-weight:750;padding:7px 0}
+.video-description-expanded{display:grid;gap:8px;padding-top:8px}
+.reading-library-group{display:block;margin:10px 0;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)}
+.reading-library-group>summary{cursor:pointer;list-style:none;font-weight:750;color:var(--text)}
+.reading-library-group>summary::-webkit-details-marker{display:none}
+.reading-library-group>summary:after{content:'＋';float:right;color:var(--accent)}
+.reading-library-group[open]>summary:after{content:'−'}
+.reading-library-group .reading-library-item{margin-top:12px}
+.announcement-rsvp-choices{display:flex;gap:10px;flex-wrap:wrap}
+.announcement-rsvp-choices>*{flex:1;min-width:120px}
+.announcement-confirmation .announcement-rsvp-choices .is-selected{outline:2px solid var(--accent);outline-offset:2px}
+.announcement-confirmation>button[hidden]{display:none!important}
+.announcement-read-status.is-not-going,.announcement-ack-person .is-not-going{background:rgba(239,68,68,.13);color:#ef7777}
+.announcement-ack-person .is-acknowledged{background:rgba(34,197,94,.13);color:#4ade80}
+@media(max-width:560px){.announcement-rsvp-choices{flex-direction:column}.announcement-rsvp-choices>*{width:100%}}
