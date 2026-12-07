@@ -1209,3 +1209,36 @@ button{font-size:14px}
 #pastoral-section .pastoral-followup-form select,
 #pastoral-section .pastoral-followup-form textarea,
 #pastoral-section .pastoral-toolbar select{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important}
+
+
+/* CORREÇÃO DEFINITIVA — contraste em toda a guia Frequência */
+#pastoral-section,
+#pastoral-section :is(h1,h2,h3,h4,p,label,span,strong,small,summary,time,div,li,em,b){
+  color:#30263b!important;
+  -webkit-text-fill-color:#30263b!important;
+  text-shadow:none!important;
+}
+#pastoral-section .pastoral-metric,
+#pastoral-section .pastoral-toolbar,
+#pastoral-section .pastoral-list-panel,
+#pastoral-section .pastoral-person-card,
+#pastoral-section .pastoral-followup-panel,
+#pastoral-section .pastoral-followup-entry{
+  background:#fff!important;
+  border-color:#e1d7e9!important;
+}
+#pastoral-section .pastoral-metric{background:#f4eff9!important}
+#pastoral-section .pastoral-attention,
+#pastoral-section .pastoral-care-cue{background:#fff8e8!important}
+#pastoral-section .pastoral-attention *,
+#pastoral-section .pastoral-care-cue *{color:#59451f!important;-webkit-text-fill-color:#59451f!important}
+#pastoral-section .pastoral-metric strong{color:#38264d!important;-webkit-text-fill-color:#38264d!important}
+#pastoral-section .pastoral-person-rate{color:#68418b!important;-webkit-text-fill-color:#68418b!important}
+#pastoral-section .pastoral-toolbar button.primary,
+#pastoral-section button.primary,
+#pastoral-section button.primary *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#pastoral-section input,
+#pastoral-section select,
+#pastoral-section textarea{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important}
+#pastoral-section input::placeholder,
+#pastoral-section textarea::placeholder{color:#82768d!important;-webkit-text-fill-color:#82768d!important}
