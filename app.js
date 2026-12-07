@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.59';
+const APP_VERSION='0.2.60';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[];
@@ -888,11 +888,10 @@ async function youthSection(name){
    const read=btn('Começar a leitura  →',()=>openSpiritualReader(x,name).catch(e=>alert(e.message)),'primary small-button');read.classList.add('spiritual-read-button');card.append(read);
    card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
   }else if(name==='videos'){
-   const fullDescription=[x.summary,x.body&&x.body!==x.summary?x.body:null].filter(Boolean).join('\n\n').trim(),description=el('div','video-description-below');
+   const fullDescription=String(x.body||x.summary||'').trim(),description=el('div','video-description-below');
    if(fullDescription){
-    const preview=fullDescription.length>190?fullDescription.slice(0,187).trimEnd()+'…':fullDescription;
-    description.append(el('p','content-full-text',preview));
-    if(fullDescription.length>190||x.body&&x.body!==x.summary){const more=el('details','video-description-details'),summary=el('summary','','Ver mais'),full=el('div','video-description-expanded');full.append(el('p','content-full-text',x.summary||''));if(x.body&&x.body!==x.summary)full.append(el('p','content-full-text',x.body));more.append(summary,full);description.append(more)}
+    if(fullDescription.length>190){const more=el('details','video-description-details'),summary=el('summary','','Ver mais'),full=el('div','video-description-expanded');full.append(el('p','content-full-text',fullDescription));more.append(summary,full);description.append(more)}
+    else description.append(el('p','content-full-text',fullDescription));
    }
    if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';description.append(source)}
    if(description.childNodes.length)card.append(description);
@@ -904,7 +903,21 @@ async function youthSection(name){
    const ack=acknowledgementById.get(x.id)||null;
    if(ack){x.viewed_at=ack.viewed_at;x.acknowledged_at=ack.acknowledged_at;x.attendance_response=ack.attendance_response||null}
    const eventNotice=['event','rehearsal','study'].includes(x.communication_type)&&!!x.event_starts_at;
-   const readStatus=el('small','announcement-read-status',eventNotice?(ack?.attendance_response==='going'?'🙋 Você confirmou que vai':ack?.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu'):(ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado'));
+   let readStatus;
+   if(eventNotice){
+    const quick=el('div','announcement-quick-rsvp'),heading=el('div','announcement-quick-heading'),choices=el('div','announcement-quick-choices');
+    h.remove();heading.append(h);
+    const quickGoing=btn('🙋 Vou',()=>quickSave('going'),'secondary small-button'),quickNo=btn('🙅 Não vou',()=>quickSave('not_going'),'secondary small-button');
+    const paintQuick=()=>{quickGoing.classList.toggle('is-selected',x.attendance_response==='going');quickNo.classList.toggle('is-selected',x.attendance_response==='not_going');quickGoing.setAttribute('aria-pressed',String(x.attendance_response==='going'));quickNo.setAttribute('aria-pressed',String(x.attendance_response==='not_going'));if(readStatus){readStatus.textContent=x.attendance_response==='going'?'🙋 Você confirmou que vai':x.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';readStatus.classList.toggle('is-acknowledged',!!x.attendance_response);readStatus.classList.toggle('is-not-going',x.attendance_response==='not_going')}};
+    async function quickSave(response){
+     quickGoing.disabled=true;quickNo.disabled=true;
+     try{const result=await youthCall('respond_announcement',{announcement_id:x.id,response});x.attendance_response=result.response||response;paintQuick()}
+     catch(e){alert('Não foi possível registrar sua resposta: '+e.message)}
+     finally{quickGoing.disabled=false;quickNo.disabled=false}
+    }
+    choices.append(quickGoing,quickNo);heading.append(choices);quick.append(heading);card.prepend(quick);paintQuick();
+   }
+   readStatus=el('small','announcement-read-status',eventNotice?(ack?.attendance_response==='going'?'🙋 Você confirmou que vai':ack?.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu'):(ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado'));
    if(ack?.acknowledged_at)readStatus.classList.add('is-acknowledged');if(ack?.attendance_response==='not_going')readStatus.classList.add('is-not-going');
    card.append(readStatus);
    const share=btn('↗ Compartilhar',()=>shareAnnouncement(x),'secondary small-button');share.classList.add('announcement-share-button');card.append(share);
