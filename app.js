@@ -569,7 +569,7 @@ async function showYouth(){
 }
 
 function youtubeVideoId(raw){
- try{const u=parseAppUrl(raw);let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\\.)youtube\\.com$/.test(u.hostname)){if(u.pathname==='/watch')id=new URLSearchParams(u.search).get('v')||'';else if(/^\\/(embed|shorts|live)\\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch{return null}
+ try{const u=parseAppUrl(raw);let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.pathname==='/watch')id=new URLSearchParams(u.search).get('v')||'';else if(u.pathname.startsWith('/embed/')||u.pathname.startsWith('/shorts/')||u.pathname.startsWith('/live/'))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch{return null}
 }
 function youtubeThumbnailUrl(raw){const id=youtubeVideoId(raw);return id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':null}
 function youtubeEmbedUrl(raw){
