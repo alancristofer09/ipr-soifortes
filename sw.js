@@ -1,4 +1,4 @@
-const CACHE='ipr-soifortes-shell-v63';
+const CACHE='ipr-soifortes-shell-v64';
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
   self.skipWaiting();
