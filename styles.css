@@ -1298,3 +1298,8 @@ button{font-size:14px}
 #pastoral-section .pastoral-comparison-detail{margin:8px 0 4px;color:#51445f!important;font-size:11px;line-height:1.5}
 #pastoral-section .pastoral-comparison-delta{display:block;color:#71677a!important;font-size:10px}
 #pastoral-section .pastoral-comparison-care{margin:8px 0 0;padding:8px 10px;border-left:3px solid #d6a83f;border-radius:6px;background:#fff8e8;color:#59451f!important;font-size:11px;line-height:1.5}
+
+
+/* Destaque ao abrir uma chamada a partir do acompanhamento pastoral */
+.youth-calendar-panel .calendar-event-focused{border:2px solid #7c4dba!important;box-shadow:0 0 0 3px rgba(124,77,186,.14)!important}
+.youth-calendar-panel .calendar-person-focused{margin:2px -6px;padding:10px 8px!important;border-radius:8px;background:#efe5fb!important;outline:2px solid #9b70cf}
