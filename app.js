@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.61';
+const APP_VERSION='0.2.62';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[];
@@ -55,7 +55,7 @@ async function currentUser(){const {data:{user},error}=await db.auth.getUser();i
 async function showAdmin(user){
  const {data:staff,error}=await db.from('staff_members').select('role,active').eq('user_id',user.id).maybeSingle();
  if(error||!staff?.active){await db.auth.signOut();throw new Error('Usuário sem permissão ativa na liderança.')}
- state.staff=staff;$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
+ state.staff=staff;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
  $('staff-name').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'liderança';
  await showSection('overview');
 }
@@ -79,6 +79,7 @@ async function showSection(name){
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
+ if(name==='pastoral'){if(!['admin','leader'].includes(state.staff?.role))throw new Error('Acompanhamento disponível apenas para administradores e líderes.');await loadPastoralDashboard();}
  if(name==='participants'){await loadGroups();await Promise.all([loadParticipants(),loadGamificationSettings()])}
  if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements(),loadCalendar()])}
  if(name==='spiritual'){showGrowthTab('library');await Promise.all([loadSpiritual(),loadDailyContentSettings()])}
@@ -159,6 +160,58 @@ async function loadAttendanceHistory(){
   details.append(rows);box.append(details);
  });
 }
+
+async function loadPastoralDashboard(){
+ const list=$('pastoral-participants-list'),summary=$('pastoral-summary'),attention=$('pastoral-attention');
+ if(!list||!summary)return;
+ list.replaceChildren();summary.replaceChildren();attention.hidden=true;attention.replaceChildren();
+ const period=$('pastoral-period')?.value||'90',days=period==='all'?null:Number(period),cutoff=days?Date.now()-days*86400000:0;
+ const {data:people,error:peopleError}=await db.from('participants').select('id,display_name').eq('active',true).eq('participant_type','youth').order('display_name');
+ if(peopleError)throw peopleError;
+ const ids=(people||[]).map(p=>p.id);
+ let records=[];
+ if(ids.length){
+  const {data,error}=await db.from('attendance_records').select('participant_id,status,recorded_at,study_sessions(id,title,starts_at)').in('participant_id',ids).order('recorded_at',{ascending:false}).limit(10000);
+  if(error)throw error;
+  records=(data||[]).filter(r=>{const date=new Date(r.study_sessions?.starts_at||r.recorded_at).getTime();return !cutoff||date>=cutoff});
+ }
+ const sessionIds=new Set(records.map(r=>r.study_sessions?.id).filter(Boolean));
+ const total={present:0,absent:0,justified:0};
+ records.forEach(r=>{if(Object.prototype.hasOwnProperty.call(total,r.status))total[r.status]++});
+ const decided=total.present+total.absent,rate=decided?Math.round(total.present/decided*100):null;
+ const metric=(label,value,note)=>{const card=el('article','pastoral-metric'),name=el('span','',label),number=el('strong','',String(value)),detail=el('small','',note);card.append(name,number,detail);summary.append(card)};
+ metric('Jovens ativos',people.length,'Participantes do tipo jovem');
+ metric('Chamadas registradas',sessionIds.size,'Encontros com presença lançada');
+ metric('Presença nas chamadas',rate===null?'—':rate+'%',rate===null?'Ainda sem registros':total.present+' presentes de '+decided+' respostas válidas');
+ metric('Ausências registradas',total.absent,'Justificativas são contabilizadas à parte');
+ if(!people.length){list.append(el('p','empty-state','Nenhum jovem ativo cadastrado.'));return}
+ if(!records.length){list.append(el('p','empty-state','Ainda não há chamadas registradas neste período. Quando a liderança salvar a primeira chamada, o acompanhamento individual aparecerá aqui.'));return}
+ const flagged=[];
+ people.forEach(person=>{
+  const own=records.filter(r=>r.participant_id===person.id).sort((a,b)=>new Date(b.study_sessions?.starts_at||b.recorded_at)-new Date(a.study_sessions?.starts_at||a.recorded_at));
+  const counts={present:0,absent:0,justified:0};own.forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.status))counts[r.status]++});
+  const valid=counts.present+counts.absent,pct=valid?Math.round(counts.present/valid*100):null;
+  const consecutive=own.length>=2&&own[0].status==='absent'&&own[1].status==='absent'&&own[0].study_sessions?.id!==own[1].study_sessions?.id;
+  const details=el('details','pastoral-person-card'),head=el('summary','pastoral-person-summary'),name=el('strong','',person.display_name),status=el('span','pastoral-person-rate',pct===null?'Sem chamadas':pct+'% de presença');
+  head.append(name,status);details.append(head);
+  const totals=el('div','pastoral-person-totals');
+  totals.append(el('span','','🙋 '+counts.present+' presentes'),el('span','','✖ '+counts.absent+' ausências'),el('span','','🟡 '+counts.justified+' justificadas'));
+  details.append(totals);
+  if(consecutive){const cue=el('p','pastoral-care-cue','Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.');details.append(cue);flagged.push(person.display_name)}
+  const history=el('div','pastoral-person-history');
+  own.slice(0,8).forEach(r=>{
+   const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
+   row.append(el('strong','',session.title||'Encontro'),el('span','',date.toLocaleDateString('pt-BR')+' · '+label));history.append(row);
+  });
+  details.append(history);list.append(details);
+ });
+ if(flagged.length){
+  attention.hidden=false;
+  attention.append(el('strong','','Acompanhamento sugerido'));
+  attention.append(el('p','',flagged.length+' jovem(ns) tiveram duas ausências consecutivas nas chamadas registradas. Isso é apenas um lembrete para a liderança conversar com carinho; não é diagnóstico nem notificação automática.'));
+ }
+}
+
 async function loadTargets(){const box=$('announcement-targets');if(!box)return;box.replaceChildren();const [{data:groups,error:ge},{data:people,error:pe}]=await Promise.all([db.from('groups').select('id,name').eq('active',true).order('name'),db.from('participants').select('id,display_name').eq('active',true).order('display_name')]);if(ge||pe)throw ge||pe;const details=el('details','recipient-picker'),summary=el('summary','recipient-picker-summary'),summaryTitle=el('strong','','Quem deve receber?'),summaryValue=el('span','recipient-picker-value','Todos os participantes'),options=el('div','target-picker recipient-picker-options');details.append(summary,options);summary.append(summaryTitle,summaryValue);box.append(details);const allLabel=el('label','target-option target-all'),all=el('input');all.type='checkbox';all.dataset.kind='all';all.checked=true;allLabel.append(all,document.createTextNode('Todos os participantes'));options.append(allLabel,el('strong','target-heading','Funções da igreja'));(groups||[]).forEach(g=>{const l=el('label','target-option'),c=el('input');c.type='checkbox';c.dataset.kind='group';c.value=g.id;l.append(c,document.createTextNode(g.name));options.append(l)});options.append(el('strong','target-heading','Pessoas específicas'));(people||[]).forEach(p=>{const l=el('label','target-option'),c=el('input');c.type='checkbox';c.dataset.kind='participant';c.value=p.id;l.append(c,document.createTextNode(p.display_name));options.append(l)});const updateSummary=()=>{const selectedGroups=[...options.querySelectorAll('input[data-kind="group"]:checked')].length,selectedPeople=[...options.querySelectorAll('input[data-kind="participant"]:checked')].length;summaryValue.textContent=all.checked?'Todos os participantes':([selectedGroups?selectedGroups+' função(ões)':null,selectedPeople?selectedPeople+' pessoa(s)':null].filter(Boolean).join(' · ')||'Selecione o público')};all.addEventListener('change',()=>{if(all.checked)options.querySelectorAll('input:not([data-kind="all"])').forEach(x=>x.checked=false);updateSummary()});options.querySelectorAll('input:not([data-kind="all"])').forEach(c=>c.addEventListener('change',()=>{if(c.checked)all.checked=false;if(!options.querySelector('input:not([data-kind="all"]):checked'))all.checked=true;updateSummary()}));updateSummary()}
 function getRecipients(){const box=$('announcement-targets'),all=box.querySelector('input[data-kind="all"]');return all?.checked?{all:true,groups:[],participants:[]}:{all:false,groups:[...box.querySelectorAll('input[data-kind="group"]:checked')].map(x=>x.value),participants:[...box.querySelectorAll('input[data-kind="participant"]:checked')].map(x=>x.value)}}
 async function ensureSessionForAnnouncement(a){
@@ -553,6 +606,9 @@ async function loadContacts(){
  data.forEach(c=>item(box,c.name,(c.role_label||'Liderança')+' · '+(c.whatsapp||'Sem WhatsApp'),[btn(c.active?'Desativar':'Ativar',async()=>{const {error}=await db.from('leader_contacts').update({active:!c.active}).eq('id',c.id);if(error)return alert(error.message);await loadContacts()}),btn('Excluir',async()=>{if(!confirm('Excluir contato?'))return;const {error}=await db.from('leader_contacts').delete().eq('id',c.id);if(error)return alert(error.message);await loadContacts()})]));
 }
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
+$('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
+$('pastoral-refresh')?.addEventListener('click',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
+
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;msg('login-message','Entrando…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showAdmin(data.user)}catch(err){msg('login-message',err.message)}finally{b.disabled=false}});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();state.staff=null;$('dashboard-view').hidden=true;$('login-view').hidden=false});
 $('participant-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type="submit"]');b.disabled=true;try{const {data,error}=await db.from('participants').insert({display_name:$('participant-name').value.trim(),participant_type:$('participant-type').value,guardian_name:$('participant-guardian').value.trim()||null,guardian_contact:$('participant-contact').value.trim()||null}).select('id').single();if(error)throw error;const groupIds=selectedGroupIds($('participant-groups-picker'));if(groupIds.length){const {error}=await db.from('participant_groups').insert(groupIds.map(group_id=>({participant_id:data.id,group_id})));if(error)throw error}$('new-code-box').hidden=true;if($('participant-create-access').checked){const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});if(ce){let reason=ce.message;try{const payload=await ce.context?.json();if(payload?.error)reason=payload.error+(payload.missing?.length?' Faltando: '+payload.missing.join(', '):'')+(payload.detail?' ('+payload.detail+')':'')}catch{}throw new Error(reason)}if(!code?.success)throw new Error(code?.error||'Cadastro salvo, mas não foi possível gerar o código.');$('new-code-box').hidden=false;$('new-code').textContent=code.code;msg('participant-message','Cadastro salvo e código gerado. Entregue-o diretamente ao participante.')}else msg('participant-message','Cadastro salvo sem acesso ao app. Você poderá gerar o código depois.');form.reset();renderGroupPicker($('participant-groups-picker'),[]);await loadParticipants();await loadGroups();await dashboard()}catch(err){msg('participant-message',err.message)}finally{b.disabled=false}});
