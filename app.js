@@ -138,7 +138,9 @@ function renderCalendarDay(){
   const tally=calendarAttendance.get(s.id)||{present:0,absent:0,justified:0,total:0};
   const attendanceText=tally.total?('Chamada lançada · 🙋 '+tally.present+' presentes · ✖ '+tally.absent+' ausentes'+(tally.justified?' · 🟡 '+tally.justified+' justificadas':'')):'Chamada ainda não realizada';
   info.append(el('small',tally.total?'calendar-attendance-done':'calendar-attendance-pending',attendanceText));
-  const actions=el('div','calendar-event-actions'),call=btn('Fazer chamada',()=>openAttendance(s),'primary small-button');actions.append(call);card.append(info,actions);box.append(card)
+  const actions=el('div','calendar-event-actions'),call=btn(tally.total?'Editar chamada':'Fazer chamada',()=>openAttendance(s),'primary small-button');actions.append(call);
+  if(tally.total){const view=btn('Ver chamada',async()=>{const panel=card.querySelector('.calendar-attendance-details');if(panel){panel.remove();view.textContent='Ver chamada';return}view.disabled=true;view.textContent='Carregando…';try{const {data,error}=await db.from('attendance_records').select('participant_id,status,participants(display_name)').eq('session_id',s.id).order('recorded_at');if(error)throw error;const detail=el('div','calendar-attendance-details'),counts={present:0,absent:0,justified:0};(data||[]).forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.status))counts[r.status]++;const row=el('div','calendar-attendance-person'),statusText=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';row.append(el('strong','',r.participants?.display_name||'Participante'),el('span','',statusText));detail.append(row)});detail.prepend(el('p','calendar-attendance-summary','🙋 '+counts.present+' presentes · ✖ '+counts.absent+' ausentes · 🟡 '+counts.justified+' justificadas'));card.append(detail);view.textContent='Ocultar chamada'}catch(error){alert('Não foi possível consultar a chamada: '+error.message)}finally{view.disabled=false}},'secondary small-button');actions.append(view)}
+  card.append(info,actions);box.append(card)
  })
 }
 async function loadCalendar(){
