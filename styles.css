@@ -936,3 +936,8 @@ button{font-size:14px}
 .topbar .app-version{color:#e5f7ff;border-color:rgba(255,255,255,.28)}
 .topbar .youth-notification-toggle{border-color:rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.12)}
 @media(max-width:640px){.topbar{padding:0 8px;border-radius:0 0 14px 14px}.topbar .brand{padding:4px 6px}.brand-logo{width:154px;max-width:46vw;height:48px}}
+
+/* Descrição dos vídeos abaixo do player e título de próximo encontro com contraste */
+.video-description-below{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.video-description-below .content-full-text{margin:0;white-space:pre-wrap;line-height:1.65}
+#youth-home .next-event-section-title{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;background:linear-gradient(110deg,#075b9e,#087fae);color:#fff!important;font-weight:800;letter-spacing:1.2px}
