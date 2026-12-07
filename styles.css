@@ -1179,3 +1179,33 @@ button{font-size:14px}
 #pastoral-section .pastoral-followup-form input,
 #pastoral-section .pastoral-followup-form select,
 #pastoral-section .pastoral-followup-form textarea{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important;border:1px solid #cfc0dc!important}
+
+
+/* FIX FINAL — todos os textos da guia Acompanhamento em cor escura */
+#pastoral-section,
+#pastoral-section .section-heading,
+#pastoral-section .section-heading *,
+#pastoral-section .pastoral-toolbar,
+#pastoral-section .pastoral-toolbar *,
+#pastoral-section .pastoral-summary,
+#pastoral-section .pastoral-summary *,
+#pastoral-section .pastoral-attention,
+#pastoral-section .pastoral-attention *,
+#pastoral-section .pastoral-list-panel,
+#pastoral-section .pastoral-list-panel *,
+#pastoral-section #pastoral-participants-list,
+#pastoral-section #pastoral-participants-list *{
+ color:#30263b!important;
+ -webkit-text-fill-color:#30263b!important;
+ text-shadow:none!important;
+}
+#pastoral-section .pastoral-metric{background:#f4eff9!important;border:1px solid #d9cce5!important}
+#pastoral-section .pastoral-metric strong{font-size:30px!important;font-weight:850!important}
+#pastoral-section .pastoral-attention{background:#fff8e8!important;border-color:#ead7a8!important}
+#pastoral-section .pastoral-person-rate{color:#68418b!important;-webkit-text-fill-color:#68418b!important;font-weight:800!important}
+#pastoral-section .pastoral-care-cue{background:#fff8e8!important;border-left-color:#d6a83f!important}
+#pastoral-section .pastoral-followup-panel{background:#f7f3fb!important;border-color:#d8c9e8!important}
+#pastoral-section .pastoral-followup-form input,
+#pastoral-section .pastoral-followup-form select,
+#pastoral-section .pastoral-followup-form textarea,
+#pastoral-section .pastoral-toolbar select{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important}
