@@ -430,3 +430,6 @@ button{font-size:14px}
 .announcement-clickable{cursor:pointer}
 .announcement-clickable:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.dialog-event-fields{grid-template-columns:1fr}.announcement-edit-form,.announcement-detail-content{padding:16px}}
+
+.announcement-edit-media-preview{width:100%;min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;box-sizing:border-box}
+.announcement-edit-current-media{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px}
