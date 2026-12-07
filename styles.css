@@ -867,3 +867,14 @@ button{font-size:14px}
  .source-directory-card .session-actions{width:100%;max-width:none}
  .source-directory-card .session-actions button{white-space:normal}
 }
+
+
+/* Seletor de funções do cadastro: recolhido até a liderança solicitar */
+.participant-function-picker{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 16px;background:#fff}
+.participant-function-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:700;color:var(--text)}
+.participant-function-picker>summary::-webkit-details-marker{display:none}
+.participant-function-picker>summary:after{content:'＋';font-size:18px;line-height:1}
+.participant-function-picker[open]>summary:after{content:'−'}
+.participant-function-summary{font-size:12px;font-weight:500;color:var(--muted);text-align:right}
+.participant-function-picker[open] .target-picker{margin-top:12px}
+.participant-function-picker .target-option{min-width:0;overflow-wrap:anywhere}
