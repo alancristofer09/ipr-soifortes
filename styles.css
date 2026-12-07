@@ -557,3 +557,33 @@ button{font-size:14px}
 .reading-library-item-info small{color:var(--muted)}
 .reading-library-item-info p{margin:4px 0 0;color:var(--muted);font-size:13px;white-space:pre-wrap}
 @media(max-width:650px){.spiritual-reader-dialog{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.spiritual-reader-tools-row{align-items:flex-start;flex-direction:column}.reading-library-item{align-items:flex-start;flex-direction:column}.reading-library-item button{width:100%}}
+
+/* Ajuste visual: ações recolhíveis e leitura em tela cheia */
+.spiritual-reader-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;box-shadow:none}
+.spiritual-reader-dialog::backdrop{background:#111827}
+.spiritual-reader-shell{width:100%;height:100%;min-height:0}
+.spiritual-reader-top{position:relative;z-index:3;min-height:62px;padding:12px clamp(16px,3vw,42px)}
+.spiritual-reader-hero{padding:clamp(20px,3vh,34px) clamp(22px,7vw,110px) 20px}
+.spiritual-reader-tools{padding:12px clamp(22px,7vw,110px)}
+.spiritual-reader-content{width:100%;max-width:1240px;margin:0 auto;padding:clamp(24px,4vh,48px) clamp(24px,7vw,110px) 56px;font-size:19px}
+.spiritual-reader-body{max-width:1040px;margin:0 auto;font-size:19px}
+.spiritual-reader-summary{max-width:1040px;margin-left:auto;margin-right:auto}
+.spiritual-reader-footer{padding-left:clamp(22px,7vw,110px);padding-right:clamp(22px,7vw,110px)}
+.spiritual-reader-options{position:relative}
+.spiritual-reader-options>summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #ded5e8;border-radius:999px;background:#fffdf9;color:#5c4777;font:700 12px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.spiritual-reader-options>summary::-webkit-details-marker{display:none}
+.spiritual-reader-options>summary::after{content:"⌄";font-size:15px;line-height:1;transition:transform .15s}
+.spiritual-reader-options[open]>summary::after{transform:rotate(180deg)}
+.spiritual-reader-options[open]{z-index:5}
+.spiritual-reader-options[open] button{display:flex;width:100%;justify-content:flex-start;margin-top:6px;box-shadow:0 5px 16px #1b153014}
+.spiritual-reader-options[open] button:first-of-type{margin-top:9px}
+.spiritual-reader-options .is-active{background:#eee5f7;border-color:#a78ac9;color:#50356f}
+.spiritual-reader-dialog[data-reading-theme="dark"] .spiritual-reader-options>summary{background:#252a39;border-color:#454b5f;color:#e7e8ef}
+.spiritual-reader-dialog[data-reading-theme="sepia"] .spiritual-reader-options>summary{background:#fbf3e2;border-color:#e4d5b8;color:#594a36}
+@media(max-width:650px){
+ .spiritual-reader-dialog{width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+ .spiritual-reader-content{padding:22px 22px 42px}
+ .spiritual-reader-body{font-size:18px}
+ .spiritual-reader-top{gap:8px;padding:10px 12px}
+ .spiritual-reader-options[open]{position:absolute;right:0;top:46px;background:var(--surface,#fff);padding:10px;border:1px solid #e5ddeb;border-radius:14px;box-shadow:0 12px 35px #1118272b}
+}
