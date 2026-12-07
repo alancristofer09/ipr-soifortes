@@ -18,7 +18,10 @@
  <h3>Novo cadastro</h3>
  <label>Nome completo</label><input id="participant-name" required maxlength="120">
  <label>Quem está sendo cadastrado?</label><select id="participant-type" required><option value="youth">Jovem</option><option value="child">Criança</option></select>
- <label>Funções / grupos</label><div id="participant-groups-picker" class="target-picker"></div>
+ <details class="participant-function-picker">
+  <summary><strong>Funções / grupos</strong><span class="participant-function-summary">Toque para selecionar funções</span></summary>
+  <div id="participant-groups-picker" class="target-picker"></div>
+ </details>
  <label>Responsável</label><input id="participant-guardian" maxlength="120">
  <label>Contato do responsável</label><input id="participant-contact" maxlength="80">
  <label class="access-toggle"><input id="participant-create-access" type="checkbox"> Gerar código de acesso agora</label>
