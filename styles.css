@@ -386,3 +386,12 @@ button{font-size:14px}
 .progress-stat strong{font:800 22px Manrope;color:var(--primary)}
 .progress-stat small{font-size:11px;color:var(--muted)}
 .activity-status{font-size:12px;color:var(--muted);margin:4px 0}
+
+.gamification-settings-panel{margin-top:16px}
+.gamification-settings-list{display:grid;gap:10px}
+.gamification-rule-row{display:grid;grid-template-columns:minmax(140px,1.5fr) minmax(85px,.6fr) minmax(120px,.8fr) auto auto;align-items:end;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.gamification-rule-row>strong{align-self:center}
+.gamification-rule-row label{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.gamification-rule-row input[type=number]{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--text)}
+.gamification-rule-row .gamification-enabled{display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:650px){.gamification-rule-row{grid-template-columns:1fr 1fr}.gamification-rule-row>strong{grid-column:1/-1}.gamification-rule-row button{grid-column:1/-1}}
