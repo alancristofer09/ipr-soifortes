@@ -1322,3 +1322,6 @@ button{font-size:14px}
 #pastoral-section .pastoral-report-person strong{font-size:11px}
 #pastoral-section .pastoral-report-person span,#pastoral-section .pastoral-report-no-data{font-size:10px;color:#71677a!important}
 @media(max-width:650px){#pastoral-section .pastoral-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#pastoral-section .pastoral-report-person{align-items:flex-start;flex-direction:column;gap:3px}}
+
+#pastoral-section .pastoral-report-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}#pastoral-section .pastoral-report-actions label{display:grid;gap:5px;font-size:11px;font-weight:700}
+@media(max-width:480px){#pastoral-section .pastoral-report-actions{width:100%}#pastoral-section .pastoral-report-actions button{flex:1}}
