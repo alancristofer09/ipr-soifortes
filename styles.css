@@ -771,3 +771,14 @@ button{font-size:14px}
 .announcement-admin-item .session-actions{justify-content:flex-end;flex-wrap:wrap}
 .announcement-share-button{margin-top:12px;min-height:40px}
 @media(max-width:700px){.announcement-admin-item{grid-template-columns:82px minmax(0,1fr);align-items:start}.announcement-admin-preview{width:82px;height:68px}.announcement-admin-item .session-actions{grid-column:1/-1;justify-content:flex-start}.announcement-admin-item .session-actions button{flex:1}}
+
+
+/* Seletor de destinatários recolhido na comunicação */
+.recipient-picker{border:1px solid var(--line);border-radius:13px;background:var(--panel2);overflow:hidden;margin:8px 0 12px}
+.recipient-picker-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:13px 15px;font-size:13px}
+.recipient-picker-summary::-webkit-details-marker{display:none}
+.recipient-picker-summary::after{content:'⌄';color:var(--accent);font-size:18px;transition:transform .18s ease}
+.recipient-picker[open]>.recipient-picker-summary::after{transform:rotate(180deg)}
+.recipient-picker-value{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
+.recipient-picker-options{border-top:1px solid var(--line);padding:12px;max-height:300px;overflow:auto}
+@media(max-width:560px){.recipient-picker-summary{align-items:flex-start;flex-wrap:wrap}.recipient-picker-value{margin-left:0;width:100%;text-align:left}}
