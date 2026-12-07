@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.66';
+const APP_VERSION='0.2.67';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -181,7 +181,7 @@ async function loadPastoralDashboard(){
  const {data:people,error:peopleError}=await db.from('participants').select('id,display_name').eq('active',true).eq('participant_type','youth').order('display_name');
  if(peopleError)throw peopleError;
  const ids=(people||[]).map(p=>p.id);
- let records=[],followups=[];
+ let records=[],allRecords=[],followups=[];
  if(ids.length){
   const [attendanceResult,followupResult]=await Promise.all([
    db.from('attendance_records').select('participant_id,status,recorded_at,study_sessions(id,title,starts_at)').in('participant_id',ids).order('recorded_at',{ascending:false}).limit(10000),
@@ -189,7 +189,8 @@ async function loadPastoralDashboard(){
   ]);
   if(attendanceResult.error)throw attendanceResult.error;
   if(followupResult.error)throw followupResult.error;
-  records=(attendanceResult.data||[]).filter(r=>{const date=new Date(r.study_sessions?.starts_at||r.recorded_at).getTime();return !cutoff||date>=cutoff});
+  allRecords=attendanceResult.data||[];
+  records=allRecords.filter(r=>{const date=new Date(r.study_sessions?.starts_at||r.recorded_at).getTime();return !cutoff||date>=cutoff});
   followups=followupResult.data||[];
  }
  const sessionIds=new Set(records.map(r=>r.study_sessions?.id).filter(Boolean));
@@ -255,6 +256,32 @@ async function loadPastoralDashboard(){
    trend.append(bars,el('small','pastoral-trend-note','Percentual mensal considera presenças e ausências; justificativas ficam fora do cálculo.'));
   }else trend.append(el('p','helper-note','Ainda não há dados suficientes para mostrar a evolução.'));
   details.append(trend);
+  const comparison=el('section','pastoral-attendance-comparison');
+  comparison.append(el('strong','','Comparativo de frequência'));
+  const comparisonOwn=allRecords.filter(r=>r.participant_id===person.id&&(r.status==='present'||r.status==='absent'));
+  const datedComparison=comparisonOwn.map(r=>({record:r,date:new Date(r.study_sessions?.starts_at||r.recorded_at)})).filter(x=>!Number.isNaN(x.date.getTime()));
+  if(datedComparison.length){
+   const latest=datedComparison.reduce((max,x)=>x.date>max?x.date:max,datedComparison[0].date);
+   const recentStart=new Date(latest.getFullYear(),latest.getMonth()-2,1);
+   const recentEnd=new Date(latest.getFullYear(),latest.getMonth()+1,1);
+   const previousStart=new Date(latest.getFullYear(),latest.getMonth()-5,1);
+   const summarize=items=>{const present=items.filter(x=>x.record.status==='present').length,absent=items.filter(x=>x.record.status==='absent').length,total=present+absent;return {present,total,rate:total?Math.round(present/total*100):null}};
+   const recent=summarize(datedComparison.filter(x=>x.date>=recentStart&&x.date<recentEnd));
+   const previous=summarize(datedComparison.filter(x=>x.date>=previousStart&&x.date<recentStart));
+   if(recent.total>=3&&previous.total>=3){
+    const delta=recent.rate-previous.rate;
+    const state=delta>=5?'up':delta<=-5?'down':'steady';
+    const label=state==='up'?'Melhora na frequência':state==='down'?'Queda na frequência':'Padrão estável';
+    const deltaText=(delta>0?'+':'')+delta+' pontos percentuais';
+    comparison.classList.add('is-'+state);
+    comparison.append(el('span','pastoral-comparison-status',label),el('p','pastoral-comparison-detail','Últimos 3 meses: '+recent.rate+'% ('+recent.total+' respostas) · 3 meses anteriores: '+previous.rate+'% ('+previous.total+' respostas).'));
+    comparison.append(el('small','pastoral-comparison-delta',deltaText+' em relação ao período anterior.'));
+    if(state==='down')comparison.append(el('p','pastoral-comparison-care','Vale acompanhar com carinho e considerar uma conversa acolhedora, sem presumir o motivo das ausências.'));
+   }else{
+    comparison.append(el('span','pastoral-comparison-status','Dados insuficientes para comparar'),el('p','pastoral-comparison-detail','São necessárias pelo menos 3 respostas válidas em cada período de 3 meses. No período recente: '+recent.total+'; no anterior: '+previous.total+'.'));
+   }
+  }else comparison.append(el('p','pastoral-comparison-detail','Ainda não há presenças ou ausências registradas para comparar.'));
+  details.append(comparison);
   const history=el('div','pastoral-person-history');
   const appendRecord=r=>{
    const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
