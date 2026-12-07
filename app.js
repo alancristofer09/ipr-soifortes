@@ -448,6 +448,7 @@ async function loadSources(){
     if(error)return alert('Não foi possível excluir: '+error.message);
     await loadSources();
    },'source-delete-button'));
+   actions.forEach(action=>row.lastElementChild.append(action));
    return;
   }
 
@@ -473,6 +474,7 @@ async function loadSources(){
   actions.push(btn('Editar fonte',async()=>{const name=prompt('Nome para identificar esta fonte:',s.name||'');if(name===null)return;const url=prompt('Endereço da fonte:',s.source_url);if(url===null)return;try{const parsed=parseAppUrl(url);const type=prompt('Tipo: bible, video, rss ou external',s.content_type||'external');if(type===null)return;if(!['bible','video','rss','external'].includes(type))throw new Error('Tipo inválido.');const {error}=await db.from('content_sources').update({name:name.trim()||parsed.hostname,source_url:url.trim(),content_type:type}).eq('id',s.id);if(error)throw error;await loadSources()}catch(e){alert('Não foi possível atualizar a fonte: '+e.message)}}));
   actions.push(btn(s.active?'Desativar fonte':'Ativar fonte',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
   actions.unshift(btn('Excluir fonte',async()=>{if(!confirm('Excluir esta fonte de Fontes confiáveis?\n\nSomente o cadastro do link será removido. Os estudos, devocionais e vídeos já importados continuarão na biblioteca.'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert('Não foi possível excluir a fonte: '+error.message);await loadSources()} ,'source-delete-button'));
+  actions.forEach(action=>row.lastElementChild.append(action));
   directoryCards.push({row,searchText:[displayName(s),s.name,s.description,s.source_url,purpose(s)].join(' ').toLowerCase(),groupKey});
  });
  groupLists.forEach(g=>{g.count.textContent=g.total+' fonte'+(g.total===1?'':'s');if(!g.total)g.section.hidden=true});
