@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">IPR SOIFORTES</title><desc id="d">Cruz, chama, globo e Bíblia aberta em azul, branco e ciano.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#073c75"/><stop offset=".55" stop-color="#075b9e"/><stop offset="1" stop-color="#06294f"/></linearGradient><linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8af3ff"/><stop offset="1" stop-color="#00a9df"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="225" r="151" fill="none" stroke="url(#cyan)" stroke-width="13" stroke-dasharray="760 190" transform="rotate(-42 256 225)" opacity=".95"/>
+<path d="M256 78v170M204 132h104" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M256 95c-42 42-53 75-30 105 11 14 24 20 30 22 6-20 19-28 33-43 19-22 14-49-5-73 2 25-7 38-19 47 4-24-1-42-9-58Z" fill="url(#cyan)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M104 334c49-30 99-30 152 0 53-30 103-30 152 0v60c-50-28-101-27-152 6-51-33-102-34-152-6Z" fill="#fff" stroke="#8cefff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M256 334v66M120 352c42-17 83-13 124 9M392 352c-42-17-83-13-124 9" fill="none" stroke="#0784bc" stroke-width="8" stroke-linecap="round"/>
+<path d="M125 292c-16-24-14-53 4-75 4 26 19 32 30 45 10 13 8 25-1 37M387 292c16-24 14-53-4-75-4 26-19 32-30 45-10 13-8 25 1 37" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+</svg>
