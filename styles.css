@@ -1303,3 +1303,22 @@ button{font-size:14px}
 /* Destaque ao abrir uma chamada a partir do acompanhamento pastoral */
 .youth-calendar-panel .calendar-event-focused{border:2px solid #7c4dba!important;box-shadow:0 0 0 3px rgba(124,77,186,.14)!important}
 .youth-calendar-panel .calendar-person-focused{margin:2px -6px;padding:10px 8px!important;border-radius:8px;background:#efe5fb!important;outline:2px solid #9b70cf}
+
+
+/* Relatório mensal privado da juventude */
+#pastoral-section .pastoral-monthly-report{margin:14px 0 18px;padding:18px;background:#fff!important;border:1px solid #e1d7e9!important;border-radius:14px}
+#pastoral-section .pastoral-report-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+#pastoral-section .pastoral-report-heading h3{margin:0 0 5px;font-size:17px}
+#pastoral-section .pastoral-report-heading p{margin:0;font-size:11px;color:#71677a!important}
+#pastoral-section .pastoral-report-heading label{display:grid;gap:5px;font-size:11px;font-weight:700}
+#pastoral-section .pastoral-report-heading input{padding:8px 10px;border:1px solid #cfc2da;border-radius:9px;background:#fff;color:#30263b}
+#pastoral-section .pastoral-report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+#pastoral-section .pastoral-report-metric{padding:12px;border:1px solid #e5ddec;border-radius:10px;background:#f8f5fb}
+#pastoral-section .pastoral-report-metric span,#pastoral-section .pastoral-report-metric small{display:block;font-size:10px;color:#71677a!important}
+#pastoral-section .pastoral-report-metric strong{display:block;margin:6px 0;font-size:23px;color:#38264d!important}
+#pastoral-section .pastoral-report-people{margin-top:12px;padding-top:12px;border-top:1px solid #e9e1ef}
+#pastoral-section .pastoral-report-people>strong{display:block;margin-bottom:8px;font-size:12px}
+#pastoral-section .pastoral-report-person{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee8f2}
+#pastoral-section .pastoral-report-person strong{font-size:11px}
+#pastoral-section .pastoral-report-person span,#pastoral-section .pastoral-report-no-data{font-size:10px;color:#71677a!important}
+@media(max-width:650px){#pastoral-section .pastoral-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#pastoral-section .pastoral-report-person{align-items:flex-start;flex-direction:column;gap:3px}}
