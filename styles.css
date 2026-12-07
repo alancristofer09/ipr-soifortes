@@ -878,3 +878,11 @@ button{font-size:14px}
 .participant-function-summary{font-size:12px;font-weight:500;color:var(--muted);text-align:right}
 .participant-function-picker[open] .target-picker{margin-top:12px}
 .participant-function-picker .target-option{min-width:0;overflow-wrap:anywhere}
+
+/* Capas pequenas para identificar vídeos antes de abrir o player */
+.source-video-thumbnail,.youth-video-thumbnail{display:block;width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:11px;background:#171717;border:1px solid var(--line);margin:4px 0 8px}
+.youth-video-player{margin:8px 0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface-2,#f8f7fa)}
+.youth-video-player>summary{padding:10px 12px;cursor:pointer;color:var(--primary);font-size:13px;font-weight:750;list-style:none}
+.youth-video-player>summary::-webkit-details-marker{display:none}
+.youth-video-player .content-video-frame{margin:0;border-radius:0}
+@media(max-width:650px){.source-video-thumbnail,.youth-video-thumbnail{max-width:100%}}
