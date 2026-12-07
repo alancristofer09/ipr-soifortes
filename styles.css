@@ -1073,3 +1073,22 @@ button{font-size:14px}
 #pastoral-section .pastoral-metric strong,
 #pastoral-section .pastoral-person-summary strong,
 #pastoral-section .pastoral-record-row strong{color:#fff}
+
+
+/* Correção forte de legibilidade: painel pastoral */
+#pastoral-section .pastoral-metric{background:#211a2d!important;border:1px solid #554568!important}
+#pastoral-section .pastoral-metric span,
+#pastoral-section .pastoral-metric small,
+#pastoral-section .pastoral-person-totals,
+#pastoral-section .pastoral-record-row span,
+#pastoral-section .helper-note{color:#e3dced!important;font-weight:550!important}
+#pastoral-section .pastoral-metric strong{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;font-size:32px!important;font-weight:900!important;line-height:1.15!important;text-shadow:0 1px 8px rgba(0,0,0,.45)!important}
+#pastoral-section h2,
+#pastoral-section h3,
+#pastoral-section .pastoral-person-summary strong,
+#pastoral-section .pastoral-record-row strong{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;font-weight:800!important;text-shadow:0 1px 5px rgba(0,0,0,.35)}
+#pastoral-section .pastoral-person-rate{color:#e0caff!important;font-weight:850!important}
+#pastoral-section .pastoral-person-card{background:rgba(255,255,255,.025);border-top-color:#51445f!important}
+#pastoral-section .pastoral-care-cue{color:#fff7df!important;font-weight:600!important}
+#pastoral-section .pastoral-toolbar label{color:#ffffff!important;font-weight:750!important}
+#pastoral-section .pastoral-toolbar select{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;background:#171222!important;border-color:#8b78a5!important}
