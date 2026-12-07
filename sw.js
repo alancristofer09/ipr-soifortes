@@ -16,6 +16,7 @@ self.addEventListener('push',event=>{
   event.waitUntil(self.registration.showNotification(data.title||'IPR SOIFORTES',{
     body:data.body||'Há uma nova mensagem para você.',
     tag:data.tag||'ipr-soifortes-notification',
+    actions:[{action:'open',title:'Ler agora'}],
     data:{url:data.url||'./'}
   }));
 });
