@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.67';
+const APP_VERSION='0.2.68';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -274,7 +274,7 @@ async function loadPastoralDashboard(){
     const label=state==='up'?'Melhora na frequência':state==='down'?'Queda na frequência':'Padrão estável';
     const deltaText=(delta>0?'+':'')+delta+' pontos percentuais';
     comparison.classList.add('is-'+state);
-    comparison.append(el('span','pastoral-comparison-status',label),el('p','pastoral-comparison-detail','Últimos 3 meses: '+recent.rate+'% ('+recent.total+' respostas) · 3 meses anteriores: '+previous.rate+'% ('+previous.total+' respostas).'));
+    comparison.append(el('span','pastoral-comparison-status',label),el('p','pastoral-comparison-detail','3 meses mais recentes com registros: '+recent.rate+'% ('+recent.total+' respostas) · 3 meses anteriores: '+previous.rate+'% ('+previous.total+' respostas).'));
     comparison.append(el('small','pastoral-comparison-delta',deltaText+' em relação ao período anterior.'));
     if(state==='down')comparison.append(el('p','pastoral-comparison-care','Vale acompanhar com carinho e considerar uma conversa acolhedora, sem presumir o motivo das ausências.'));
    }else{
