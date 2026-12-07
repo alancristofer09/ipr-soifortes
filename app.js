@@ -426,7 +426,7 @@ async function loadSources(){
   if(s.daily_verse_enabled||(/bibliaon\.com/.test(host)&&/versiculo_do_dia/.test(s.source_url)))return 'Bíbliaon — Versículo do Dia';
   if(/bibliaon\.com/.test(host)&&/estudos_biblicos/.test(s.source_url))return 'Bíbliaon — Estudos bíblicos';
   if(/bibliaon\.com/.test(host)&&/devocional/.test(s.source_url))return 'Bíbliaon — Devocionais';
-  if(/youtube\.com|youtu\.be/.test(host)){let channel='Canal';try{const u=new URL(s.source_url),handle=u.pathname.match(/\\/@([^/]+)/)?.[1];if(handle)channel=decodeURIComponent(handle).replace(/[-_]+/g,' ');else if(s.name&&s.name!=='www.youtube.com')channel=s.name}catch{}return 'YouTube — '+channel+(s.content_type==='video'?' · Vídeos':' · Estudos e materiais')}
+  if(/youtube\.com|youtu\.be/.test(host)){let channel='Canal';try{const u=new URL(s.source_url),handle=u.pathname.startsWith('/@')?u.pathname.slice(2).split('/')[0]:'';if(handle)channel=decodeURIComponent(handle).replace(/[-_]+/g,' ');else if(s.name&&s.name!=='www.youtube.com')channel=s.name}catch{}return 'YouTube — '+channel+(s.content_type==='video'?' · Vídeos':' · Estudos e materiais')}
   return s.name&&s.name!==host&&s.name!=='www.'+host?s.name:(host||'Fonte sem endereço');
  };
  (data||[]).forEach(s=>{
