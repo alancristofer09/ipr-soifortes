@@ -1286,3 +1286,15 @@ button{font-size:14px}
 #pastoral-section .pastoral-trend-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#62c5d8,#8f78c9)}
 #pastoral-section .pastoral-trend-value{font-size:10px;text-align:right;color:#e6dcf2}
 #pastoral-section .pastoral-trend-note{display:block;margin-top:9px;font-size:10px;color:#d2cadd}
+
+
+/* Comparativo de frequência em janelas de três meses */
+#pastoral-section .pastoral-attendance-comparison{margin:10px 0 13px;padding:12px;border:1px solid #ded4e8;border-radius:10px;background:#f8f5fb}
+#pastoral-section .pastoral-attendance-comparison>strong{display:block;margin-bottom:7px;color:#38264d!important;font-size:12px}
+#pastoral-section .pastoral-comparison-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#eee8f5;color:#4b3560!important;font-size:11px;font-weight:800}
+#pastoral-section .pastoral-attendance-comparison.is-up .pastoral-comparison-status{background:#e5f5eb;color:#21643b!important}
+#pastoral-section .pastoral-attendance-comparison.is-down .pastoral-comparison-status{background:#fff0e8;color:#914321!important}
+#pastoral-section .pastoral-attendance-comparison.is-steady .pastoral-comparison-status{background:#edf0f6;color:#46516b!important}
+#pastoral-section .pastoral-comparison-detail{margin:8px 0 4px;color:#51445f!important;font-size:11px;line-height:1.5}
+#pastoral-section .pastoral-comparison-delta{display:block;color:#71677a!important;font-size:10px}
+#pastoral-section .pastoral-comparison-care{margin:8px 0 0;padding:8px 10px;border-left:3px solid #d6a83f;border-radius:6px;background:#fff8e8;color:#59451f!important;font-size:11px;line-height:1.5}
