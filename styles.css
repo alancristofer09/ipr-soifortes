@@ -1242,3 +1242,11 @@ button{font-size:14px}
 #pastoral-section textarea{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important}
 #pastoral-section input::placeholder,
 #pastoral-section textarea::placeholder{color:#82768d!important;-webkit-text-fill-color:#82768d!important}
+
+
+/* Pesquisa e filtros da frequência pastoral */
+#pastoral-section .pastoral-filters{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+#pastoral-section .pastoral-filters input{flex:1 1 230px;min-width:180px;padding:11px 12px;border:1px solid #cfc2da;border-radius:10px;background:#fff;color:#30263b;-webkit-text-fill-color:#30263b}
+#pastoral-section .pastoral-filters select{flex:0 1 230px;min-width:190px;padding:11px 12px;border:1px solid #cfc2da;border-radius:10px;background:#fff;color:#30263b;-webkit-text-fill-color:#30263b}
+#pastoral-section .pastoral-person-card[hidden]{display:none!important}
+@media(max-width:520px){#pastoral-section .pastoral-filters input,#pastoral-section .pastoral-filters select{flex-basis:100%;width:100%}}
