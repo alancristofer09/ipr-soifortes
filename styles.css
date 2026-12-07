@@ -1139,3 +1139,43 @@ button{font-size:14px}
 #pastoral-section .pastoral-followup-form input:focus,
 #pastoral-section .pastoral-followup-form select:focus,
 #pastoral-section .pastoral-followup-form textarea:focus{outline:2px solid #a987c9!important;outline-offset:1px}
+
+
+/* Painel Frequência / Acompanhamento: tema claro e leitura acessível */
+#pastoral-section{color:#30263b!important}
+#pastoral-section .section-heading h2,
+#pastoral-section .section-heading p,
+#pastoral-section h3,
+#pastoral-section p,
+#pastoral-section label,
+#pastoral-section .helper-note{color:#51445f!important;-webkit-text-fill-color:#51445f!important;text-shadow:none!important}
+#pastoral-section .pastoral-toolbar,
+#pastoral-section .pastoral-list-panel{background:#fff!important;border:1px solid #e4dced!important;box-shadow:0 4px 16px rgba(45,28,60,.06)}
+#pastoral-section .pastoral-toolbar label{color:#51445f!important}
+#pastoral-section .pastoral-toolbar select{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important;border:1px solid #cfc2da!important}
+#pastoral-section .pastoral-metric{background:#f7f3fb!important;border:1px solid #e0d5eb!important}
+#pastoral-section .pastoral-metric span,
+#pastoral-section .pastoral-metric small{color:#665873!important;-webkit-text-fill-color:#665873!important}
+#pastoral-section .pastoral-metric strong{color:#38264d!important;-webkit-text-fill-color:#38264d!important;text-shadow:none!important}
+#pastoral-section .pastoral-attention{background:#fff8e8!important;border:1px solid #ead7a8!important}
+#pastoral-section .pastoral-attention strong{color:#77551b!important;-webkit-text-fill-color:#77551b!important}
+#pastoral-section .pastoral-attention p{color:#59451f!important;-webkit-text-fill-color:#59451f!important}
+#pastoral-section .pastoral-person-card{background:#fff!important;border-top:1px solid #e7dfed!important}
+#pastoral-section .pastoral-person-summary strong,
+#pastoral-section .pastoral-record-row strong{color:#38264d!important;-webkit-text-fill-color:#38264d!important;text-shadow:none!important}
+#pastoral-section .pastoral-person-rate{color:#67438d!important;-webkit-text-fill-color:#67438d!important}
+#pastoral-section .pastoral-person-totals,
+#pastoral-section .pastoral-record-row span,
+#pastoral-section .helper-note{color:#71677a!important;-webkit-text-fill-color:#71677a!important}
+#pastoral-section .pastoral-care-cue{background:#fff8e8!important;color:#59451f!important;border-left-color:#d6a83f!important}
+#pastoral-section .pastoral-followup-panel{background:#f7f3fb!important;border-color:#d8c9e8!important}
+#pastoral-section .pastoral-followup-panel>summary{color:#38264d!important;-webkit-text-fill-color:#38264d!important}
+#pastoral-section .pastoral-followup-entry{background:#fff!important;border-color:#e4d9ed!important}
+#pastoral-section .pastoral-followup-entry strong,
+#pastoral-section .pastoral-followup-entry p{color:#382f43!important;-webkit-text-fill-color:#382f43!important}
+#pastoral-section .pastoral-followup-entry time{color:#76549a!important;-webkit-text-fill-color:#76549a!important}
+#pastoral-section .pastoral-followup-form label,
+#pastoral-section .pastoral-followup-form strong{color:#43334f!important;-webkit-text-fill-color:#43334f!important}
+#pastoral-section .pastoral-followup-form input,
+#pastoral-section .pastoral-followup-form select,
+#pastoral-section .pastoral-followup-form textarea{background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important;border:1px solid #cfc0dc!important}
