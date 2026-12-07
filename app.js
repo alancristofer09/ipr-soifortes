@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.60';
+const APP_VERSION='0.2.61';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[];
@@ -905,25 +905,28 @@ async function youthSection(name){
    const eventNotice=['event','rehearsal','study'].includes(x.communication_type)&&!!x.event_starts_at;
    let readStatus;
    if(eventNotice){
-    const quick=el('div','announcement-quick-rsvp'),heading=el('div','announcement-quick-heading'),choices=el('div','announcement-quick-choices');
-    h.remove();heading.append(h);
-    const quickGoing=btn('🙋 Vou',()=>quickSave('going'),'secondary small-button'),quickNo=btn('🙅 Não vou',()=>quickSave('not_going'),'secondary small-button');
-    const paintQuick=()=>{quickGoing.classList.toggle('is-selected',x.attendance_response==='going');quickNo.classList.toggle('is-selected',x.attendance_response==='not_going');quickGoing.setAttribute('aria-pressed',String(x.attendance_response==='going'));quickNo.setAttribute('aria-pressed',String(x.attendance_response==='not_going'));if(readStatus){readStatus.textContent=x.attendance_response==='going'?'🙋 Você confirmou que vai':x.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';readStatus.classList.toggle('is-acknowledged',!!x.attendance_response);readStatus.classList.toggle('is-not-going',x.attendance_response==='not_going')}};
+    const quick=el('div','announcement-quick-rsvp');
+    const trigger=btn(x.attendance_response==='going'?'🙋 Presença confirmada':x.attendance_response==='not_going'?'🙅 Não vou':'🙋 Confirmar presença',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))},'secondary small-button');
+    trigger.classList.add('announcement-rsvp-trigger');trigger.setAttribute('aria-expanded','false');
+    const menu=el('div','announcement-rsvp-menu');menu.hidden=true;
+    const quickGoing=btn('🙋 Eu vou',()=>quickSave('going'),'secondary small-button'),quickNo=btn('🙅 Não vou',()=>quickSave('not_going'),'secondary small-button');
+    const paintQuick=()=>{quickGoing.classList.toggle('is-selected',x.attendance_response==='going');quickNo.classList.toggle('is-selected',x.attendance_response==='not_going');trigger.textContent=x.attendance_response==='going'?'🙋 Presença confirmada':x.attendance_response==='not_going'?'🙅 Não vou':'🙋 Confirmar presença';if(readStatus){readStatus.textContent=x.attendance_response==='going'?'🙋 Você confirmou que vai':x.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';readStatus.classList.toggle('is-acknowledged',!!x.attendance_response);readStatus.classList.toggle('is-not-going',x.attendance_response==='not_going')}};
     async function quickSave(response){
      quickGoing.disabled=true;quickNo.disabled=true;
-     try{const result=await youthCall('respond_announcement',{announcement_id:x.id,response});x.attendance_response=result.response||response;paintQuick()}
+     try{const result=await youthCall('respond_announcement',{announcement_id:x.id,response});x.attendance_response=result.response||response;menu.hidden=true;trigger.setAttribute('aria-expanded','false');paintQuick()}
      catch(e){alert('Não foi possível registrar sua resposta: '+e.message)}
      finally{quickGoing.disabled=false;quickNo.disabled=false}
     }
-    choices.append(quickGoing,quickNo);heading.append(choices);quick.append(heading);card.prepend(quick);paintQuick();
+    menu.append(quickGoing,quickNo);quick.append(trigger,menu);
+    const overlay=card.querySelector('.announcement-overlay');(overlay||card).append(quick);paintQuick();
    }
    readStatus=el('small','announcement-read-status',eventNotice?(ack?.attendance_response==='going'?'🙋 Você confirmou que vai':ack?.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu'):(ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado'));
    if(ack?.acknowledged_at)readStatus.classList.add('is-acknowledged');if(ack?.attendance_response==='not_going')readStatus.classList.add('is-not-going');
    card.append(readStatus);
    const share=btn('↗ Compartilhar',()=>shareAnnouncement(x),'secondary small-button');share.classList.add('announcement-share-button');card.append(share);
    card.classList.add('announcement-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir comunicação: '+(x.title||'comunicação'));
-   card.addEventListener('click',e=>{if(e.target.closest('video,button,a'))return;openAnnouncementDetails(x,readStatus)});
-   card.addEventListener('keydown',e=>{if(e.target.closest('button,a,video'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openAnnouncementDetails(x,readStatus)}});
+   card.addEventListener('click',e=>{if(e.target.closest('video,button,a,details,summary'))return;openAnnouncementDetails(x,readStatus)});
+   card.addEventListener('keydown',e=>{if(e.target.closest('button,a,video,details,summary'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openAnnouncementDetails(x,readStatus)}});
   }
   box.append(card);
  });
