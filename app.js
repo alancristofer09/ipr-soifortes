@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.46';
+const APP_VERSION='0.2.47';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -707,8 +707,14 @@ async function youthSection(name){
   const word=arr[0];
   if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',cleanContentText(word.summary||word.body)||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
   else box.textContent='Uma nova reflexão será publicada em breve. Enquanto isso, medite no versículo do dia.';
-  const next=data.next_session;
-  $('youth-next-event').textContent=next?next.title+' · '+fmt(next.starts_at):'Nenhum encontro programado no momento.';
+  const next=data.next_session, nextBox=$('youth-next-event');nextBox.replaceChildren();
+  if(next){
+   const card=el('article','next-event-feature'),visual=el('div','next-event-visual'),overlay=el('div','next-event-overlay');
+   if(next.media_url){const img=el('img','next-event-image');img.src=next.media_url;img.alt='Imagem do próximo encontro';visual.append(img)}else{visual.classList.add('next-event-art');visual.append(el('span','next-event-art-symbol','✦'),el('span','next-event-art-label','JUNTOS EM COMUNHÃO'))}
+   const date=new Date(next.starts_at),dateLabel=date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),timeLabel=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+   overlay.append(el('span','next-event-kicker','NOSSO PRÓXIMO ENCONTRO'),el('h2','',next.title||'Encontro da juventude'),el('p','next-event-date','▣  '+dateLabel+' · '+timeLabel));if(next.location)overlay.append(el('p','next-event-location','⌖  '+next.location));
+   card.append(visual,overlay);nextBox.append(card);
+  }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
   return;
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
