@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.36';
+const APP_VERSION='0.2.37';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -426,7 +426,7 @@ async function loadSources(){
   actions.push(btn(s.auto_publish?'Desligar publicação automática':'Ligar publicação automática',async()=>{const {error}=await db.from('content_sources').update({auto_publish:!s.auto_publish}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
   actions.push(btn('Editar fonte',async()=>{const name=prompt('Nome para identificar esta fonte:',s.name||'');if(name===null)return;const url=prompt('Endereço da fonte:',s.source_url);if(url===null)return;try{const parsed=parseAppUrl(url);const type=prompt('Tipo: bible, video, rss ou external',s.content_type||'external');if(type===null)return;if(!['bible','video','rss','external'].includes(type))throw new Error('Tipo inválido.');const {error}=await db.from('content_sources').update({name:name.trim()||parsed.hostname,source_url:url.trim(),content_type:type}).eq('id',s.id);if(error)throw error;await loadSources()}catch(e){alert('Não foi possível atualizar a fonte: '+e.message)}}));
   actions.push(btn(s.active?'Desativar fonte':'Ativar fonte',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  actions.push(btn('Excluir cadastro',async()=>{if(!confirm('Excluir somente este cadastro de fonte? Os conteúdos já importados não serão apagados.'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
+  actions.push(btn('Excluir link',async()=>{if(!confirm('Excluir este link de Fontes confiáveis?\n\nIsso remove somente o cadastro da fonte. Estudos, devocionais e vídeos já importados continuam salvos na biblioteca.'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert('Não foi possível excluir o link: '+error.message);await loadSources()} ,'source-delete-button'));
  });
  const {data:drafts,error:de}=await db.from('spiritual_contents').select('id,title,summary,content_type,body,created_at').eq('published',false).neq('content_type','verse').order('created_at',{ascending:false}).limit(40);if(de)throw de;
  const pending=$('source-pending-list');pending.replaceChildren();if(!drafts?.length)pending.textContent='Nenhum rascunho aguardando revisão.';
