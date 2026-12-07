@@ -587,3 +587,63 @@ button{font-size:14px}
  .spiritual-reader-top{gap:8px;padding:10px 12px}
  .spiritual-reader-options[open]{position:absolute;right:0;top:46px;background:var(--surface,#fff);padding:10px;border:1px solid #e5ddeb;border-radius:14px;box-shadow:0 12px 35px #1118272b}
 }
+
+
+/* Comunicação com foto: preservar a imagem e garantir contraste real do texto */
+#youth-announcements-list .announcement-visual,
+#overview-announcements .announcement-visual{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff;
+}
+#youth-announcements-list .announcement-visual .announcement-media,
+#overview-announcements .announcement-visual .announcement-media{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#youth-announcements-list .announcement-visual:after,
+#overview-announcements .announcement-visual:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(9,15,29,.04) 15%,rgba(9,15,29,.22) 48%,rgba(9,15,29,.72) 100%);
+}
+#youth-announcements-list .announcement-overlay,
+#overview-announcements .announcement-overlay{
+  position:absolute;
+  z-index:2;
+  inset:auto 0 0;
+  padding:22px;
+  color:#fff;
+  background:linear-gradient(180deg,rgba(12,19,35,.48),rgba(12,19,35,.88));
+  border-top:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  pointer-events:none;
+}
+#youth-announcements-list .announcement-overlay strong,
+#youth-announcements-list .announcement-overlay p,
+#overview-announcements .announcement-overlay strong,
+#overview-announcements .announcement-overlay p{
+  display:block;
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+#youth-announcements-list .announcement-overlay p,
+#overview-announcements .announcement-overlay p{
+  margin:8px 0 0;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
