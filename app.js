@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.32';
+const APP_VERSION='0.2.33';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -156,10 +156,9 @@ function openAnnouncementEditor(a){
  const date=el('input');date.type='date';date.value=parts.date;
  const time=el('input');time.type='time';time.value=parts.time;
  const location=el('input');location.maxLength=180;location.value=a.event_location||'';location.placeholder='Local do encontro';
- const repeat=el('select');[['0','Uma vez'],['7','Toda semana'],['14','A cada 15 dias']].forEach(([v,l])=>repeat.add(new Option(l,v)));repeat.value=String(a.recurrence_interval_days||0);
  const eventType=['study','rehearsal','event'].includes(a.communication_type);
  const eventBox=el('div','dialog-event-fields');eventBox.hidden=!eventType;
- eventBox.append(field('Data',date),field('Horário',time),field('Local',location),field('Repetição',repeat));
+ eventBox.append(field('Data',date),field('Horário',time),field('Local',location));
  const mediaInfo=el('p','helper-note',a.media_url?'Mídia atual: '+(a.media_type==='video'?'vídeo':'imagem')+'. Selecione um arquivo para substituir.':'Esta comunicação ainda não tem imagem ou vídeo.');
  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime';
  const removeWrap=el('label','dialog-check'),remove=el('input');remove.type='checkbox';removeWrap.append(remove,document.createTextNode(' Remover a mídia atual'));
@@ -172,7 +171,7 @@ function openAnnouncementEditor(a){
   try{
    const eventType=['study','rehearsal','event'].includes(a.communication_type);
    if(eventType&&!date.value)throw new Error('Informe a data do encontro.');
-   const patch={title:title.value.trim()||a.title,body:body.value.trim(),priority:priority.value,event_starts_at:eventType?new Date(date.value+'T'+(time.value||'19:30')+':00').toISOString():null,event_location:eventType?(location.value.trim()||null):null,recurrence_interval_days:eventType?Number(repeat.value||0):0};
+   const patch={title:title.value.trim()||a.title,body:body.value.trim(),priority:priority.value,event_starts_at:eventType?new Date(date.value+'T'+(time.value||'19:30')+':00').toISOString():null,event_location:eventType?(location.value.trim()||null):null,recurrence_interval_days:eventType?Number(a.recurrence_interval_days||0):0};
    const selected=file.files?.[0];
    if(selected){
     if(selected.size>50*1024*1024)throw new Error('O arquivo deve ter no máximo 50 MB.');
