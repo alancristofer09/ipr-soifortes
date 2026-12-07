@@ -1250,3 +1250,12 @@ button{font-size:14px}
 #pastoral-section .pastoral-filters select{flex:0 1 230px;min-width:190px;padding:11px 12px;border:1px solid #cfc2da;border-radius:10px;background:#fff;color:#30263b;-webkit-text-fill-color:#30263b}
 #pastoral-section .pastoral-person-card[hidden]{display:none!important}
 @media(max-width:520px){#pastoral-section .pastoral-filters input,#pastoral-section .pastoral-filters select{flex-basis:100%;width:100%}}
+
+
+/* Consulta nominal da chamada diretamente no calendário */
+#communication-section .calendar-attendance-details{margin-top:12px;padding:12px;border:1px solid #e4dbea;border-radius:12px;background:#faf8fc}
+#communication-section .calendar-attendance-summary{margin:0 0 8px;font-weight:700;color:#4b3560}
+#communication-section .calendar-attendance-person{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #eee8f2;color:#30263b}
+#communication-section .calendar-attendance-person:last-child{border-bottom:0}
+#communication-section .calendar-attendance-person span{font-weight:600;white-space:nowrap}
+@media(max-width:520px){#communication-section .calendar-attendance-person{align-items:flex-start;flex-direction:column;gap:3px}}
