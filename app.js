@@ -595,8 +595,8 @@ async function openSpiritualReader(content,sectionName){
  const back=btn('← Voltar',()=>dialog.close(),'secondary small-button');
  const type=el('span','spiritual-reader-type',typeLabel);
  const readerActions=el('div','spiritual-reader-actions');
- const favoriteButton=btn(favorite?'♥ Favorito':'♡ Favoritar',()=>{favorite=!favorite;favoriteButton.textContent=favorite?'♥ Favorito':'♡ Favoritar';favoriteButton.classList.toggle('is-active',favorite);saveState({is_favorite:favorite})},'secondary small-button');
- const laterButton=btn(readLater?'✓ Ler depois':'＋ Ler depois',()=>{readLater=!readLater;laterButton.textContent=readLater?'✓ Na lista de leitura':'＋ Ler depois';laterButton.classList.toggle('is-active',readLater);saveState({read_later:readLater})},'secondary small-button');
+ const favoriteButton=btn(favorite?'♥ Favorito':'♡ Favoritar',()=>{favorite=!favorite;favoriteButton.textContent=favorite?'♥ Favorito':'♡ Favoritar';favoriteButton.classList.toggle('is-active',favorite);saveState({is_favorite:favorite}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
+ const laterButton=btn(readLater?'✓ Ler depois':'＋ Ler depois',()=>{readLater=!readLater;laterButton.textContent=readLater?'✓ Na lista de leitura':'＋ Ler depois';laterButton.classList.toggle('is-active',readLater);saveState({read_later:readLater}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
  if(favorite)favoriteButton.classList.add('is-active');if(readLater)laterButton.classList.add('is-active');
  readerActions.append(favoriteButton,laterButton);top.append(back,type,readerActions);
  const hero=el('section','spiritual-reader-hero');
