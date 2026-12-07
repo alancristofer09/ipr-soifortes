@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.71';
+const APP_VERSION='0.2.72';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -176,6 +176,23 @@ async function loadAttendanceHistory(){
   x.records.forEach(r=>{const session=r.study_sessions||{},date=new Date(session.starts_at||r.recorded_at),status=r.status==='present'?'Presente':r.status==='absent'?'Ausente':'Justificada',line=el('div','attendance-person-session');line.append(el('strong','',session.title||'Encontro'),el('span','',date.toLocaleDateString('pt-BR')+' · '+status));rows.append(line)});
   details.append(rows);box.append(details);
  });
+}
+
+
+function exportPastoralMonthlyReport(){
+ const report=$('pastoral-monthly-content'),month=$('pastoral-report-month')?.value;
+ if(!report||!month)return alert('Selecione um mês e aguarde o relatório carregar.');
+ const [year,monthNumber]=month.split('-').map(Number),monthName=new Date(year,monthNumber-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const popup=window.open('','_blank');
+ if(!popup)return alert('O navegador bloqueou a janela do relatório. Permita pop-ups para este site e tente novamente.');
+ const reportHtml=report.innerHTML;
+ popup.document.open();
+ popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório mensal - '+monthName+'</title><style>'+
+ '*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#292333;margin:0;padding:32px;background:#fff}.page{max-width:900px;margin:0 auto}.brand{border-bottom:3px solid #28618d;padding-bottom:14px;margin-bottom:22px}.brand strong{font-size:20px;color:#173c5b}.brand p{margin:5px 0 0;color:#667085;font-size:12px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}.heading h1{font-size:22px;margin:0 0 5px}.heading p{font-size:13px;color:#667085;margin:0;text-transform:capitalize}.generated{font-size:10px;color:#667085;text-align:right}.pastoral-report-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.pastoral-report-metric{border:1px solid #ddd6e5;border-radius:9px;padding:13px;background:#faf8fc}.pastoral-report-metric span,.pastoral-report-metric small{display:block;font-size:10px;color:#625b6b}.pastoral-report-metric strong{display:block;font-size:24px;margin:7px 0;color:#38264d}.pastoral-report-people{margin-top:24px}.pastoral-report-people>strong{display:block;font-size:14px;margin-bottom:10px}.pastoral-report-person{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid #e8e3ec;font-size:11px}.pastoral-report-person strong{font-size:12px}.pastoral-report-person span,.pastoral-report-no-data{color:#625b6b}.empty-state{font-size:12px;color:#625b6b}.note{margin-top:24px;padding-top:12px;border-top:1px solid #ddd6e5;font-size:10px;line-height:1.5;color:#625b6b}.footer{margin-top:24px;text-align:center;font-size:10px;color:#8a8291}@page{size:A4;margin:14mm}@media print{body{padding:0}.page{max-width:none}.pastoral-report-person{break-inside:avoid}.pastoral-report-people{break-inside:auto}}@media(max-width:620px){body{padding:16px}.pastoral-report-metrics{grid-template-columns:repeat(2,1fr)}.pastoral-report-person{flex-direction:column;gap:4px}.generated{text-align:left}}'+
+ '</style></head><body><main class="page"><header class="brand"><strong>IPR SOIFORTES</strong><p>Relatório interno · Acompanhamento da juventude</p></header><section class="heading"><div><h1>Relatório mensal da juventude</h1><p>'+monthName+'</p></div><div class="generated">Gerado em '+new Date().toLocaleString('pt-BR')+'</div></section>'+reportHtml+'<p class="note">Este documento é destinado exclusivamente à liderança. Os indicadores consideram somente chamadas registradas no sistema. A taxa de presença é calculada sobre presenças e ausências; faltas justificadas são apresentadas separadamente. Encontros sem chamada não entram nos indicadores.</p><footer class="footer">IPR SOIFORTES · Documento interno e confidencial</footer></main></body></html>');
+ popup.document.close();
+ popup.focus();
+ popup.onload=()=>{popup.print()};
 }
 
 async function loadPastoralDashboard(){
@@ -767,6 +784,7 @@ async function loadContacts(){
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 $('pastoral-report-month')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar o relatório: '+e.message)));
+$('pastoral-report-export')?.addEventListener('click',exportPastoralMonthlyReport);
 $('pastoral-refresh')?.addEventListener('click',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;msg('login-message','Entrando…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showAdmin(data.user)}catch(err){msg('login-message',err.message)}finally{b.disabled=false}});
