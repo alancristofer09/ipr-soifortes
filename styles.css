@@ -1092,3 +1092,6 @@ button{font-size:14px}
 #pastoral-section .pastoral-care-cue{color:#fff7df!important;font-weight:600!important}
 #pastoral-section .pastoral-toolbar label{color:#ffffff!important;font-weight:750!important}
 #pastoral-section .pastoral-toolbar select{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;background:#171222!important;border-color:#8b78a5!important}
+
+.calendar-attendance-done{display:inline-flex;align-self:flex-start;padding:5px 8px;border-radius:8px;background:rgba(34,197,94,.12);color:#b7f7ca!important;font-weight:750!important}
+.calendar-attendance-pending{display:inline-flex;align-self:flex-start;padding:5px 8px;border-radius:8px;background:rgba(148,163,184,.12);color:#d7dce5!important;font-weight:650!important}
