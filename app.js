@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.34';
+const APP_VERSION='0.2.35';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -214,7 +214,7 @@ function showGrowthTab(name){document.querySelectorAll('[data-growth-tab]').forE
 document.querySelectorAll('[data-growth-tab]').forEach(b=>b.addEventListener('click',()=>showGrowthTab(b.dataset.growthTab)));
 $('source-ai-shortcut').addEventListener('click',()=>showGrowthTab('ai'));
 async function loadSpiritual(){
- const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at,external_url').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);
  if(error)throw error;
  const box=$('spiritual-list');box.replaceChildren();
  const cleanupButton=btn('Limpar textos de toda a biblioteca',async()=>{
@@ -239,6 +239,29 @@ async function loadSpiritual(){
  if(!data.length)box.append(el('p','empty-state','Nenhum conteúdo cadastrado.'));
  const labels={study:'Estudo bíblico',devotional:'Devocional',video:'Vídeo',sermon:'Pregação',music:'Música',bible_reading:'Leitura bíblica',external:'Artigo / reflexão / link'};
  const types=Object.entries(labels);
+ const organizerToggle=btn('▦ Ver conteúdos salvos por categoria',()=>{
+  organizedLibrary.hidden=!organizedLibrary.hidden;
+  organizerToggle.textContent=organizedLibrary.hidden?'▦ Ver conteúdos salvos por categoria':'Ocultar biblioteca por categoria';
+ },'secondary small-button');
+ organizerToggle.classList.add('library-organizer-toggle');
+ const organizedLibrary=el('div','organized-library');organizedLibrary.hidden=true;
+ const grouped=new Map();
+ data.forEach(c=>{const key=c.content_type||'external';if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(c)});
+ const organizedLabels={study:'Estudos bíblicos',devotional:'Devocionais',video:'Vídeos',sermon:'Pregações',music:'Músicas',bible_reading:'Leituras bíblicas',external:'Artigos, reflexões e links'};
+ Object.entries(organizedLabels).forEach(([key,label])=>{
+  const entries=grouped.get(key)||[];if(!entries.length)return;
+  const section=el('details','organized-category'),heading=el('summary','',label+' · '+entries.length),list=el('div','organized-category-list');
+  entries.forEach(c=>{
+   const row=el('article','organized-content-row'),info=el('div','organized-content-info');
+   info.append(el('strong','',c.title),el('small','',c.published?'Publicado':'Rascunho'));
+   if(c.summary)info.append(el('p','',c.summary));
+   row.append(info);
+   if(c.external_url){const link=el('a','organized-content-link','Abrir conteúdo');link.href=c.external_url;link.target='_blank';link.rel='noopener noreferrer';row.append(link)}
+   list.append(row);
+  });
+  section.append(heading,list);organizedLibrary.append(section);
+ });
+ box.append(organizerToggle,organizedLibrary);
  data.forEach(c=>{
   const actions=[
    btn('Editar',async()=>{
@@ -260,21 +283,20 @@ async function loadSpiritual(){
   const moveSelect=el('select','category-move-select');
   types.forEach(([value,label])=>moveSelect.add(new Option(label,value)));
   moveSelect.value=c.content_type;
-  const moveButton=btn('Salvar categoria',async()=>{
-   const next=moveSelect.value;
-   if(next===c.content_type){moveButton.textContent='Sem alteração';setTimeout(()=>moveButton.textContent='Salvar categoria',1200);return}
+  moveSelect.classList.add('category-move-select');
+  moveSelect.setAttribute('aria-label','Categoria de '+c.title);
+  moveSelect.addEventListener('change',async()=>{
+   const next=moveSelect.value;if(next===c.content_type)return;
    const label=labels[next]||next;
-   if(!confirm('Mover "'+c.title+'" para '+label+'?'))return;
-   moveButton.disabled=true;
+   if(!confirm('Mudar "'+c.title+'" para '+label+'?')){moveSelect.value=c.content_type;return}
+   moveSelect.disabled=true;
    try{
     const {error:up}=await db.from('spiritual_contents').update({content_type:next}).eq('id',c.id);
     if(up)throw up;
-    await loadSpiritual();
-    msg('spiritual-message','Categoria atualizada para '+label+'.');
-   }catch(e){alert('Não foi possível mudar a categoria: '+e.message);moveButton.disabled=false}
+    await loadSpiritual();msg('spiritual-message','Categoria atualizada para '+label+'.');
+   }catch(e){alert('Não foi possível mudar a categoria: '+e.message);moveSelect.value=c.content_type;moveSelect.disabled=false}
   });
-  moveButton.classList.add('category-move-button');
-  actions.push(moveSelect,moveButton);
+  actions.push(moveSelect);
   actions.push(
    btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),
    btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})
