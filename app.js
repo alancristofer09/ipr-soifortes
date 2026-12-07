@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.26';
+const APP_VERSION='0.2.27';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -152,25 +152,49 @@ async function loadSpiritual(){
  const box=$('spiritual-list');box.replaceChildren();
  if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';
  const labels={study:'Estudo bíblico',devotional:'Devocional',video:'Vídeo',sermon:'Pregação',music:'Música',bible_reading:'Leitura bíblica',external:'Artigo / reflexão / link'};
- data.forEach(c=>item(box,c.title,(labels[c.content_type]||c.content_type)+' · '+(c.published?'Publicado':'Rascunho')+(c.summary?' · '+c.summary:''),[
-  btn('Editar',async()=>{
+ const types=Object.entries(labels);
+ data.forEach(c=>{
+  const actions=[
+   btn('Editar',async()=>{
+    try{
+     const {data:full,error}=await db.from('spiritual_contents').select('title,summary,content_type,body,external_url,published').eq('id',c.id).single();
+     if(error)throw error;
+     const title=prompt('Título:',full.title);if(title===null)return;
+     const summary=prompt('Resumo / referência:',full.summary||'');if(summary===null)return;
+     const body=prompt('Conteúdo / reflexão:',full.body||'');if(body===null)return;
+     const url=prompt('Link externo (opcional):',full.external_url||'');if(url===null)return;
+     const type=prompt('Tipo: study, devotional, video, sermon, music, bible_reading ou external',full.content_type);if(type===null)return;
+     if(!['study','devotional','video','sermon','music','bible_reading','external'].includes(type))throw new Error('Tipo inválido.');
+     const {error:up}=await db.from('spiritual_contents').update({title:title.trim(),summary:summary.trim()||null,body:body.trim()||null,external_url:url.trim()||null,content_type:type}).eq('id',c.id);
+     if(up)throw up;
+     await loadSpiritual();
+    }catch(e){alert('Não foi possível editar: '+e.message)}
+   })
+  ];
+  const moveSelect=el('select','category-move-select');
+  types.forEach(([value,label])=>moveSelect.add(new Option(label,value)));
+  moveSelect.value=c.content_type;
+  const moveButton=btn('Salvar categoria',async()=>{
+   const next=moveSelect.value;
+   if(next===c.content_type){moveButton.textContent='Sem alteração';setTimeout(()=>moveButton.textContent='Salvar categoria',1200);return}
+   const label=labels[next]||next;
+   if(!confirm('Mover "'+c.title+'" para '+label+'?'))return;
+   moveButton.disabled=true;
    try{
-    const {data:full,error}=await db.from('spiritual_contents').select('title,summary,content_type,body,external_url,published').eq('id',c.id).single();
-    if(error)throw error;
-    const title=prompt('Título:',full.title);if(title===null)return;
-    const summary=prompt('Resumo / referência:',full.summary||'');if(summary===null)return;
-    const body=prompt('Conteúdo / reflexão:',full.body||'');if(body===null)return;
-    const url=prompt('Link externo (opcional):',full.external_url||'');if(url===null)return;
-    const type=prompt('Tipo: study, devotional, video, sermon, music, bible_reading ou external',full.content_type);if(type===null)return;
-    if(!['study','devotional','video','sermon','music','bible_reading','external'].includes(type))throw new Error('Tipo inválido.');
-    const {error:up}=await db.from('spiritual_contents').update({title:title.trim(),summary:summary.trim()||null,body:body.trim()||null,external_url:url.trim()||null,content_type:type}).eq('id',c.id);
+    const {error:up}=await db.from('spiritual_contents').update({content_type:next}).eq('id',c.id);
     if(up)throw up;
     await loadSpiritual();
-   }catch(e){alert('Não foi possível editar: '+e.message)}
-  }),
-  btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),
-  btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})
- ]));
+    msg('spiritual-message','Categoria atualizada para '+label+'.');
+   }catch(e){alert('Não foi possível mudar a categoria: '+e.message);moveButton.disabled=false}
+  });
+  moveButton.classList.add('category-move-button');
+  actions.push(moveSelect,moveButton);
+  actions.push(
+   btn(c.published?'Ocultar':'Publicar',async()=>{const {error}=await db.from('spiritual_contents').update({published:!c.published}).eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()}),
+   btn('Excluir',async()=>{if(!confirm('Excluir conteúdo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',c.id);if(error)return alert(error.message);await loadSpiritual()})
+  );
+  item(box,c.title,(labels[c.content_type]||c.content_type)+' · '+(c.published?'Publicado':'Rascunho')+(c.summary?' · '+c.summary:''),actions);
+ });
 }
 async function loadContentViews(){const {data,error}=await db.from('content_views').select('content_id,spiritual_contents(title,content_type)').order('viewed_at',{ascending:false}).limit(5000);if(error)throw error;const stats=new Map();(data||[]).forEach(v=>{if(!stats.has(v.content_id))stats.set(v.content_id,{title:v.spiritual_contents?.title||'Conteúdo',type:v.spiritual_contents?.content_type||'',views:0});stats.get(v.content_id).views++});const box=$('content-views-list');box.replaceChildren();const top=[...stats.values()].sort((a,b)=>b.views-a.views).slice(0,10);if(!top.length){box.textContent='As visualizações aparecerão quando os jovens abrirem os conteúdos.';return}top.forEach((x,i)=>item(box,(i+1)+'. '+x.title,x.type+' · '+x.views+' visualizaç'+(x.views===1?'ão':'ões')))}
 async function inspectSource(source,container){
