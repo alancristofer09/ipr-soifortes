@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.37';
+const APP_VERSION='0.2.38';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -567,6 +567,46 @@ function openAnnouncementDetails(a){
  content.append(close);dialog.append(content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
 }
+function openSpiritualReader(content,sectionName){
+ const old=$('spiritual-reader-dialog');if(old)old.remove();
+ const typeLabels={word:'DEVOCIONAL',study:'ESTUDO BÍBLICO',verses:'VERSÍCULO E REFLEXÃO'};
+ const typeLabel=typeLabels[sectionName]||'LEITURA';
+ const fullText=[content.summary,content.body].filter((v,i,a)=>v&&v!==a[i-1]).join('\n\n');
+ const words=fullText.trim()?fullText.trim().split(/\s+/).length:0;
+ const minutes=Math.max(1,Math.ceil(words/220));
+ const dialog=el('dialog','spiritual-reader-dialog');dialog.id='spiritual-reader-dialog';
+ const shell=el('div','spiritual-reader-shell');
+ const top=el('header','spiritual-reader-top');
+ const back=btn('← Voltar',()=>dialog.close(),'secondary small-button');
+ const type=el('span','spiritual-reader-type',typeLabel);
+ top.append(back,type);
+ const hero=el('section','spiritual-reader-hero');
+ hero.append(el('span','spiritual-reader-kicker','UM TEMPO PARA CRESCER'),el('h2','',content.title||'Leitura'),el('p','spiritual-reader-meta',minutes+' min de leitura'));
+ if(content.verse_reference)hero.append(el('p','spiritual-reader-reference',content.verse_reference));
+ const tools=el('div','spiritual-reader-tools');
+ const progressLabel=el('span','spiritual-reader-progress-label','Sua leitura · 0%');
+ const progressTrack=el('div','spiritual-reader-progress-track'),progressBar=el('span','spiritual-reader-progress-bar');progressTrack.append(progressBar);
+ const fontTools=el('div','spiritual-reader-font-tools');
+ const smaller=btn('A−',()=>{body.style.fontSize=Math.max(15,(parseFloat(body.style.fontSize)||18)-1)+'px'},'secondary small-button');
+ const larger=btn('A+',()=>{body.style.fontSize=Math.min(24,(parseFloat(body.style.fontSize)||18)+1)+'px'},'secondary small-button');
+ fontTools.append(el('span','', 'Tamanho do texto'),smaller,larger);
+ tools.append(progressLabel,progressTrack,fontTools);
+ const reading=el('main','spiritual-reader-content');
+ if(content.summary){const intro=el('p','spiritual-reader-summary',content.summary);reading.append(intro)}
+ const body=el('div','spiritual-reader-body',content.body||(!content.summary?'Este conteúdo não possui texto completo cadastrado.':''));
+ reading.append(body);
+ if(content.external_url){const source=el('a','content-source-link spiritual-reader-source','Consultar fonte original');source.href=content.external_url;source.target='_blank';source.rel='noopener noreferrer';reading.append(source)}
+ const footer=el('footer','spiritual-reader-footer');
+ footer.append(el('p','', 'Leia com calma. Separe um momento para refletir sobre o que Deus está ensinando.'));
+ const activity=el('div','spiritual-reader-activity');footer.append(activity);
+ shell.append(top,hero,tools,reading,footer);dialog.append(shell);document.body.append(dialog);
+ const updateProgress=()=>{const max=reading.scrollHeight-reading.clientHeight;const pct=max>0?Math.min(100,Math.round(reading.scrollTop/max*100)):100;progressBar.style.width=pct+'%';progressLabel.textContent='Sua leitura · '+pct+'%'};
+ reading.addEventListener('scroll',updateProgress,{passive:true});
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ if(sectionName!=='videos')prepareReadingCompletion(content,activity);
+ dialog.showModal();updateProgress();
+}
 async function youthSection(name){
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
@@ -590,7 +630,12 @@ async function youthSection(name){
   const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','content-description-preview',x.summary||x.verse_reference||x.role_label||'Conteúdo para leitura e reflexão.');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
   if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
-  if(['word','study','verses','videos'].includes(name)){const details=el('details','content-more'),summary=el('summary','','Ver mais');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}details.addEventListener('toggle',()=>{summary.textContent=details.open?'Ver menos':'Ver mais'});card.append(details);if(name!=='videos')prepareReadingCompletion(x,card)}
+  if(['word','study','verses'].includes(name)){
+   const read=btn('Começar a leitura  →',()=>openSpiritualReader(x,name),'primary small-button');read.classList.add('spiritual-read-button');card.append(read);
+   card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
+  }else if(name==='videos'){
+   const details=el('details','content-more'),summary=el('summary','','Ver descrição');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}card.append(details);
+  }
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   if(name==='announcements'){
