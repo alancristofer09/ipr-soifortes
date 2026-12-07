@@ -782,3 +782,24 @@ button{font-size:14px}
 .recipient-picker-value{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
 .recipient-picker-options{border-top:1px solid var(--line);padding:12px;max-height:300px;overflow:auto}
 @media(max-width:560px){.recipient-picker-summary{align-items:flex-start;flex-wrap:wrap}.recipient-picker-value{margin-left:0;width:100%;text-align:left}}
+
+/* Destaque visual do próximo encontro e contatos recolhíveis do participante */
+.next-event-feature{position:relative;min-height:245px;overflow:hidden;border-radius:17px;background:#302344;color:#fff;isolation:isolate}
+.next-event-visual{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.next-event-image{width:100%;height:100%;min-height:245px;object-fit:cover;display:block;filter:brightness(.68)}
+.next-event-art{background:radial-gradient(circle at 78% 22%,#d4b9ff77,transparent 30%),linear-gradient(135deg,#302047,#7655a5 58%,#bd9a67);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.next-event-art-symbol{font-size:76px;color:#fff9;line-height:1}
+.next-event-art-label{font-size:10px;letter-spacing:4px;color:#fff9;font-weight:800}
+.next-event-overlay{padding:28px 24px;min-height:245px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#160f28df,transparent 88%)}
+.next-event-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:#f1d6a3}
+.next-event-overlay h2{color:#fff;margin:8px 0;font-size:clamp(21px,4vw,29px)}
+.next-event-date,.next-event-location{color:#fff;margin:4px 0;font-size:13px}
+.youth-support-details>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none}
+.youth-support-details>summary::-webkit-details-marker{display:none}
+.youth-support-details>summary>span:first-child{display:grid;gap:7px}
+.youth-support-details>summary strong{font:800 20px Manrope;color:#17243d}
+.youth-support-details>summary small{color:var(--muted);line-height:1.5}
+.support-chevron{font-size:24px;color:var(--accent);transition:transform .2s}
+.youth-support-details[open] .support-chevron{transform:rotate(180deg)}
+.youth-support-content{padding-top:14px}
+.youth-support-content>[id]{margin-bottom:12px}
