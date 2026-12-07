@@ -912,3 +912,25 @@ button{font-size:14px}
 .announcement-ack-person .is-viewed{background:rgba(37,99,235,.1);color:#2563eb}
 .announcement-ack-person .is-pending{background:rgba(234,179,8,.12);color:#a16207}
 @media(max-width:600px){.announcement-ack-person{align-items:flex-start;flex-direction:column;gap:4px}.announcement-ack-person small{text-align:left}}
+
+/* Comunicação do participante: contraste, largura integral e cor por prioridade */
+#youth-announcements-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:none}
+#youth-announcements-list .youth-card.announcement-full-width{width:100%;max-width:none;min-width:0;grid-column:1/-1;margin:0;border-radius:18px;overflow:hidden}
+#youth-announcements-list .youth-card.announcement-full-width:not(.announcement-visual){padding:22px;background:linear-gradient(110deg,rgba(196,165,255,.12),rgba(143,107,209,.05)),var(--panel);border:1px solid var(--line)}
+#youth-announcements-list .announcement-priority-important:not(.announcement-visual){background:linear-gradient(110deg,rgba(234,179,8,.17),rgba(234,179,8,.05)),var(--panel);border-left:5px solid #eab308}
+#youth-announcements-list .announcement-priority-urgent:not(.announcement-visual){background:linear-gradient(110deg,rgba(239,68,68,.2),rgba(239,68,68,.05)),var(--panel);border-left:5px solid #ef4444}
+#youth-announcements-list .announcement-priority-normal:not(.announcement-visual){border-left:5px solid var(--accent2)}
+#youth-announcements-list .youth-card h2,
+#youth-announcements-list .youth-card h3,
+#youth-announcements-list .youth-card strong,
+#youth-home .panel h2,#youth-home .panel h3,
+#youth-word h2,#youth-word h3,#youth-study h2,#youth-study h3,
+#youth-videos h2,#youth-videos h3,#youth-library h2,#youth-library h3,
+#youth-verses h2,#youth-verses h3,#youth-profile h2,#youth-profile h3,
+#youth-contacts h2,#youth-contacts h3{color:var(--text)!important}
+#youth-announcements-list .announcement-overlay h2,
+#youth-announcements-list .announcement-overlay p{color:#fff!important}
+.next-event-clickable{cursor:pointer}
+.next-event-clickable:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.next-event-detail-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+@media(max-width:650px){#youth-announcements-list .youth-card.announcement-full-width{padding:16px}.next-event-detail-actions>*{width:100%}}
