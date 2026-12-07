@@ -934,3 +934,11 @@ button{font-size:14px}
 .next-event-clickable:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .next-event-detail-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 @media(max-width:650px){#youth-announcements-list .youth-card.announcement-full-width{padding:16px}.next-event-detail-actions>*{width:100%}}
+
+/* Cabeçalho com contraste para a logo branca do IPR SOIFORTES */
+.topbar{background:linear-gradient(115deg,#063b70 0%,#075b9e 58%,#087fae 100%);padding:0 16px;border-radius:0 0 18px 18px;border-bottom:1px solid rgba(139,231,255,.28);box-shadow:0 8px 24px rgba(3,35,73,.16)}
+.topbar .brand{padding:5px 10px;border-radius:12px;background:rgba(3,27,59,.2);color:#fff}
+.topbar .top-label{color:#e5f7ff}
+.topbar .app-version{color:#e5f7ff;border-color:rgba(255,255,255,.28)}
+.topbar .youth-notification-toggle{border-color:rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.12)}
+@media(max-width:640px){.topbar{padding:0 8px;border-radius:0 0 14px 14px}.topbar .brand{padding:4px 6px}.brand-logo{width:154px;max-width:46vw;height:48px}}
