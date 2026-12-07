@@ -365,3 +365,6 @@ button{font-size:14px}
 .source-inspection-card .source-saved{background:#eaf5ee;color:#23613a;border-color:#cde8d5}
 .source-empty-results{padding:14px;border-radius:10px;background:var(--surface-2,#f7f5fa);font-size:13px;color:var(--muted)}
 .source-result-no-description{font-style:italic}
+
+/* Analisador de fontes: seleção, filtros e prévias */
+.source-filter-row,.source-selection-bar,.source-card-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.source-filter-row{margin:14px 0}.source-filter-row label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.source-filter{max-width:240px}.source-selection-bar{position:sticky;bottom:8px;z-index:2;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;margin:10px 0 16px;box-shadow:0 8px 24px #0004}.source-selection-count{font-size:12px;color:var(--accent);font-weight:700;margin-right:auto}.source-card-title-row strong{flex:1}.source-select-checkbox{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}.source-item-meta{font-size:11px;color:var(--muted);margin:6px 0}.source-content-preview{white-space:pre-wrap;max-height:340px;overflow:auto;background:#120f1b;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;line-height:1.65;margin-top:10px}.source-saved-card{opacity:.65;border-color:#477a61!important}
