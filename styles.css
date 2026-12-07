@@ -1259,3 +1259,11 @@ button{font-size:14px}
 #communication-section .calendar-attendance-person:last-child{border-bottom:0}
 #communication-section .calendar-attendance-person span{font-weight:600;white-space:nowrap}
 @media(max-width:520px){#communication-section .calendar-attendance-person{align-items:flex-start;flex-direction:column;gap:3px}}
+
+
+/* Escopo correto: painel do calendário */
+.youth-calendar-panel .calendar-attendance-details{margin-top:12px;padding:12px;border:1px solid #e4dbea;border-radius:12px;background:#faf8fc}
+.youth-calendar-panel .calendar-attendance-summary{margin:0 0 8px;font-weight:700;color:#4b3560}
+.youth-calendar-panel .calendar-attendance-person{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #eee8f2;color:#30263b}
+.youth-calendar-panel .calendar-attendance-person span{font-weight:600;white-space:nowrap}
+@media(max-width:520px){.youth-calendar-panel .calendar-attendance-person{align-items:flex-start;flex-direction:column;gap:3px}}
