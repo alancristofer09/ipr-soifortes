@@ -1,4 +1,4 @@
-const CACHE='ipr-soifortes-shell-v103';
+const CACHE='ipr-soifortes-shell-v104';
 const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./logo.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
