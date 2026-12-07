@@ -739,3 +739,18 @@ button{font-size:14px}
  .spiritual-reader-settings-float>summary{min-width:92px;min-height:44px}
  .spiritual-reader-settings-panel{width:min(280px,calc(100vw - 28px));bottom:54px}
 }
+
+
+/* Contraste do título nos cards de comunicação com foto */
+#youth-announcements-list .announcement-visual .announcement-overlay>strong,
+#overview-announcements .announcement-visual .announcement-overlay>strong{
+  color:#fff!important;
+  font-weight:800!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.8)!important;
+  opacity:1!important;
+}
+#youth-announcements-list .announcement-visual .announcement-overlay>small,
+#overview-announcements .announcement-visual .announcement-overlay>small{
+  color:#f5e9ff!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.8)!important;
+}
