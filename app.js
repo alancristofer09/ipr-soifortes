@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.39';
+const APP_VERSION='0.2.40';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -631,7 +631,7 @@ async function youthSection(name){
   const contacts=await youthCall('contacts');const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
   const verse=data.daily_verse,verseBox=$('youth-daily-verse');verseBox.replaceChildren();if(verse){const quote=el('div','verse-text','“'+verse.summary+'”'),ref=el('div','verse-reference',verse.verse_reference),reflection=el('p','verse-reflection',verse.body||'');verseBox.append(quote,ref,reflection);if(verse.content_sources?.name)verseBox.append(el('small','verse-source','Fonte: '+verse.content_sources.name));if(verse.external_url){const link=el('a','verse-source-link','Abrir fonte do versículo');link.href=verse.external_url;link.target='_blank';link.rel='noopener noreferrer';verseBox.append(link)}}else verseBox.append(el('p','muted','O versículo do dia será publicado em breve.'));
   const word=arr[0];
-  if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',word.summary||word.body||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
+  if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',cleanContentText(word.summary||word.body)||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
   else box.textContent='Uma nova reflexão será publicada em breve. Enquanto isso, medite no versículo do dia.';
   const next=data.next_session;
   $('youth-next-event').textContent=next?next.title+' · '+fmt(next.starts_at):'Nenhum encontro programado no momento.';
@@ -639,7 +639,7 @@ async function youthSection(name){
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
  arr.forEach(x=>{
-  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','content-description-preview',x.summary||x.verse_reference||x.role_label||'Conteúdo para leitura e reflexão.');
+  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),previewText=['word','study','verses','videos'].includes(name)?cleanContentText(x.summary):x.summary,p=el('p','content-description-preview',previewText||x.verse_reference||x.role_label||'Conteúdo para leitura e reflexão.');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
   if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
   if(['word','study','verses'].includes(name)){
