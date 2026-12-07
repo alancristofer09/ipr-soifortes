@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.38';
+const APP_VERSION='0.2.39';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -309,7 +309,7 @@ function cleanContentText(value){
  const original=String(value||'').replace(/\r/g,'').trim();
  if(!original)return '';
  const lines=original.split('\n');
-  const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este)\s+trabalho|doe\s+(agora|r\\$)|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado|seja\s+membro|clique\s+no\s+link\s+para\s+comprar|sabemos\s+que\s+seu\s+tempo\s+é\s+precioso|sua\s+doação|doação\s+é\s+essencial|a\s+maioria\s+dos\s+leitores\s+não\s+contribui|sua\s+oferta\s+faz\s+diferença|sua\s+contribuição\s+nos\s+mantém|apoie\s+o\s+bíbliaon|torne\s+a\s+bíblia\s+acessível|os\s+anúncios\s+ajudam|assine\s+o\s+plus|plus\s+também\s+no\s+app|pessoas\s+já\s+apoiam)/i;
+  const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este|o)\s+trabalho|doe\s+(agora|r\$)|doação|faça\s+uma\s+doação|contribua\s+(agora|hoje|com)|contribuição\s+(mensal|financeira|voluntária)|ajude\s+a\s+manter|ajude-nos\s+a\s+manter|nos\s+ajude\s+a\s+continuar|seja\s+um\s+apoiador|torne-se\s+apoiador|apoie\s+este\s+projeto|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado|seja\s+membro|clique\s+no\s+link\s+para\s+comprar|sabemos\s+que\s+seu\s+tempo\s+é\s+precioso|sua\s+doação|doação\s+é\s+essencial|a\s+maioria\s+dos\s+leitores\s+não\s+contribui|sua\s+oferta\s+faz\s+diferença|sua\s+contribuição\s+nos\s+mantém|apoie\s+o\s+bíbliaon|torne\s+a\s+bíblia\s+acessível|os\s+anúncios\s+ajudam|assine\s+o\s+plus|plus\s+também\s+no\s+app|pessoas\s+já\s+apoiam|anuncie\s+aqui|anúncio\s+publicitário|veja\s+este\s+anúncio|conteúdo\s+promocional)/i;
  const socialOnly=/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|x\.com|threads\.net|patreon\.com|apoia\.se)\b/i;
   const cta=/^(siga|me siga|nos siga|inscreva-se no canal|ative o sininho|compartilhe e curta|curta e compartilhe|deixe seu like|ative as notificações|acompanhe nossas redes|seja parte da transformação|cresça conosco)\b/i;
  const seen=new Set(),kept=[];
@@ -515,23 +515,33 @@ function youtubeEmbedUrl(raw){
  try{const u=parseAppUrl(raw);let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/.test(u.hostname)){if(u.pathname==='/watch')id=new URLSearchParams(u.search).get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:null}catch{return null}
 }
 async function startContentActivity(contentId){return await youthCall('start_content',{content_id:contentId})}
-async function prepareReadingCompletion(content,card){
- const status=el('p','activity-status',''),start=btn('Começar leitura',async()=>{
+async function prepareReadingCompletion(content,card,canComplete=()=>true){
+ const status=el('p','activity-status','');let refreshFinish=()=>{};
+ const start=btn('Começar leitura',async()=>{
   start.disabled=true;start.textContent='Iniciando…';
   try{
    const d=await startContentActivity(content.id);
    if(d.completed){status.textContent='Atividade já concluída. Seus pontos foram registrados anteriormente.';start.textContent='Concluído';return}
-   const finish=btn('Concluir leitura',async()=>{
-    finish.disabled=true;finish.textContent='Registrando…';
-    try{const result=await youthCall('complete_content',{content_id:content.id});status.textContent=result.already_counted?'Esta atividade já tinha sido pontuada.':'Atividade concluída! '+(result.awarded||0)+' pontos adicionados.';finish.textContent='Concluído'}
-    catch(e){status.textContent=e.message;finish.disabled=false;finish.textContent='Concluir leitura'}
+   let elapsedReady=!(d.minimum_seconds>0),finish;
+   const refresh=()=>{
+    if(!finish||finish.dataset.saving==='true')return;
+    const reached=canComplete(),ready=elapsedReady&&reached;
+    finish.disabled=!ready;
+    status.textContent=!elapsedReady?'Leia com atenção. O tempo mínimo ainda não foi atingido.':!reached?'Continue a leitura até perto do final para liberar a conclusão.':'Você chegou ao final. Se terminou, confirme sua leitura.';
+   };
+   refreshFinish=refresh;
+   finish=btn('Concluir leitura',async()=>{
+    if(finish.disabled)return;
+    finish.disabled=true;finish.dataset.saving='true';finish.textContent='Registrando…';
+    try{const result=await youthCall('complete_content',{content_id:content.id});status.textContent=result.already_counted?'Esta atividade já tinha sido pontuada.':'Leitura concluída! '+(result.awarded||0)+' pontos adicionados.';finish.textContent='Concluído'}
+    catch(e){finish.dataset.saving='false';status.textContent=e.message;finish.textContent='Concluir leitura';refresh()}
    },'primary small-button');
-   status.textContent=d.minimum_seconds>0?'Leia com atenção. A conclusão será liberada após o tempo mínimo.':'Leia o material e marque quando terminar.';
-   if(d.minimum_seconds>0){finish.disabled=true;setTimeout(()=>{finish.disabled=false;status.textContent='Quando terminar, conclua sua leitura.'},d.minimum_seconds*1000)}
-   card.append(finish);start.textContent='Leitura iniciada';
+   card.append(finish);start.textContent='Leitura iniciada';refresh();
+   if(d.minimum_seconds>0)setTimeout(()=>{elapsedReady=true;refresh()},d.minimum_seconds*1000);
   }catch(e){status.textContent=e.message;start.disabled=false;start.textContent='Começar leitura'}
  },'secondary small-button');
  card.append(start,status);
+ return ()=>refreshFinish();
 }
 let youtubeApiPromise=null;
 function loadYouTubeApi(){
@@ -569,6 +579,7 @@ function openAnnouncementDetails(a){
 }
 function openSpiritualReader(content,sectionName){
  const old=$('spiritual-reader-dialog');if(old)old.remove();
+ const safeContent={...content,summary:cleanContentText(content.summary),body:cleanContentText(content.body)};content=safeContent;
  const typeLabels={word:'DEVOCIONAL',study:'ESTUDO BÍBLICO',verses:'VERSÍCULO E REFLEXÃO'};
  const typeLabel=typeLabels[sectionName]||'LEITURA';
  const fullText=[content.summary,content.body].filter((v,i,a)=>v&&v!==a[i-1]).join('\n\n');
@@ -600,11 +611,12 @@ function openSpiritualReader(content,sectionName){
  footer.append(el('p','', 'Leia com calma. Separe um momento para refletir sobre o que Deus está ensinando.'));
  const activity=el('div','spiritual-reader-activity');footer.append(activity);
  shell.append(top,hero,tools,reading,footer);dialog.append(shell);document.body.append(dialog);
- const updateProgress=()=>{const max=reading.scrollHeight-reading.clientHeight;const pct=max>0?Math.min(100,Math.round(reading.scrollTop/max*100)):100;progressBar.style.width=pct+'%';progressLabel.textContent='Sua leitura · '+pct+'%'};
- reading.addEventListener('scroll',updateProgress,{passive:true});
+ let lastProgress=0,refreshCompletion=()=>{};
+ const updateProgress=()=>{const max=dialog.scrollHeight-dialog.clientHeight;lastProgress=max>0?Math.min(100,Math.round(dialog.scrollTop/max*100)):100;progressBar.style.width=lastProgress+'%';progressLabel.textContent='Sua leitura · '+lastProgress+'%';refreshCompletion()};
+ dialog.addEventListener('scroll',updateProgress,{passive:true});
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
- if(sectionName!=='videos')prepareReadingCompletion(content,activity);
+ if(sectionName!=='videos')refreshCompletion=prepareReadingCompletion(content,activity,()=>lastProgress>=85);
  dialog.showModal();updateProgress();
 }
 async function youthSection(name){
