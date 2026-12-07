@@ -992,3 +992,14 @@ button{font-size:14px}
 .announcement-read-status.is-not-going,.announcement-ack-person .is-not-going{background:rgba(239,68,68,.13);color:#ef7777}
 .announcement-ack-person .is-acknowledged{background:rgba(34,197,94,.13);color:#4ade80}
 @media(max-width:560px){.announcement-rsvp-choices{flex-direction:column}.announcement-rsvp-choices>*{width:100%}}
+
+
+/* Confirmação rápida diretamente no convite */
+.announcement-quick-rsvp{position:relative;z-index:2;padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.announcement-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.announcement-quick-heading h2{margin:0!important;flex:1 1 180px;color:var(--text)!important;font-size:17px!important}
+.announcement-quick-choices{display:flex;gap:7px;flex-wrap:wrap}
+.announcement-quick-choices .small-button{width:auto;min-width:94px;margin:0;padding:9px 12px}
+.announcement-quick-choices .is-selected{background:#e9def6!important;color:#4e3478!important;outline:2px solid var(--accent);outline-offset:1px}
+#youth-home #youth-next-event .next-event-overlay h2{color:#fff!important}
+@media(max-width:560px){.announcement-quick-heading{align-items:flex-start}.announcement-quick-heading h2{flex-basis:100%}.announcement-quick-choices{width:100%}.announcement-quick-choices .small-button{flex:1}}
