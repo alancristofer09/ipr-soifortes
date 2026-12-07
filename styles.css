@@ -647,3 +647,95 @@ button{font-size:14px}
   -webkit-box-orient:vertical;
   overflow:hidden;
 }
+
+
+/* Correção do scroll do leitor em tela cheia + ajustes em balão flutuante */
+.spiritual-reader-dialog{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+.spiritual-reader-shell{
+  display:block!important;
+  width:100%;
+  height:auto!important;
+  min-height:100%;
+  overflow:visible;
+}
+.spiritual-reader-content{
+  display:block;
+  overflow:visible!important;
+  min-height:0;
+}
+.spiritual-reader-settings-float{
+  position:fixed;
+  z-index:20;
+  right:clamp(16px,3vw,34px);
+  bottom:calc(18px + env(safe-area-inset-bottom));
+}
+.spiritual-reader-settings-float>summary{
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:104px;
+  min-height:46px;
+  padding:10px 16px;
+  border:1px solid #cfc1df;
+  border-radius:999px;
+  background:#fffdf9;
+  color:#57416f;
+  box-shadow:0 8px 28px rgba(20,18,35,.22);
+  font:750 13px Manrope,sans-serif;
+  cursor:pointer;
+}
+.spiritual-reader-settings-float>summary::-webkit-details-marker{display:none}
+.spiritual-reader-settings-panel{
+  position:absolute;
+  right:0;
+  bottom:58px;
+  width:min(300px,calc(100vw - 32px));
+  padding:15px;
+  border:1px solid #e0d7e8;
+  border-radius:17px;
+  background:#fffdf9;
+  color:#343044;
+  box-shadow:0 14px 42px rgba(20,18,35,.24);
+}
+.spiritual-reader-font-tools{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:0;
+}
+.spiritual-reader-font-tools>span{flex-basis:100%;margin:0 0 3px;font-weight:750}
+.spiritual-reader-theme-menu{position:relative;flex-basis:100%;margin-top:6px}
+.spiritual-reader-theme-menu>summary{
+  list-style:none;
+  padding:10px 12px;
+  border:1px solid #e2d9e9;
+  border-radius:10px;
+  background:#f8f5fb;
+  color:#57416f;
+  font:700 12px Manrope,sans-serif;
+  cursor:pointer;
+}
+.spiritual-reader-theme-menu>summary::-webkit-details-marker{display:none}
+.spiritual-reader-theme-list{display:grid;gap:6px;margin-top:7px}
+.spiritual-reader-theme-list button{width:100%;justify-content:flex-start}
+.spiritual-reader-theme-list button.is-active{background:#eee5f7;border-color:#a78ac9;color:#50356f}
+.spiritual-reader-dialog[data-reading-theme="dark"] .spiritual-reader-settings-float>summary{background:#252a39;border-color:#555d73;color:#f1eff8}
+.spiritual-reader-dialog[data-reading-theme="dark"] .spiritual-reader-settings-panel{background:#252a39;border-color:#454b5f;color:#e7e8ef}
+.spiritual-reader-dialog[data-reading-theme="dark"] .spiritual-reader-theme-menu>summary{background:#303649;border-color:#50576d;color:#e7e8ef}
+.spiritual-reader-dialog[data-reading-theme="sepia"] .spiritual-reader-settings-float>summary{background:#fbf3e2;border-color:#e4d5b8;color:#594a36}
+.spiritual-reader-dialog[data-reading-theme="sepia"] .spiritual-reader-settings-panel{background:#fbf3e2;border-color:#e4d5b8;color:#493d2d}
+.spiritual-reader-dialog[data-reading-theme="sepia"] .spiritual-reader-theme-menu>summary{background:#f4ead5;border-color:#dfcfaf;color:#594a36}
+@media(max-width:650px){
+ .spiritual-reader-settings-float{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .spiritual-reader-settings-float>summary{min-width:92px;min-height:44px}
+ .spiritual-reader-settings-panel{width:min(280px,calc(100vw - 28px));bottom:54px}
+}
