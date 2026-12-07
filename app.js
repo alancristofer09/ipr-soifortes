@@ -640,7 +640,7 @@ async function openSpiritualReader(content,sectionName){
  let lastProgress=Number(saved.progress_percent)||0,refreshCompletion=()=>{},saveTimer=null;
  async function saveState(patch={}){
   const payload={content_id:content.id,is_favorite:favorite,read_later:readLater,reflection:reflection.value,progress_percent:lastProgress,scroll_top:Math.round(dialog.scrollTop||0),font_size:fontSize,reading_theme:theme,line_spacing:lineSpacing,...patch};
-  localStorage.setItem('ipr-reading-'+content.id,JSON.stringify(payload));
+  try{localStorage.setItem('ipr-reading-'+content.id,JSON.stringify(payload))}catch{}
   return youthCall('save_reading_state',payload);
  }
  const updateProgress=()=>{const max=dialog.scrollHeight-dialog.clientHeight;lastProgress=max>0?Math.min(100,Math.round(dialog.scrollTop/max*100)):100;progressBar.style.width=lastProgress+'%';progressLabel.textContent='Sua leitura · '+lastProgress+'%';refreshCompletion();if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveState().catch(()=>{}),1800)};
