@@ -1018,3 +1018,31 @@ button{font-size:14px}
 #youth-announcements-list .announcement-priority-normal.announcement-visual{box-shadow:inset 0 -7px 0 var(--accent2),0 9px 22px rgba(70,50,100,.12)}
 #youth-announcements-list .announcement-overlay{padding-bottom:76px}
 @media(max-width:560px){#youth-announcements-list .announcement-quick-rsvp{left:14px;bottom:14px}#youth-announcements-list .announcement-overlay{padding:18px 16px 76px}#youth-announcements-list .announcement-rsvp-menu{flex-wrap:wrap;max-width:calc(100vw - 60px)}}
+
+/* Painel privado de acompanhamento pastoral */
+.pastoral-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pastoral-toolbar label{font-size:12px;color:var(--muted);font-weight:700}
+.pastoral-toolbar select{min-width:170px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#171222;color:#fff;font:inherit}
+.pastoral-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pastoral-metric{padding:17px;border:1px solid var(--line);border-radius:15px;background:#1c1728}
+.pastoral-metric span,.pastoral-metric small{display:block;color:var(--muted);font-size:11px}
+.pastoral-metric strong{display:block;margin:9px 0 5px;font:800 27px Manrope;color:var(--text)}
+.pastoral-metric small{line-height:1.45}
+.pastoral-attention{margin-bottom:16px;border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.07)}
+.pastoral-attention strong{color:#f3ce72}
+.pastoral-attention p{margin:7px 0 0;color:var(--text);font-size:12px;line-height:1.6}
+.pastoral-list-panel{padding:20px}
+.pastoral-list-panel h3{margin:0 0 8px;font-size:17px}
+.pastoral-person-card{padding:13px 0;border-top:1px solid var(--line)}
+.pastoral-person-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.pastoral-person-summary::-webkit-details-marker{display:none}
+.pastoral-person-summary strong{font-size:13px;color:var(--text)}
+.pastoral-person-rate{font-size:11px;color:var(--accent);font-weight:750}
+.pastoral-person-totals{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:11px}
+.pastoral-care-cue{margin:10px 0 0;padding:10px 12px;border-left:3px solid #d6a83f;border-radius:7px;background:rgba(214,168,63,.09);font-size:11px;line-height:1.5;color:var(--text)}
+.pastoral-person-history{padding:7px 0 0 12px}
+.pastoral-record-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pastoral-record-row strong,.pastoral-record-row span{font-size:11px}
+.pastoral-record-row span{color:var(--muted);text-align:right}
+@media(max-width:760px){.pastoral-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pastoral-toolbar{align-items:stretch}.pastoral-toolbar select,.pastoral-toolbar button{width:100%}.pastoral-person-summary,.pastoral-record-row{align-items:flex-start;flex-direction:column}.pastoral-record-row span{text-align:left}}
