@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.35';
+const APP_VERSION='0.2.36';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -309,14 +309,15 @@ function cleanContentText(value){
  const original=String(value||'').replace(/\r/g,'').trim();
  if(!original)return '';
  const lines=original.split('\n');
- const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este)\s+trabalho|doe\s+agora|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado|seja\s+membro|clique\s+no\s+link\s+para\s+comprar)/i;
+  const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este)\s+trabalho|doe\s+(agora|r\\$)|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado|seja\s+membro|clique\s+no\s+link\s+para\s+comprar|sabemos\s+que\s+seu\s+tempo\s+é\s+precioso|sua\s+doação|doação\s+é\s+essencial|a\s+maioria\s+dos\s+leitores\s+não\s+contribui|sua\s+oferta\s+faz\s+diferença|sua\s+contribuição\s+nos\s+mantém|apoie\s+o\s+bíbliaon|torne\s+a\s+bíblia\s+acessível|os\s+anúncios\s+ajudam|assine\s+o\s+plus|plus\s+também\s+no\s+app|pessoas\s+já\s+apoiam)/i;
  const socialOnly=/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|x\.com|threads\.net|patreon\.com|apoia\.se)\b/i;
- const cta=/^(siga|me siga|nos siga|inscreva-se no canal|ative o sininho|compartilhe e curta|curta e compartilhe|deixe seu like|ative as notificações|acompanhe nossas redes)\b/i;
+  const cta=/^(siga|me siga|nos siga|inscreva-se no canal|ative o sininho|compartilhe e curta|curta e compartilhe|deixe seu like|ative as notificações|acompanhe nossas redes|seja parte da transformação|cresça conosco)\b/i;
  const seen=new Set(),kept=[];
  for(const raw of lines){
   const line=raw.trim();
   if(!line){if(kept.length&&kept[kept.length-1]!=='')kept.push('');continue}
-  if(promo.test(line)||socialOnly.test(line)||cta.test(line))continue;
+  const pageLink=/^(veja:|conheça mais sobre|saiba mais sobre|leia também:|veja também:|conteúdos relacionados:|artigos relacionados:)/i;
+   if(promo.test(line)||socialOnly.test(line)||cta.test(line)||pageLink.test(line))continue;
   const key=line.toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
   if(seen.has(key))continue;
   seen.add(key);kept.push(raw);
