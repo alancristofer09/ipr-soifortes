@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.43';
+const APP_VERSION='0.2.44';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -615,12 +615,19 @@ async function openSpiritualReader(content,sectionName){
  const smaller=btn('A−',()=>{fontSize=Math.max(15,fontSize-1);body.style.fontSize=fontSize+'px';saveState({font_size:fontSize})},'secondary small-button');
  const larger=btn('A+',()=>{fontSize=Math.min(24,fontSize+1);body.style.fontSize=fontSize+'px';saveState({font_size:fontSize})},'secondary small-button');
  const spacing=btn('↕ Espaçamento',()=>{lineSpacing=lineSpacing>=2.2?1.65:Math.round((lineSpacing+.15)*100)/100;body.style.lineHeight=String(lineSpacing);saveState({line_spacing:lineSpacing})},'secondary small-button');
- const themeButtons=el('div','spiritual-reader-theme-tools');
- const setTheme=value=>{theme=value;dialog.dataset.readingTheme=value;themeButtons.querySelectorAll('button').forEach(b=>b.classList.toggle('is-active',b.dataset.theme===value));saveState({reading_theme:value})};
- [['light','Claro'],['sepia','Sépia'],['dark','Escuro']].forEach(([value,label])=>{const b=btn(label,()=>setTheme(value),'secondary small-button');b.dataset.theme=value;themeButtons.append(b)});
- fontTools.append(el('span','','Ajustar leitura'),smaller,larger,spacing);
- const toolsRow=el('div','spiritual-reader-tools-row');toolsRow.append(fontTools,themeButtons);
- tools.append(progressLabel,progressTrack,toolsRow);
+ const themeMenu=el('details','spiritual-reader-theme-menu');
+ const themeSummary=el('summary','','Tema: '+({light:'Claro',sepia:'Sépia',dark:'Escuro'}[theme]||'Claro'));
+ const themeButtons=el('div','spiritual-reader-theme-list');
+ const setTheme=value=>{theme=value;dialog.dataset.readingTheme=value;themeSummary.textContent='Tema: '+({light:'Claro',sepia:'Sépia',dark:'Escuro'}[value]||'Claro');themeButtons.querySelectorAll('button').forEach(b=>{b.classList.toggle('is-active',b.dataset.theme===value);b.setAttribute('aria-pressed',String(b.dataset.theme===value))});saveState({reading_theme:value})};
+ [['light','Claro'],['sepia','Sépia'],['dark','Escuro']].forEach(([value,label])=>{const b=btn(label,()=>{setTheme(value);themeMenu.open=false},'secondary small-button');b.dataset.theme=value;b.setAttribute('aria-pressed',String(value===theme));themeButtons.append(b)});
+ themeMenu.append(themeSummary,themeButtons);
+ fontTools.append(el('span','','Tamanho e espaçamento'),smaller,larger,spacing,themeMenu);
+ const toolsRow=el('details','spiritual-reader-settings-float');
+ const settingsSummary=el('summary','','Aa Ajustes');
+ const settingsPanel=el('div','spiritual-reader-settings-panel');
+ settingsPanel.append(fontTools);
+ toolsRow.append(settingsSummary,settingsPanel);
+ tools.append(progressLabel,progressTrack);
  const reading=el('main','spiritual-reader-content');
  if(content.summary)reading.append(el('p','spiritual-reader-summary',content.summary));
  reading.append(body);
@@ -639,8 +646,8 @@ async function openSpiritualReader(content,sectionName){
  audioRow.append(audioButton,audioStatus);
  const activity=el('div','spiritual-reader-activity');
  footer.append(reflectionPanel,audioRow,el('p','','Leia com calma. Separe um momento para refletir sobre o que Deus está ensinando.'),activity);
- shell.append(top,hero,tools,reading,footer);dialog.append(shell);document.body.append(dialog);
- dialog.dataset.readingTheme=theme;themeButtons.querySelectorAll('button').forEach(b=>b.classList.toggle('is-active',b.dataset.theme===theme));
+ shell.append(top,hero,tools,reading,footer,toolsRow);dialog.append(shell);document.body.append(dialog);
+ dialog.dataset.readingTheme=theme;themeButtons.querySelectorAll('button').forEach(b=>{b.classList.toggle('is-active',b.dataset.theme===theme);b.setAttribute('aria-pressed',String(b.dataset.theme===theme))});
  let lastProgress=Number(saved.progress_percent)||0,refreshCompletion=()=>{},saveTimer=null;
  async function saveState(patch={}){
   const payload={content_id:content.id,is_favorite:favorite,read_later:readLater,reflection:reflection.value,progress_percent:lastProgress,scroll_top:Math.round(dialog.scrollTop||0),font_size:fontSize,reading_theme:theme,line_spacing:lineSpacing,...patch};
