@@ -24,9 +24,9 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.47';
+const APP_VERSION='0.2.48';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
-const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
+const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let editingDailyVerseId=null;
 const esc=s=>String(s??'');
 const msg=(id,text)=>{if($(id))$(id).textContent=text};
@@ -80,7 +80,7 @@ async function showSection(name){
  if(name==='overview')await dashboard();
  if(name==='participants'){await loadGroups();await Promise.all([loadParticipants(),loadGamificationSettings()])}
  if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements()])}
- if(name==='spiritual'){showGrowthTab('library');await loadSpiritual()}
+ if(name==='spiritual'){showGrowthTab('library');await Promise.all([loadSpiritual(),loadDailyContentSettings()])}
  if(name==='contacts')await loadContacts();
 }
 async function loadGamificationSettings(){
@@ -97,6 +97,18 @@ async function loadGamificationSettings(){
   row.append(name,pointsLabel,secondsLabel,enabledLabel,save);box.append(row)
  });
 }
+async function loadDailyContentSettings(){
+ const time=$('daily-content-time'),enabled=$('daily-content-enabled');if(!time||!enabled)return;
+ const {data,error}=await db.from('daily_content_settings').select('enabled,send_time').eq('id',true).single();
+ if(error){msg('daily-content-settings-message','Não foi possível carregar o horário: '+error.message);return}
+ time.value=String(data.send_time||'18:00').slice(0,5);enabled.checked=data.enabled!==false;
+}
+$('save-daily-content-settings')?.addEventListener('click',async()=>{
+ const time=$('daily-content-time')?.value,enabled=$('daily-content-enabled')?.checked;
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||''))return msg('daily-content-settings-message','Escolha um horário válido.');
+ const button=$('save-daily-content-settings');button.disabled=true;
+ try{const {error}=await db.from('daily_content_settings').update({enabled,send_time:time+':00',updated_at:new Date().toISOString()}).eq('id',true);if(error)throw error;msg('daily-content-settings-message','Horário salvo. O envio seguirá essa programação automaticamente.')}catch(e){msg('daily-content-settings-message','Não foi possível salvar: '+e.message)}finally{button.disabled=false}
+});
 async function loadParticipants(){const {data,error}=await db.from('participants').select('id,display_name,guardian_name,guardian_contact,active,participant_type,auth_user_id,birth_date,birth_date_self_reported,notifications_enabled').eq('active',true).order('display_name').limit(500);if(error)throw error;const ids=data.map(p=>p.id),[{data:links,error:le},{data:codes,error:ce}]=await Promise.all([db.from('participant_groups').select('participant_id,group_id'),ids.length?db.from('participant_access_codes').select('participant_id,active').in('participant_id',ids).eq('active',true):Promise.resolve({data:[],error:null})]);if(le||ce)throw le||ce;const names=new Map(state.groups.map(g=>[g.id,g.name])),codeIds=new Set((codes||[]).map(x=>x.participant_id)),box=$('participants-list');box.replaceChildren();if(!data.length){box.textContent='Nenhuma pessoa cadastrada ainda.';return}data.forEach(p=>{const assigned=(links||[]).filter(x=>x.participant_id===p.id).map(x=>x.group_id),funcs=assigned.map(id=>names.get(id)).filter(Boolean),meta=[p.participant_type==='child'?'Criança':'Jovem',funcs.length?'Funções: '+funcs.join(', '):'Sem função definida',codeIds.has(p.id)?'Com acesso ao app':'Sem acesso ao app',p.guardian_name?'Responsável: '+p.guardian_name:'',p.birth_date?'Aniversário: '+formatBirthday(p.birth_date):''].filter(Boolean).join(' · '),actions=[],panel=el('div','participant-inline-panel');panel.hidden=true;const checks=el('div','activity-check-grid');renderGroupPicker(checks,assigned);const save=btn('Salvar funções',async()=>{save.disabled=true;try{const selected=selectedGroupIds(checks),{error:de}=await db.from('participant_groups').delete().eq('participant_id',p.id);if(de)throw de;if(selected.length){const {error}=await db.from('participant_groups').insert(selected.map(group_id=>({participant_id:p.id,group_id})));if(error)throw error}await loadParticipants();await loadGroups()}catch(e){alert(e.message);save.disabled=false}},'primary small-button');panel.append(el('strong','','Perfil • dados e funções'));const nameWrap=el('div','participant-birthday-editor'),nameLabel=el('label','','Nome completo'),nameInput=el('input');nameInput.type='text';nameInput.maxLength=120;nameInput.value=p.display_name;nameLabel.append(nameInput);const saveName=btn('Salvar nome',async()=>{const value=nameInput.value.trim();if(!value)return alert('O nome não pode ficar vazio.');saveName.disabled=true;try{const {error}=await db.from('participants').update({display_name:value}).eq('id',p.id);if(error)throw error;await loadParticipants()}catch(e){alert('Não foi possível salvar o nome: '+e.message);saveName.disabled=false}},'secondary small-button');nameWrap.append(nameLabel,saveName);panel.append(nameWrap);
 const birthdayWrap=el('div','participant-birthday-editor'),birthdayLabel=el('label','','Aniversário'),birthdayInput=el('input');
 birthdayInput.type='date';birthdayInput.value=p.birth_date||'';birthdayLabel.append(birthdayInput);
@@ -525,7 +537,12 @@ function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'')
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
 async function youthCall(action,payload={}){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action,...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
-async function showYouth(){ $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;const d=await youthCall('profile');state.youthProfile=d.profile;updateYouthNotificationToggle();await youthSection('home')}
+async function showYouth(){
+ $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;
+ const d=await youthCall('profile');state.youthProfile=d.profile;await syncYouthPushState();await youthSection('home');
+ const dailyId=new URLSearchParams(location.search).get('daily_content');
+ if(dailyId){try{const [studies,words]=await Promise.all([youthCall('study'),youthCall('word')]);const study=(studies.contents||[]).find(x=>x.id===dailyId),word=(words.contents||[]).find(x=>x.id===dailyId),chosen=study||word;if(chosen){history.replaceState(null,'',location.pathname);await openSpiritualReader(chosen,study?'study':'word')}}catch(e){console.warn('Não foi possível abrir o Conteúdo do Dia',e)}}
+}
 
 function youtubeEmbedUrl(raw){
  try{const u=parseAppUrl(raw);let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(/(^|\.)youtube\.com$/.test(u.hostname)){if(u.pathname==='/watch')id=new URLSearchParams(u.search).get('v')||'';else if(/^\/(embed|shorts|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:null}catch{return null}
@@ -740,8 +757,39 @@ async function youthSection(name){
  });
 }
 document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
- function updateYouthNotificationToggle(){const b=$('youth-notifications-toggle'),on=state.youthProfile?.notifications_enabled!==false;b.hidden=!on;b.textContent='♧ Avisos ativados';b.classList.remove('is-off');b.setAttribute('aria-pressed','true');const intro=$('youth-notification-onboarding');if(intro)intro.hidden=on}
- $('youth-enable-notifications').addEventListener('click',async()=>{try{await youthCall('update_profile',{notifications_enabled:true});state.youthProfile={...state.youthProfile,notifications_enabled:true};updateYouthNotificationToggle()}catch(e){alert(e.message)}});
+ function updateYouthNotificationToggle(){
+  const b=$('youth-notifications-toggle'),on=state.youthProfile?.notifications_enabled===true&&state.pushRegistered;
+  if(b){b.hidden=false;b.textContent=on?'♧ Avisos ativados':'♧ Ativar avisos';b.classList.toggle('is-off',!on);b.setAttribute('aria-pressed',String(on))}
+  const intro=$('youth-notification-onboarding');if(intro)intro.hidden=on;
+ }
+ function urlBase64ToUint8Array(value){
+  const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64);
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ }
+ async function syncYouthPushState(){
+  state.pushRegistered=false;state.pushEndpoint=null;
+  try{if('serviceWorker'in navigator&&'PushManager'in window){const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}),subscription=await registration.pushManager.getSubscription();if(subscription){state.pushRegistered=true;state.pushEndpoint=subscription.endpoint}}}catch(e){console.warn('Não foi possível verificar a inscrição de notificações',e)}
+  updateYouthNotificationToggle();
+ }
+ async function toggleYouthNotifications(){
+  const currentlyOn=state.youthProfile?.notifications_enabled===true&&state.pushRegistered;
+  if(currentlyOn){
+   const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();
+   if(subscription){const endpoint=subscription.endpoint;await subscription.unsubscribe();await youthCall('remove_push_subscription',{endpoint})}
+   await youthCall('update_profile',{notifications_enabled:false});state.youthProfile={...state.youthProfile,notifications_enabled:false};state.pushRegistered=false;state.pushEndpoint=null;updateYouthNotificationToggle();return;
+  }
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Este navegador não oferece suporte a notificações push. Use Chrome, Edge ou Safari atualizado.');
+  const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('A permissão de notificações não foi concedida no navegador.');
+  const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+  const {data,error}=await db.functions.invoke('daily-content-push',{body:{action:'public_key'}});if(error)throw error;if(!data?.success||!data.public_key)throw new Error(data?.error||'Não foi possível preparar as notificações.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(data.public_key)});
+  const saved=await youthCall('save_push_subscription',{subscription:subscription.toJSON()});
+  if(!saved.registered)throw new Error('O dispositivo não foi registrado.');
+  const profile=await youthCall('update_profile',{notifications_enabled:true});state.youthProfile=profile.profile;state.pushRegistered=true;state.pushEndpoint=subscription.endpoint;updateYouthNotificationToggle();
+ }
+ $('youth-notifications-toggle').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
+ $('youth-enable-notifications').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
  $('youth-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const d=await youthCall('update_profile',{birth_date:$('youth-birth-date').value||null});state.youthProfile=d.profile;msg('youth-profile-message','Perfil atualizado.');updateYouthNotificationToggle()}catch(x){msg('youth-profile-message',x.message)}finally{b.disabled=false}});
 $('youth-logout').addEventListener('click',async()=>{try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
 const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
