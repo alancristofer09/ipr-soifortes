@@ -754,3 +754,20 @@ button{font-size:14px}
   color:#f5e9ff!important;
   text-shadow:0 1px 4px rgba(0,0,0,.8)!important;
 }
+
+
+/* Painel de comunicação: prévias visuais e separação entre ativos e histórico */
+.announcement-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.announcement-admin-tabs .active{background:#172d50!important;color:#fff!important}
+.announcement-admin-list{display:grid;gap:10px}
+.announcement-admin-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px;border:1px solid #e9e4ef;border-radius:14px;background:#fff}
+.announcement-admin-preview{width:112px;height:78px;overflow:hidden;border-radius:10px;background:#f1edf5;display:grid;place-items:center}
+.announcement-admin-thumb{width:100%;height:100%;object-fit:cover}
+.announcement-admin-no-media{font-size:10px;color:#77788a;text-align:center}
+.announcement-admin-info{min-width:0}
+.announcement-admin-info>strong{display:block;color:#17243d!important;font-size:14px;overflow-wrap:anywhere}
+.announcement-admin-info>p{margin:5px 0;color:#77788a;font-size:11px;line-height:1.45}
+.announcement-history-label{color:#9876c9;font-size:10px;font-weight:750}
+.announcement-admin-item .session-actions{justify-content:flex-end;flex-wrap:wrap}
+.announcement-share-button{margin-top:12px;min-height:40px}
+@media(max-width:700px){.announcement-admin-item{grid-template-columns:82px minmax(0,1fr);align-items:start}.announcement-admin-preview{width:82px;height:68px}.announcement-admin-item .session-actions{grid-column:1/-1;justify-content:flex-start}.announcement-admin-item .session-actions button{flex:1}}
