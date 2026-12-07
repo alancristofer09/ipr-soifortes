@@ -821,4 +821,24 @@ document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',
  $('youth-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const d=await youthCall('update_profile',{birth_date:$('youth-birth-date').value||null});state.youthProfile=d.profile;msg('youth-profile-message','Perfil atualizado.');updateYouthNotificationToggle()}catch(x){msg('youth-profile-message',x.message)}finally{b.disabled=false}});
 $('youth-logout').addEventListener('click',async()=>{try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
 const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
+
+let deferredInstallPrompt=null;
+const installButton=$('install-app-button');
+if(installButton){
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.textContent='＋ Instalar app'});
+ window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true});
+ installButton.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')installButton.hidden=true}catch(error){console.warn('Não foi possível abrir a instalação',error)}
+   return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone){alert('O IPR SOIFORTES já está instalado neste dispositivo.');return}
+  if(ios){alert('Para instalar no iPhone: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Depois confirme em Adicionar.')}
+  else{alert('Para instalar: abra o menu do navegador (⋮ no Chrome ou Edge) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}
+ });
+}
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
