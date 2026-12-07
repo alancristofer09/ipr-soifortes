@@ -24,9 +24,10 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.69';
+const APP_VERSION='0.2.70';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
+let calendarFocusSessionId=null,calendarFocusParticipantId=null;
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
 let editingDailyVerseId=null;
 const esc=s=>String(s??'');
@@ -135,12 +136,16 @@ function renderCalendarDay(){
  sessions.forEach(s=>{
   const card=el('article','calendar-event-card'),info=el('div','calendar-event-info'),time=el('strong','',new Date(s.starts_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})),title=el('span','',s.title),meta=el('small','',(s.location||'Local a confirmar')+(s.audience==='targeted'?' · Público selecionado':s.group_id?' · Função específica':' · Todos os participantes'));
   info.append(time,title,meta);
+  const isFocused=calendarFocusSessionId===s.id;
+  if(isFocused){card.classList.add('calendar-event-focused');card.dataset.sessionId=s.id}
+  let focusView=null;
   const tally=calendarAttendance.get(s.id)||{present:0,absent:0,justified:0,total:0};
   const attendanceText=tally.total?('Chamada lançada · 🙋 '+tally.present+' presentes · ✖ '+tally.absent+' ausentes'+(tally.justified?' · 🟡 '+tally.justified+' justificadas':'')):'Chamada ainda não realizada';
   info.append(el('small',tally.total?'calendar-attendance-done':'calendar-attendance-pending',attendanceText));
   const actions=el('div','calendar-event-actions'),call=btn(tally.total?'Editar chamada':'Fazer chamada',()=>openAttendance(s),'primary small-button');actions.append(call);
-  if(tally.total){const view=btn('Ver chamada',async()=>{const panel=card.querySelector('.calendar-attendance-details');if(panel){panel.remove();view.textContent='Ver chamada';return}view.disabled=true;view.textContent='Carregando…';try{const {data,error}=await db.from('attendance_records').select('participant_id,status,participants(display_name)').eq('session_id',s.id).order('recorded_at');if(error)throw error;const detail=el('div','calendar-attendance-details'),counts={present:0,absent:0,justified:0};(data||[]).forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.status))counts[r.status]++;const row=el('div','calendar-attendance-person'),statusText=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';row.append(el('strong','',r.participants?.display_name||'Participante'),el('span','',statusText));detail.append(row)});detail.prepend(el('p','calendar-attendance-summary','🙋 '+counts.present+' presentes · ✖ '+counts.absent+' ausentes · 🟡 '+counts.justified+' justificadas'));card.append(detail);view.textContent='Ocultar chamada'}catch(error){alert('Não foi possível consultar a chamada: '+error.message)}finally{view.disabled=false}},'secondary small-button');actions.append(view)}
-  card.append(info,actions);box.append(card)
+  if(tally.total){const view=btn('Ver chamada',async()=>{const panel=card.querySelector('.calendar-attendance-details');if(panel){panel.remove();view.textContent='Ver chamada';return}view.disabled=true;view.textContent='Carregando…';try{const {data,error}=await db.from('attendance_records').select('participant_id,status,participants(display_name)').eq('session_id',s.id).order('recorded_at');if(error)throw error;const detail=el('div','calendar-attendance-details'),counts={present:0,absent:0,justified:0};(data||[]).forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.status))counts[r.status]++;const row=el('div','calendar-attendance-person'),statusText=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';row.dataset.participantId=r.participant_id;if(calendarFocusParticipantId===r.participant_id)row.classList.add('calendar-person-focused');row.append(el('strong','',r.participants?.display_name||'Participante'),el('span','',statusText));detail.append(row)});detail.prepend(el('p','calendar-attendance-summary','🙋 '+counts.present+' presentes · ✖ '+counts.absent+' ausentes · 🟡 '+counts.justified+' justificadas'));card.append(detail);view.textContent='Ocultar chamada';if(calendarFocusParticipantId){const target=detail.querySelector('[data-participant-id="'+calendarFocusParticipantId+'"]');if(target){target.classList.add('calendar-person-focused');target.scrollIntoView({behavior:'smooth',block:'center'})}calendarFocusParticipantId=null}}catch(error){alert('Não foi possível consultar a chamada: '+error.message)}finally{view.disabled=false}},'secondary small-button');actions.append(view);if(isFocused)focusView=view}
+  card.append(info,actions);box.append(card);
+  if(isFocused){card.scrollIntoView({behavior:'smooth',block:'center'});if(focusView)focusView.click();calendarFocusSessionId=null}
  })
 }
 async function loadCalendar(){
@@ -237,6 +242,7 @@ async function loadPastoralDashboard(){
     if(Number.isNaN(sessionDate.getTime()))return;
     calendarMonth=new Date(sessionDate.getFullYear(),sessionDate.getMonth(),1);
     selectedCalendarDate=calendarDateKey(sessionDate);
+    calendarFocusSessionId=lastRecord.study_sessions.id;calendarFocusParticipantId=person.id;
     try{await showSection('communication')}catch(error){alert('Não foi possível abrir o calendário: '+error.message)}
    },'secondary small-button pastoral-calendar-jump');
    personalMeta.append(calendarJump);
