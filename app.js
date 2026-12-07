@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.58';
+const APP_VERSION='0.2.59';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[];
@@ -251,7 +251,7 @@ async function loadAnnouncements(){
  const ids=data.map(a=>a.id),now=new Date();
  const [futureResult,ackResult,peopleResult,groupTargetResult,participantTargetResult,membershipResult]=await Promise.all([
   db.from('study_sessions').select('announcement_id').in('announcement_id',ids).eq('status','scheduled').gte('starts_at',now.toISOString()),
-  db.from('announcement_acknowledgements').select('announcement_id,participant_id,viewed_at,acknowledged_at').in('announcement_id',ids),
+  db.from('announcement_acknowledgements').select('announcement_id,participant_id,viewed_at,acknowledged_at,attendance_response').in('announcement_id',ids),
   db.from('participants').select('id,display_name').eq('active',true).order('display_name'),
   db.from('announcement_group_targets').select('announcement_id,group_id').in('announcement_id',ids),
   db.from('announcement_participant_targets').select('announcement_id,participant_id').in('announcement_id',ids),
@@ -283,18 +283,20 @@ async function loadAnnouncements(){
  const info=el('div','announcement-admin-info'),title=el('strong','',a.title),detail=el('p','',(a.communication_type==='study'?'Estudo semanal':a.communication_type==='rehearsal'?'Ensaio':a.communication_type==='event'?'Evento':a.communication_type==='urgent'?'Aviso urgente':'Aviso')+' · '+(a.published?'Publicado':'Rascunho')+' · '+(a.audience==='all'?'Todos':'Público selecionado')+(a.event_starts_at?' · '+fmt(a.event_starts_at):''));info.append(title,detail);if(isHistory)info.append(el('small','announcement-history-label','No histórico · chamadas de estudo preservadas'));
  const recipients=audienceFor(a),viewed=recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.viewed_at),confirmed=recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.acknowledged_at);
  const eventNotice=['event','rehearsal','study'].includes(a.communication_type)&&!!a.event_starts_at;
- const tracking=el('details','announcement-ack-details'),trackingSummary=el('summary','', 'Acompanhamento · '+viewed.length+'/'+recipients.length+' visualizaram · '+confirmed.length+'/'+recipients.length+(eventNotice?' confirmaram presença':' confirmaram ciência'));
+ const going=eventNotice?recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.attendance_response==='going'):[],notGoing=eventNotice?recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.attendance_response==='not_going'):[];
+ const tracking=el('details','announcement-ack-details'),trackingSummary=el('summary','',eventNotice?'🙋 '+going.length+' vão · 🙅 '+notGoing.length+' não vão · ⏳ '+(recipients.length-going.length-notGoing.length)+' sem resposta':'Acompanhamento · '+viewed.length+'/'+recipients.length+' visualizaram · '+confirmed.length+'/'+recipients.length+' confirmaram ciência');
  const trackingList=el('div','announcement-ack-list');
  if(!recipients.length)trackingList.append(el('p','muted','Nenhum destinatário ativo identificado para este comunicado.'));
  recipients.forEach(person=>{
-  const record=acknowledgementMap.get(a.id+'|'+person.id),status=record?.acknowledged_at?(eventNotice?'Confirmou presença':'Confirmou que está ciente'):record?.viewed_at?'Visualizou, mas não confirmou':'Ainda não visualizou';
-  const line=el('div','announcement-ack-person'),name=el('span','',person.display_name),stateLabel=el('small',record?.acknowledged_at?'is-acknowledged':record?.viewed_at?'is-viewed':'is-pending',status);
+  const record=acknowledgementMap.get(a.id+'|'+person.id),status=eventNotice?(record?.attendance_response==='going'?'🙋 Vai':record?.attendance_response==='not_going'?'🙅 Não vai':'⏳ Sem resposta'):record?.acknowledged_at?'Confirmou que está ciente':record?.viewed_at?'Visualizou, mas não confirmou':'Ainda não visualizou';
+  const line=el('div','announcement-ack-person'),name=el('span','',person.display_name),stateLabel=el('small',eventNotice?(record?.attendance_response==='going'?'is-acknowledged':record?.attendance_response==='not_going'?'is-not-going':'is-pending'):record?.acknowledged_at?'is-acknowledged':record?.viewed_at?'is-viewed':'is-pending',status);
   line.append(name,stateLabel);trackingList.append(line);
  });
  tracking.append(trackingSummary,trackingList);info.append(tracking);
  const actions=el('div','session-actions');actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
  actions.append(btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}));
  actions.append(btn('Arquivar',async()=>{if(!confirm('Arquivar esta comunicação? As chamadas e os registros de estudo vinculados serão preservados.'))return;try{const {error}=await db.from('announcements').update({published:false}).eq('id',a.id);if(error)throw error;await loadAnnouncements()}catch(e){alert('Não foi possível arquivar: '+e.message)}}));
+ actions.append(btn('Excluir aviso',async()=>{if(!confirm('Excluir definitivamente este aviso e suas confirmações? Os encontros e as chamadas já registradas serão preservados, mas o aviso não poderá ser recuperado.'))return;try{const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível excluir o aviso: '+e.message)}}));
  row.append(preview,info,actions);target.append(row)})};
  render(active,activeBox,false);render(history,historyBox,true);box.append(tabs,activeBox,historyBox);
 }
@@ -719,29 +721,41 @@ function openAnnouncementDetails(a,statusNode){
  if(a.event_starts_at)content.append(el('p','announcement-detail-meta','Data e horário: '+fmt(a.event_starts_at)));
  if(a.event_location)content.append(el('p','announcement-detail-meta','Local: '+a.event_location));
  if(a.body)content.append(el('p','announcement-detail-body',a.body));
- const confirmation=el('section','announcement-confirmation');
- confirmation.append(el('strong','','Confirmação de leitura'));
  const isEvent=['event','rehearsal','study'].includes(a.communication_type)&&!!a.event_starts_at;
- const actionLabel=isEvent?'Eu vou':'Estou ciente';
- const completedLabel=isEvent?'✓ Presença confirmada':'✓ Você confirmou que está ciente';
- confirmation.append(el('p','announcement-confirmation-copy',a.acknowledged_at?(isEvent?'Você já confirmou que vai participar deste encontro.':'Você já confirmou que está ciente deste comunicado.'):(isEvent?'Confirme sua participação neste encontro.':'Ao tocar abaixo, você confirma que leu e está ciente deste comunicado.')));
- const acknowledge=btn(a.acknowledged_at?completedLabel:actionLabel,async()=>{
-  acknowledge.disabled=true;acknowledge.textContent='Registrando…';
-  try{
-   await youthCall('acknowledge_announcement',{announcement_id:a.id});
-   a.acknowledged_at=new Date().toISOString();
-   acknowledge.textContent=completedLabel;
-   confirmation.querySelector('.announcement-confirmation-copy').textContent=isEvent?'Sua presença foi confirmada!':'Sua confirmação foi registrada.';
-   if(statusNode){statusNode.textContent='✓ Você confirmou';statusNode.classList.add('is-acknowledged')}
-  }catch(e){acknowledge.disabled=false;acknowledge.textContent=actionLabel;confirmation.querySelector('.announcement-confirmation-copy').textContent=e.message}
- },'primary small-button');
- if(a.acknowledged_at)acknowledge.disabled=true;
- confirmation.append(acknowledge);
- content.append(confirmation,close);dialog.append(content);document.body.append(dialog);
+ if(isEvent){
+  const confirmation=el('section','announcement-confirmation');
+  confirmation.append(el('strong','','Confirme sua participação'));
+  const copy=el('p','announcement-confirmation-copy',a.attendance_response==='going'?'Você confirmou que vai!':a.attendance_response==='not_going'?'Você avisou que não poderá ir.':'Você ainda não respondeu. Pode mudar sua resposta quando quiser.');
+  const choices=el('div','announcement-rsvp-choices');
+  const going=btn('🙋 Eu vou',()=>saveResponse('going'),'primary small-button'),notGoing=btn('🙅 Não vou',()=>saveResponse('not_going'),'secondary small-button');
+  const clear=btn('Desmarcar resposta',()=>saveResponse('clear'),'secondary small-button');
+  const paint=()=>{going.classList.toggle('is-selected',a.attendance_response==='going');notGoing.classList.toggle('is-selected',a.attendance_response==='not_going');clear.hidden=!a.attendance_response};
+  async function saveResponse(response){
+   going.disabled=true;notGoing.disabled=true;clear.disabled=true;
+   try{
+    const result=await youthCall('respond_announcement',{announcement_id:a.id,response:response==='clear'?null:response});
+    a.attendance_response=result.response||null;a.acknowledged_at=result.response?new Date().toISOString():null;
+    copy.textContent=a.attendance_response==='going'?'🙋 Presença confirmada!':a.attendance_response==='not_going'?'🙅 Você avisou que não poderá ir.':'Sua resposta foi desmarcada.';
+    if(statusNode){statusNode.textContent=a.attendance_response==='going'?'🙋 Você confirmou que vai':a.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';statusNode.classList.toggle('is-acknowledged',!!a.attendance_response);statusNode.classList.toggle('is-not-going',a.attendance_response==='not_going')}
+    paint();
+   }catch(e){copy.textContent=e.message}
+   finally{going.disabled=false;notGoing.disabled=false;clear.disabled=false}
+  }
+  choices.append(going,notGoing);confirmation.append(copy,choices,clear);content.append(confirmation);paint();
+ }else{
+  const confirmation=el('section','announcement-confirmation');
+  confirmation.append(el('strong','','Confirmação de leitura'));
+  const actionLabel='Estou ciente',completedLabel='✓ Você confirmou que está ciente';
+  confirmation.append(el('p','announcement-confirmation-copy',a.acknowledged_at?'Você já confirmou que está ciente deste comunicado.':'Ao tocar abaixo, você confirma que leu e está ciente deste comunicado.'));
+  const acknowledge=btn(a.acknowledged_at?completedLabel:actionLabel,async()=>{
+   acknowledge.disabled=true;acknowledge.textContent='Registrando…';
+   try{await youthCall('acknowledge_announcement',{announcement_id:a.id});a.acknowledged_at=new Date().toISOString();acknowledge.textContent=completedLabel;confirmation.querySelector('.announcement-confirmation-copy').textContent='Sua confirmação foi registrada.';if(statusNode){statusNode.textContent='✓ Você confirmou';statusNode.classList.add('is-acknowledged')}}catch(e){acknowledge.disabled=false;acknowledge.textContent=actionLabel;confirmation.querySelector('.announcement-confirmation-copy').textContent=e.message}
+  },'primary small-button');
+  if(a.acknowledged_at)acknowledge.disabled=true;confirmation.append(acknowledge);content.append(confirmation);
+ }
+ content.append(close);dialog.append(content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
- youthCall('view_announcement',{announcement_id:a.id}).then(()=>{
-  if(!a.acknowledged_at&&statusNode)statusNode.textContent='Visualizado';
- }).catch(e=>console.warn('Não foi possível registrar a visualização do comunicado:',e));
+ youthCall('view_announcement',{announcement_id:a.id}).then(()=>{if(!a.acknowledged_at&&statusNode&&!isEvent)statusNode.textContent='Visualizado'}).catch(e=>console.warn('Não foi possível registrar a visualização do comunicado:',e));
 }
 
 async function openSpiritualReader(content,sectionName){
@@ -841,7 +855,7 @@ async function youthSection(name){
  if(name==='library'){
   const boxTitle=el('div','reading-library-heading');boxTitle.append(el('h2','','Minha biblioteca'),el('p','','Seus favoritos, conteúdos para ler depois e estudos concluídos.'));box.append(boxTitle);
   const groups=[['favorites','♥ Favoritos',arr.filter(x=>x.is_favorite)],['later','▣ Ler depois',arr.filter(x=>x.read_later)],['completed','✓ Concluídos',arr.filter(x=>x.completed)]];
-  groups.forEach(([key,label,items])=>{const section=el('section','reading-library-group'),heading=el('h3','',label+' · '+items.length);section.append(heading);if(!items.length)section.append(el('p','muted','Nenhum conteúdo nesta lista ainda.'));items.forEach(item=>{const c=item.content;if(!c)return;const row=el('article','reading-library-item'),info=el('div','reading-library-item-info');info.append(el('strong','',c.title||'Leitura'),el('small','',c.content_type==='study'?'Estudo bíblico':c.content_type==='devotional'?'Devocional':'Conteúdo'));if(item.progress_percent>0&&!item.completed)info.append(el('small','',item.progress_percent+'% lido'));if(item.reflection)info.append(el('p','',item.reflection));const open=btn('Abrir leitura →',()=>openSpiritualReader(c,c.content_type==='study'?'study':c.content_type==='devotional'?'word':'verses').catch(e=>alert(e.message)),'primary small-button');row.append(info,open);section.append(row)});box.append(section)});
+  groups.forEach(([key,label,items])=>{const section=el('details','reading-library-group'),heading=el('summary','',label+' · '+items.length);section.append(heading);if(!items.length)section.append(el('p','muted','Nenhum conteúdo nesta lista ainda.'));items.forEach(item=>{const c=item.content;if(!c)return;const row=el('article','reading-library-item'),info=el('div','reading-library-item-info');info.append(el('strong','',c.title||'Leitura'),el('small','',c.content_type==='study'?'Estudo bíblico':c.content_type==='devotional'?'Devocional':'Conteúdo'));if(item.progress_percent>0&&!item.completed)info.append(el('small','',item.progress_percent+'% lido'));if(item.reflection)info.append(el('p','',item.reflection));const open=btn('Abrir leitura →',()=>openSpiritualReader(c,c.content_type==='study'?'study':c.content_type==='devotional'?'word':'verses').catch(e=>alert(e.message)),'primary small-button');row.append(info,open);section.append(row)});box.append(section)});
   if(!arr.length)box.append(el('p','empty-state','Sua biblioteca está vazia. Abra um estudo ou devocional e use Favoritar ou Ler depois para guardá-lo aqui.'));
   return;
  }
@@ -867,23 +881,31 @@ async function youthSection(name){
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
  arr.forEach(x=>{
-  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),previewText=name==='announcements'?cleanContentText(x.body):['word','study','verses','videos'].includes(name)?cleanContentText(x.summary):x.summary,p=el('p','content-description-preview',previewText||x.verse_reference||x.role_label||'');
+  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),previewText=name==='videos'?'':name==='announcements'?cleanContentText(x.body):['word','study','verses'].includes(name)?cleanContentText(x.summary):x.summary,p=el('p','content-description-preview',previewText||x.verse_reference||x.role_label||'');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h);if(name!=='videos')o.append(p);card.classList.add('announcement-visual');card.append(m,o)}else{card.append(h);if(name!=='videos')card.append(p)}
   if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
   if(['word','study','verses'].includes(name)){
    const read=btn('Começar a leitura  →',()=>openSpiritualReader(x,name).catch(e=>alert(e.message)),'primary small-button');read.classList.add('spiritual-read-button');card.append(read);
    card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
   }else if(name==='videos'){
-   const description=el('div','video-description-below');if(x.summary)description.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)description.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';description.append(source)}if(description.childNodes.length)card.append(description);
+   const fullDescription=[x.summary,x.body&&x.body!==x.summary?x.body:null].filter(Boolean).join('\n\n').trim(),description=el('div','video-description-below');
+   if(fullDescription){
+    const preview=fullDescription.length>190?fullDescription.slice(0,187).trimEnd()+'…':fullDescription;
+    description.append(el('p','content-full-text',preview));
+    if(fullDescription.length>190||x.body&&x.body!==x.summary){const more=el('details','video-description-details'),summary=el('summary','','Ver mais'),full=el('div','video-description-expanded');full.append(el('p','content-full-text',x.summary||''));if(x.body&&x.body!==x.summary)full.append(el('p','content-full-text',x.body));more.append(summary,full);description.append(more)}
+   }
+   if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';description.append(source)}
+   if(description.childNodes.length)card.append(description);
   }
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   if(name==='announcements'){
    card.classList.add('announcement-full-width','announcement-priority-'+(['urgent','important'].includes(x.priority)?x.priority:'normal'));
    const ack=acknowledgementById.get(x.id)||null;
-   if(ack){x.viewed_at=ack.viewed_at;x.acknowledged_at=ack.acknowledged_at}
-   const readStatus=el('small','announcement-read-status',ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado');
-   if(ack?.acknowledged_at)readStatus.classList.add('is-acknowledged');
+   if(ack){x.viewed_at=ack.viewed_at;x.acknowledged_at=ack.acknowledged_at;x.attendance_response=ack.attendance_response||null}
+   const eventNotice=['event','rehearsal','study'].includes(x.communication_type)&&!!x.event_starts_at;
+   const readStatus=el('small','announcement-read-status',eventNotice?(ack?.attendance_response==='going'?'🙋 Você confirmou que vai':ack?.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu'):(ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado'));
+   if(ack?.acknowledged_at)readStatus.classList.add('is-acknowledged');if(ack?.attendance_response==='not_going')readStatus.classList.add('is-not-going');
    card.append(readStatus);
    const share=btn('↗ Compartilhar',()=>shareAnnouncement(x),'secondary small-button');share.classList.add('announcement-share-button');card.append(share);
    card.classList.add('announcement-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir comunicação: '+(x.title||'comunicação'));
