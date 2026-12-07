@@ -840,3 +840,30 @@ button{font-size:14px}
 .source-video-player{display:block;width:100%;aspect-ratio:16/9;border:0;background:#111}.source-video-player-details[open]{overflow:hidden}
 .source-inspection-card .content-source-link{display:inline-flex;align-self:flex-start;margin-top:2px}
 @media(max-width:650px){.source-directory-tools{grid-template-columns:1fr}.source-directory-group{padding:10px}.source-directory-card{display:block}.source-directory-card .session-actions{margin-top:10px}.source-results-heading{gap:8px}.source-inspection-results{grid-template-columns:1fr}}
+
+
+/* Ajustes exclusivos para telas desktop: diretório de fontes sem cortes ou deformações */
+.source-directory-card{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,380px);align-items:center;gap:18px;width:100%;min-width:0}
+.source-directory-card>div:first-child{min-width:0;max-width:100%}
+.source-directory-card .source-address{display:block;width:fit-content;max-width:100%;color:var(--primary);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:break-word}
+.source-directory-card .source-status-tags{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.source-directory-card .session-actions{box-sizing:border-box;width:100%;max-width:380px;min-width:0;justify-content:flex-end;align-items:center}
+.source-directory-card .session-actions button{box-sizing:border-box;max-width:100%;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.source-directory-card .session-actions .source-delete-button{background:#fff0f0;color:#a52828;border:1px solid #e9bcbc;font-weight:800}
+.source-directory-card .session-actions .source-delete-button:hover{background:#ffe2e2}
+@media(min-width:1000px){
+ .source-directory-tools{grid-template-columns:minmax(0,2fr) minmax(220px,.7fr);align-items:center}
+ .source-directory-group{padding:18px}
+ .source-directory-group-list{gap:10px}
+ .source-directory-card{padding:16px 18px}
+ .source-directory-card .source-purpose-label{font-size:13px}
+ .source-directory-card .source-address{font-size:12px}
+ .source-directory-card .session-actions{gap:8px}
+ .source-inspection-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .source-inspection-card{box-sizing:border-box;min-width:0;overflow:hidden}
+}
+@media(max-width:760px){
+ .source-directory-card{display:block}
+ .source-directory-card .session-actions{width:100%;max-width:none}
+ .source-directory-card .session-actions button{white-space:normal}
+}
