@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.70';
+const APP_VERSION='0.2.71';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -201,6 +201,21 @@ async function loadPastoralDashboard(){
  const sessionIds=new Set(records.map(r=>r.study_sessions?.id).filter(Boolean));
  const total={present:0,absent:0,justified:0};
  records.forEach(r=>{if(Object.prototype.hasOwnProperty.call(total,r.status))total[r.status]++});
+ const reportMonth=$('pastoral-report-month');
+ if(reportMonth&&!reportMonth.value){const now=new Date();reportMonth.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')}
+ const monthKey=reportMonth?.value||'';
+ const monthRecords=allRecords.filter(r=>{const d=new Date(r.study_sessions?.starts_at||r.recorded_at);return !Number.isNaN(d.getTime())&&d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===monthKey});
+ const monthTotals={present:0,absent:0,justified:0},monthSessions=new Set(),byPerson=new Map();
+ monthRecords.forEach(r=>{if(r.study_sessions?.id)monthSessions.add(r.study_sessions.id);if(Object.prototype.hasOwnProperty.call(monthTotals,r.status))monthTotals[r.status]++;if(!byPerson.has(r.participant_id))byPerson.set(r.participant_id,{present:0,absent:0,justified:0});if(Object.prototype.hasOwnProperty.call(byPerson.get(r.participant_id),r.status))byPerson.get(r.participant_id)[r.status]++});
+ const monthDecided=monthTotals.present+monthTotals.absent,monthRate=monthDecided?Math.round(monthTotals.present/monthDecided*100):null,report=$('pastoral-monthly-content');
+ if(report){report.replaceChildren();const metrics=el('div','pastoral-report-metrics');const addMetric=(label,value,note)=>{const item=el('article','pastoral-report-metric');item.append(el('span','',label),el('strong','',String(value)),el('small','',note));metrics.append(item)};
+ addMetric('Encontros com chamada',monthSessions.size,'No mês selecionado');addMetric('Jovens com registro',byPerson.size,'De '+people.length+' jovens ativos');addMetric('Presença',monthRate===null?'—':monthRate+'%',monthTotals.present+' presentes em '+monthDecided+' respostas');addMetric('Ausências',monthTotals.absent,monthTotals.justified+' justificadas à parte');report.append(metrics);
+ const listBox=el('div','pastoral-report-people');listBox.append(el('strong','',monthRecords.length?'Detalhamento por jovem':'Nenhuma chamada registrada neste mês'));
+ if(!monthRecords.length)listBox.append(el('p','empty-state','Não há registros de chamadas para o mês selecionado.'));
+ else people.filter(p=>byPerson.has(p.id)).forEach(p=>{const v=byPerson.get(p.id),valid=v.present+v.absent,pct=valid?Math.round(v.present/valid*100):null,row=el('div','pastoral-report-person');row.append(el('strong','',p.display_name),el('span','',(pct===null?'Sem respostas válidas':pct+'% de presença')+' · '+v.present+' presentes · '+v.absent+' ausências · '+v.justified+' justificadas'));listBox.append(row)});
+ const noData=people.length-byPerson.size;if(noData)listBox.append(el('small','pastoral-report-no-data',noData+' jovem(ns) ativo(s) sem registro no mês.'));
+ report.append(listBox);
+ }
  const decided=total.present+total.absent,rate=decided?Math.round(total.present/decided*100):null;
  const metric=(label,value,note)=>{const card=el('article','pastoral-metric'),name=el('span','',label),number=el('strong','',String(value)),detail=el('small','',note);card.append(name,number,detail);summary.append(card)};
  metric('Jovens ativos',people.length,'Participantes do tipo jovem');
@@ -751,6 +766,7 @@ async function loadContacts(){
 }
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
+$('pastoral-report-month')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar o relatório: '+e.message)));
 $('pastoral-refresh')?.addEventListener('click',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;msg('login-message','Entrando…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showAdmin(data.user)}catch(err){msg('login-message',err.message)}finally{b.disabled=false}});
