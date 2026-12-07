@@ -352,10 +352,10 @@ function loadYouTubeApi(){
 async function attachVideoProgress(frame,content,card){
  const status=el('p','activity-status','Acompanhe o vídeo até o final para registrar a conclusão.');card.append(status);
  try{
-  await loadYouTubeApi();let started=false,completed=false;
+  await loadYouTubeApi();let started=false,completed=false,startPromise=null;
   new window.YT.Player(frame,{events:{onStateChange:async event=>{
-   if(event.data===1&&!started){started=true;try{await startContentActivity(content.id);status.textContent='Vídeo em reprodução. A conclusão será registrada ao terminar.'}catch(e){status.textContent=e.message}}
-   if(event.data===0&&!completed&&started){completed=true;try{const result=await youthCall('complete_content',{content_id:content.id,player_ended:true});status.textContent=result.already_counted?'Vídeo já concluído anteriormente.':'Vídeo concluído! '+(result.awarded||0)+' pontos adicionados.'}catch(e){status.textContent=e.message}}
+   if(event.data===1&&!started){started=true;startPromise=startContentActivity(content.id);try{await startPromise;status.textContent='Vídeo em reprodução. A conclusão será registrada ao terminar.'}catch(e){status.textContent=e.message}}
+   if(event.data===0&&!completed&&started){completed=true;try{await startPromise;const result=await youthCall('complete_content',{content_id:content.id,player_ended:true});status.textContent=result.already_counted?'Vídeo já concluído anteriormente.':'Vídeo concluído! '+(result.awarded||0)+' pontos adicionados.'}catch(e){status.textContent=e.message}}
   }}});
  }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
 }
