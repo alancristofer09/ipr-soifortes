@@ -4,7 +4,7 @@ const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 function parseAppUrl(raw){const a=document.createElement('a');a.href=String(raw||'').trim();if(!/^https?:$/.test(a.protocol)||!a.hostname)throw new Error('Informe um link válido começando com https:// ou http://.');return a;}
-const APP_VERSION='0.2.20';
+const APP_VERSION='0.2.21';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -143,7 +143,12 @@ async function inspectSource(source,container){
  container.replaceChildren(el('p','helper-note','Analisando a fonte e procurando materiais individuais…'));
  try{
   const {data,error}=await db.functions.invoke('source-inspector',{body:{source_id:source.id}});
-  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível analisar o link.');
+  if(error){
+   let detail=error.message||'Falha ao consultar a função.';
+   try{if(error.context?.json){const payload=await error.context.json();detail=payload.error||payload.message||detail}}catch{}
+   throw new Error(detail);
+  }
+  if(!data?.success)throw new Error(data?.error||'Não foi possível analisar o link.');
   container.replaceChildren();
   const items=Array.isArray(data.items)?data.items:[];
   const labels={study:'Estudo bíblico',devotional:'Devocional',sermon:'Pregação',bible_reading:'Leitura bíblica',video:'Vídeo',external:'Artigo / reflexão'};
