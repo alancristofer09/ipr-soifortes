@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.64';
+const APP_VERSION='0.2.65';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -227,11 +227,25 @@ async function loadPastoralDashboard(){
   totals.append(el('span','','🙋 '+counts.present+' presentes'),el('span','','✖ '+counts.absent+' ausências'),el('span','','🟡 '+counts.justified+' justificadas'));
   details.append(totals);
   if(careNeeded){const cueText=consecutive?'Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.':'Há um retorno marcado como pendente no acompanhamento. Vale verificar se alguém da liderança pode dar continuidade.';details.append(el('p','pastoral-care-cue',cueText));flagged.push(person.display_name)}
+  const lastRecord=own[0],lastDate=lastRecord?new Date(lastRecord.study_sessions?.starts_at||lastRecord.recorded_at):null;
+  const personalMeta=el('div','pastoral-person-meta');
+  personalMeta.append(el('span','',own.length+' encontro(s) com chamada'),el('span','',lastDate?'Último registro: '+lastDate.toLocaleDateString('pt-BR'):'Sem último registro'));
+  details.append(personalMeta);
   const history=el('div','pastoral-person-history');
-  if(own.length){own.slice(0,8).forEach(r=>{
+  const appendRecord=r=>{
    const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
    row.append(el('strong','',session.title||'Encontro'),el('span','',date.toLocaleDateString('pt-BR')+' · '+label));history.append(row);
-  })}else history.append(el('p','helper-note','Ainda não há chamadas registradas para este jovem.'));
+  };
+  if(own.length){
+   own.slice(0,8).forEach(appendRecord);
+   if(own.length>8){
+    const older=el('details','pastoral-older-history'),olderSummary=el('summary','','Ver histórico completo ('+own.length+' encontros)');
+    const olderList=el('div','pastoral-older-history-list');
+    own.slice(8).forEach(appendRecord);
+    while(history.children.length>8)olderList.append(history.children[8]);
+    older.append(olderSummary,olderList);history.append(older);
+   }
+  }else history.append(el('p','helper-note','Ainda não há chamadas registradas para este jovem.'));
   details.append(history);
   const followupPanel=el('details','pastoral-followup-panel'),followupSummary=el('summary','','🤝 Registro de contato · '+personFollowups.length);
   followupPanel.append(followupSummary);
