@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.29';
+const APP_VERSION='0.2.30';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -258,20 +258,62 @@ async function inspectSource(source,container){
  }catch(e){container.replaceChildren(el('strong','source-inspection-error','Não foi possível analisar este link'),el('p','',e.message||'Erro desconhecido.'),el('p','helper-note','Confira se o link é público e permite consulta automatizada.'))}
 }
 async function loadSources(){
- const {data,error}=await db.from('content_sources').select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours').order('created_at',{ascending:false});if(error)throw error;
- const box=$('sources-list');box.replaceChildren();if(!data?.length)box.textContent='Nenhum link salvo ainda.';
+ const {data,error}=await db.from('content_sources').select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours,last_synced_at,created_at').order('created_at',{ascending:false});if(error)throw error;
+ const box=$('sources-list');box.replaceChildren();if(!data?.length){box.textContent='Nenhuma fonte cadastrada ainda.';return}
+ const urlCounts=new Map();(data||[]).forEach(s=>{const key=String(s.source_url||'').trim();if(key)urlCounts.set(key,(urlCounts.get(key)||0)+1)});
+ const typeNames={bible:'Fonte bíblica',video:'Vídeos',rss:'Feed RSS / Atom',external:'Site ou página'};
+ const purpose=s=>{
+  let u;try{u=new URL(String(s.source_url||''))}catch{return 'Endereço inválido — este cadastro precisa ser corrigido'}
+  const h=u.hostname.toLowerCase(),p=u.pathname.toLowerCase();
+  if(s.daily_verse_enabled)return 'Versículo do Dia · fonte automática';
+  if(/bibliaon\.com/.test(h)&&/versiculo_do_dia/.test(p))return 'Versículo do Dia · fonte cadastrada, automação desligada';
+  if(/bibliaon\.com/.test(h)&&/estudos_biblicos/.test(p))return 'Estudos bíblicos';
+  if(/bibliaon\.com/.test(h)&&/devocional/.test(p))return 'Devocionais';
+  if(/bibliaon\.com/.test(h))return 'Conteúdos bíblicos do Bíbliaon';
+  if(/youtube\.com|youtu\.be/.test(h))return /\/(@|channel\/|c\/|user\/)/.test(p)?'Canal do YouTube · catálogo de vídeos':'Vídeo ou página do YouTube';
+  if(/midvash\.com/.test(h))return 'API de versículo diário';
+  return detectSourceFormat(s.source_url).label;
+ };
+ const displayName=s=>{
+  let host='';try{host=new URL(s.source_url).hostname.replace(/^www\./,'')}catch{}
+  if(s.daily_verse_enabled||(/bibliaon\.com/.test(host)&&/versiculo_do_dia/.test(s.source_url)))return 'Bíbliaon — Versículo do Dia';
+  if(/bibliaon\.com/.test(host)&&/estudos_biblicos/.test(s.source_url))return 'Bíbliaon — Estudos bíblicos';
+  if(/bibliaon\.com/.test(host)&&/devocional/.test(s.source_url))return 'Bíbliaon — Devocionais';
+  if(/youtube\.com|youtu\.be/.test(host))return 'YouTube — '+(s.name&&s.name!=='www.youtube.com'?s.name:'Canal / vídeo');
+  return s.name&&s.name!==host&&s.name!=='www.'+host?s.name:(host||'Fonte sem endereço');
+ };
  (data||[]).forEach(s=>{
   const actions=[];
-  actions.push(btn('Analisar link',async()=>{let panel=document.getElementById('inspect-'+s.id);if(!panel){panel=el('section','source-inspection-panel');panel.id='inspect-'+s.id;row.firstElementChild.append(panel)}panel.hidden=false;await inspectSource(s,panel)}));
-  if(s.content_type==='bible')actions.push(btn(s.daily_verse_enabled?'Versículo diário: automático ativo':'Usar como fonte do versículo diário',async()=>{try{if(s.daily_verse_enabled){const {error}=await db.from('content_sources').update({daily_verse_enabled:false}).eq('id',s.id);if(error)throw error;alert('Atualização automática pausada para esta fonte.')}else{const {error:clearError}=await db.from('content_sources').update({daily_verse_enabled:false}).eq('daily_verse_enabled',true);if(clearError)throw clearError;const {error}=await db.from('content_sources').update({daily_verse_enabled:true,active:true}).eq('id',s.id);if(error)throw error;alert('Esta fonte agora alimenta o Versículo do Dia automaticamente.')}await loadSources()}catch(e){alert('Não foi possível alterar a automação: '+e.message)} }));
+  const row=item(box,displayName(s),'',actions);
+  row.classList.add('source-directory-card');
+  const info=row.firstElementChild;
+  const role=el('p','source-purpose-label',purpose(s));info.append(role);
+  const rawUrl=String(s.source_url||'').trim();
+  let validUrl=false;try{const u=new URL(rawUrl);validUrl=u.protocol==='https:'||u.protocol==='http:'}catch{}
+  const address=el('p','source-address',validUrl?rawUrl:'Endereço salvo inválido ou incompleto.');info.append(address);
+  if(validUrl){const link=el('a','source-open-link','Abrir fonte original');link.href=rawUrl;link.target='_blank';link.rel='noopener noreferrer';info.append(link)}
+  const tags=el('div','source-status-tags');
+  const tag=(label,cls='')=>{const t=el('span','source-status-tag '+cls,label);tags.append(t)};
+  tag(s.active?'Ativa':'Desativada',s.active?'is-active':'');
+  tag('Tipo: '+(typeNames[s.content_type]||s.content_type||'Não definido'));
+  if(s.daily_verse_enabled)tag('Alimenta o Versículo do Dia','is-highlight');
+  else if(s.content_type==='bible'&&/versiculo_do_dia/.test(rawUrl))tag('Não alimenta o Versículo do Dia');
+  tag(s.auto_publish?'Publicação automática ligada':'Publicação manual');
+  if(s.content_type!=='bible')tag(s.auto_sync?'Busca automática ligada':'Busca automática desligada');
+  if(s.content_type!=='bible')tag('Consulta: '+({6:'6 horas',12:'12 horas',24:'24 horas',48:'48 horas',168:'7 dias'}[s.sync_interval_hours||24]));
+  const count=urlCounts.get(rawUrl)||0;if(count>1)tag('Link repetido em '+count+' cadastros','is-warning');
+  if(s.last_synced_at)tag('Última consulta: '+fmt(s.last_synced_at));
+  info.append(tags);
+  if(s.description)info.append(el('p','source-description-note',s.description));
+  actions.push(btn('Analisar conteúdo',async()=>{let panel=document.getElementById('inspect-'+s.id);if(!panel){panel=el('section','source-inspection-panel');panel.id='inspect-'+s.id;info.append(panel)}panel.hidden=false;await inspectSource(s,panel)}));
+  if(s.content_type==='bible')actions.push(btn(s.daily_verse_enabled?'Pausar Versículo do Dia':'Usar no Versículo do Dia',async()=>{try{if(s.daily_verse_enabled){const {error}=await db.from('content_sources').update({daily_verse_enabled:false}).eq('id',s.id);if(error)throw error;alert('Atualização automática pausada para esta fonte.')}else{const {error:clearError}=await db.from('content_sources').update({daily_verse_enabled:false}).eq('daily_verse_enabled',true);if(clearError)throw clearError;const {error}=await db.from('content_sources').update({daily_verse_enabled:true,active:true}).eq('id',s.id);if(error)throw error;alert('Esta fonte agora alimenta o Versículo do Dia automaticamente.')}await loadSources()}catch(e){alert('Não foi possível alterar a automação: '+e.message)}}));
   if(s.content_type==='bible'&&s.daily_verse_enabled)actions.push(btn('Sincronizar agora',async()=>{try{const {data,error}=await db.functions.invoke('daily-verse-sync',{body:{source_id:s.id}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Falha na sincronização.');alert(data.message||'Sincronização concluída.');await loadDailyVerses();await loadSources()}catch(e){alert('Não foi possível sincronizar: '+e.message)}}));
-   if(s.content_type!=='bible')actions.push(btn(s.auto_sync?'Busca automática: ligada':'Busca automática: desligada',async()=>{const {error}=await db.from('content_sources').update({auto_sync:!s.auto_sync,active:true}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-   if(s.content_type!=='bible')actions.push(btn('Frequência: '+({6:'6 horas',12:'12 horas',24:'24 horas',48:'48 horas',168:'7 dias'}[s.sync_interval_hours||24]),async()=>{const raw=prompt('Consultar esta fonte a cada quantas horas? Use 6, 12, 24, 48 ou 168 (7 dias).',String(s.sync_interval_hours||24));if(raw===null)return;const hours=Number(raw);if(![6,12,24,48,168].includes(hours))return alert('Escolha 6, 12, 24, 48 ou 168 horas.');const {error}=await db.from('content_sources').update({sync_interval_hours:hours}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  actions.push(btn(s.auto_publish?'Auto-publicação: ligada':'Auto-publicação: desligada',async()=>{const {error}=await db.from('content_sources').update({auto_publish:!s.auto_publish}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  actions.push(btn('Editar link',async()=>{const name=prompt('Nome da fonte:',s.name||'');if(name===null)return;const url=prompt('Endereço da fonte:',s.source_url);if(url===null)return;try{const parsed=parseAppUrl(url),host=parsed.hostname.toLowerCase(),type=prompt('Tipo da fonte: bible, video, rss ou external',s.content_type||'external');if(type===null)return;if(!['bible','video','rss','external'].includes(type))throw new Error('Tipo inválido. Use bible, video, rss ou external.');const {error}=await db.from('content_sources').update({name:name.trim()||host,source_url:url.trim(),content_type:type}).eq('id',s.id);if(error)throw error;await loadSources()}catch(e){alert('Não foi possível atualizar o link: '+e.message)}}));
-  actions.push(btn(s.active?'Desativar':'Ativar',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  actions.push(btn('Apagar link',async()=>{if(!confirm('Apagar este link salvo?'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
-  const row=item(box,s.name||'Link salvo',(s.description?s.description+' · ':'')+detectSourceFormat(s.source_url).label+' · '+s.source_url+' · '+(s.active?'Ativo':'Inativo'),actions)
+  if(s.content_type!=='bible')actions.push(btn(s.auto_sync?'Desligar busca automática':'Ligar busca automática',async()=>{const {error}=await db.from('content_sources').update({auto_sync:!s.auto_sync,active:true}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
+  if(s.content_type!=='bible')actions.push(btn('Alterar frequência',async()=>{const raw=prompt('Consultar esta fonte a cada quantas horas? Use 6, 12, 24, 48 ou 168 (7 dias).',String(s.sync_interval_hours||24));if(raw===null)return;const hours=Number(raw);if(![6,12,24,48,168].includes(hours))return alert('Escolha 6, 12, 24, 48 ou 168 horas.');const {error}=await db.from('content_sources').update({sync_interval_hours:hours}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
+  actions.push(btn(s.auto_publish?'Desligar publicação automática':'Ligar publicação automática',async()=>{const {error}=await db.from('content_sources').update({auto_publish:!s.auto_publish}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
+  actions.push(btn('Editar fonte',async()=>{const name=prompt('Nome para identificar esta fonte:',s.name||'');if(name===null)return;const url=prompt('Endereço da fonte:',s.source_url);if(url===null)return;try{const parsed=parseAppUrl(url);const type=prompt('Tipo: bible, video, rss ou external',s.content_type||'external');if(type===null)return;if(!['bible','video','rss','external'].includes(type))throw new Error('Tipo inválido.');const {error}=await db.from('content_sources').update({name:name.trim()||parsed.hostname,source_url:url.trim(),content_type:type}).eq('id',s.id);if(error)throw error;await loadSources()}catch(e){alert('Não foi possível atualizar a fonte: '+e.message)}}));
+  actions.push(btn(s.active?'Desativar fonte':'Ativar fonte',async()=>{const {error}=await db.from('content_sources').update({active:!s.active}).eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
+  actions.push(btn('Excluir cadastro',async()=>{if(!confirm('Excluir somente este cadastro de fonte? Os conteúdos já importados não serão apagados.'))return;const {error}=await db.from('content_sources').delete().eq('id',s.id);if(error)return alert(error.message);await loadSources()}));
  });
  const {data:drafts,error:de}=await db.from('spiritual_contents').select('id,title,summary,content_type,body,created_at').eq('published',false).neq('content_type','verse').order('created_at',{ascending:false}).limit(40);if(de)throw de;
  const pending=$('source-pending-list');pending.replaceChildren();if(!drafts?.length)pending.textContent='Nenhum rascunho aguardando revisão.';
