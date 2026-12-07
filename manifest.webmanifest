@@ -1,1 +1,30 @@
-{"name":"IPR SOIFORTES","short_name":"SOIFORTES","start_url":"./","scope":"./","display":"standalone","background_color":"#100d19","theme_color":"#241b3b","description":"Comunicação e organização da juventude IPR SOIFORTES."}
+{
+  "name": "IPR SOIFORTES — Juventude",
+  "short_name": "SOIFORTES",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#073c75",
+  "theme_color": "#075b9e",
+  "description": "Aplicativo oficial da juventude IPR SOIFORTES: comunicação, comunhão, estudos e crescimento espiritual.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
