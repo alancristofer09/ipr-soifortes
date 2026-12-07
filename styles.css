@@ -803,3 +803,11 @@ button{font-size:14px}
 .youth-support-details[open] .support-chevron{transform:rotate(180deg)}
 .youth-support-content{padding-top:14px}
 .youth-support-content>[id]{margin-bottom:12px}
+
+.daily-content-admin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.daily-content-admin>div:first-child{flex:1 1 280px}
+.daily-content-settings-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.daily-content-settings-row>label:first-child{font-weight:600}
+.daily-content-settings-row input[type=time]{min-width:125px}
+.daily-content-enabled{display:flex;align-items:center;gap:7px;font-size:.92rem}
+.daily-content-admin .message{flex-basis:100%;margin:0}
