@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.68';
+const APP_VERSION='0.2.69';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -231,6 +231,16 @@ async function loadPastoralDashboard(){
   const lastRecord=own[0],lastDate=lastRecord?new Date(lastRecord.study_sessions?.starts_at||lastRecord.recorded_at):null;
   const personalMeta=el('div','pastoral-person-meta');
   personalMeta.append(el('span','',own.length+' encontro(s) com chamada'),el('span','',lastDate?'Último registro: '+lastDate.toLocaleDateString('pt-BR'):'Sem último registro'));
+  if(lastRecord?.study_sessions?.id){
+   const calendarJump=btn('Abrir data no calendário',async()=>{
+    const sessionDate=new Date(lastRecord.study_sessions?.starts_at||lastRecord.recorded_at);
+    if(Number.isNaN(sessionDate.getTime()))return;
+    calendarMonth=new Date(sessionDate.getFullYear(),sessionDate.getMonth(),1);
+    selectedCalendarDate=calendarDateKey(sessionDate);
+    try{await showSection('communication')}catch(error){alert('Não foi possível abrir o calendário: '+error.message)}
+   },'secondary small-button pastoral-calendar-jump');
+   personalMeta.append(calendarJump);
+  }
   details.append(personalMeta);
   const monthly=new Map();
   own.forEach(r=>{
