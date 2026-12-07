@@ -395,3 +395,18 @@ button{font-size:14px}
 .gamification-rule-row input[type=number]{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);color:var(--text)}
 .gamification-rule-row .gamification-enabled{display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media(max-width:650px){.gamification-rule-row{grid-template-columns:1fr 1fr}.gamification-rule-row>strong{grid-column:1/-1}.gamification-rule-row button{grid-column:1/-1}}
+
+/* Diretório de fontes: deixar clara a finalidade e a configuração de cada link */
+#sources-list{display:grid;gap:13px}
+#sources-list .source-directory-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface,#fff)}
+#sources-list .source-directory-card>div:first-child{display:grid;gap:7px;min-width:0}
+#sources-list .source-purpose-label{font-size:13px;font-weight:750;color:var(--primary);margin:0}
+#sources-list .source-address{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin:0}
+#sources-list .source-open-link{font-size:12px;font-weight:700;width:max-content;max-width:100%;overflow-wrap:anywhere}
+#sources-list .source-status-tags{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}
+#sources-list .source-status-tag{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;background:var(--surface-2,#f5f3f8);border:1px solid var(--line);font-size:10px;color:var(--muted)}
+#sources-list .source-status-tag.is-active{color:#23613a;background:#eaf5ee;border-color:#cde8d5}
+#sources-list .source-status-tag.is-highlight{color:#5b3b8b;background:#f1eafb;border-color:#ded0f0;font-weight:750}
+#sources-list .source-status-tag.is-warning{color:#8a5b13;background:#fff5df;border-color:#f0dfb8}
+#sources-list .source-description-note{font-size:12px;color:var(--muted);margin:0}
+#sources-list .session-actions{margin-top:4px}
