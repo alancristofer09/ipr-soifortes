@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.30';
+const APP_VERSION='0.2.31';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -150,7 +150,26 @@ async function loadSpiritual(){
  const {data,error}=await db.from('spiritual_contents').select('id,title,summary,content_type,published,created_at').neq('content_type','verse').order('created_at',{ascending:false}).limit(150);
  if(error)throw error;
  const box=$('spiritual-list');box.replaceChildren();
- if(!data.length)box.textContent='Nenhum conteúdo cadastrado.';
+ const cleanupButton=btn('Limpar textos de toda a biblioteca',async()=>{
+  if(!confirm('Revisar a limpeza de todos os estudos, devocionais, pregações, vídeos, músicas, leituras e artigos já cadastrados? Serão ajustados somente resumo e corpo do texto. Títulos, categorias, links, publicação e o Versículo do Dia não serão alterados.'))return;
+  cleanupButton.disabled=true;cleanupButton.textContent='Limpando conteúdos…';
+  try{
+   const {data:all,error:readError}=await db.from('spiritual_contents').select('id,summary,body').neq('content_type','verse').order('created_at',{ascending:false}).limit(1000);
+   if(readError)throw readError;
+   let changed=0,failed=0;
+   for(const c of all||[]){
+    const summary=cleanContentText(c.summary),body=cleanContentText(c.body);
+    if(summary===String(c.summary||'')&&body===String(c.body||''))continue;
+    const {error:updateError}=await db.from('spiritual_contents').update({summary:summary||null,body:body||null}).eq('id',c.id);
+    if(updateError)failed++;else changed++;
+   }
+   msg('spiritual-message',changed+' conteúdo(s) revisados.'+(failed?' '+failed+' falha(s).':'')+' O Versículo do Dia foi preservado.');
+   await loadSpiritual();
+  }catch(e){alert('Não foi possível concluir a limpeza: '+e.message)}
+  finally{cleanupButton.disabled=false;cleanupButton.textContent='Limpar textos de toda a biblioteca'}
+ },'secondary small-button');
+ cleanupButton.classList.add('library-cleanup-button');box.append(cleanupButton);
+ if(!data.length)box.append(el('p','empty-state','Nenhum conteúdo cadastrado.'));
  const labels={study:'Estudo bíblico',devotional:'Devocional',video:'Vídeo',sermon:'Pregação',music:'Música',bible_reading:'Leitura bíblica',external:'Artigo / reflexão / link'};
  const types=Object.entries(labels);
  data.forEach(c=>{
@@ -197,21 +216,25 @@ async function loadSpiritual(){
  });
 }
 async function loadContentViews(){const {data,error}=await db.from('content_views').select('content_id,spiritual_contents(title,content_type)').order('viewed_at',{ascending:false}).limit(5000);if(error)throw error;const stats=new Map();(data||[]).forEach(v=>{if(!stats.has(v.content_id))stats.set(v.content_id,{title:v.spiritual_contents?.title||'Conteúdo',type:v.spiritual_contents?.content_type||'',views:0});stats.get(v.content_id).views++});const box=$('content-views-list');box.replaceChildren();const top=[...stats.values()].sort((a,b)=>b.views-a.views).slice(0,10);if(!top.length){box.textContent='As visualizações aparecerão quando os jovens abrirem os conteúdos.';return}top.forEach((x,i)=>item(box,(i+1)+'. '+x.title,x.type+' · '+x.views+' visualizaç'+(x.views===1?'ão':'ões')))}
-function cleanVideoDescription(value){
+function cleanContentText(value){
  const original=String(value||'').replace(/\r/g,'').trim();
  if(!original)return '';
- const lines=original.split('\n').map(line=>line.trim());
- const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este)\s+trabalho|doe\s+agora|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado)/i;
- const socialOrChannel=/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|x\.com|threads\.net|patreon\.com|apoia\.se)\b/i;
- const kept=lines.filter(line=>{
-  if(!line)return true;
-  if(promo.test(line))return false;
-  if(socialOrChannel.test(line))return false;
-  if(/^(siga|me siga|nos siga|inscreva-se no canal|ative o sininho|compartilhe e curta)\b/i.test(line))return false;
-  return true;
- });
+ const lines=original.split('\n');
+ const promo=/(compre\s+(agora|já|hoje)|adquira\s+(agora|já)|cupom|código\s+de\s+desconto|desconto\s+de\s+\d+\s*%|oferta\s+(imperdível|por tempo)|promoção\s+(imperdível|especial)|acesse\s+(nossa|minha)\s+loja|visite\s+(nossa|minha)\s+loja|link\s+de\s+afiliado|conteúdo\s+patrocinado|publicidade|patrocinado|apoie\s+(nosso|este)\s+trabalho|doe\s+agora|pix\s+para\s+apoio|matricule-se\s+(agora|já)|checkout|carrinho\s+de\s+compras|produto\s+recomendado|seja\s+membro|clique\s+no\s+link\s+para\s+comprar)/i;
+ const socialOnly=/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|x\.com|threads\.net|patreon\.com|apoia\.se)\b/i;
+ const cta=/^(siga|me siga|nos siga|inscreva-se no canal|ative o sininho|compartilhe e curta|curta e compartilhe|deixe seu like|ative as notificações|acompanhe nossas redes)\b/i;
+ const seen=new Set(),kept=[];
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){if(kept.length&&kept[kept.length-1]!=='')kept.push('');continue}
+  if(promo.test(line)||socialOnly.test(line)||cta.test(line))continue;
+  const key=line.toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+  if(seen.has(key))continue;
+  seen.add(key);kept.push(raw);
+ }
  return kept.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
+function cleanVideoDescription(value){return cleanContentText(value);}
 async function inspectSource(source,container){
  container.replaceChildren(el('p','helper-note','Analisando a fonte e procurando materiais individuais…'));
  try{
@@ -238,7 +261,7 @@ async function inspectSource(source,container){
   const saveSelected=btn('Importar selecionados',async()=>{
    const chosen=cards.filter(x=>selected.has(x.index));if(!chosen.length){alert('Selecione pelo menos um material.');return}
    saveSelected.disabled=true;saveSelected.textContent='Importando…';let saved=0,failed=[];
-   try{const user=await currentUser();for(const x of chosen){const entry=x.entry,body=String(entry.body||'').trim()||(x.kind==='video'?'Vídeo externo: '+String(entry.title||'Vídeo')+'\nLink original: '+String(entry.url||source.source_url):'');if(!body){failed.push((entry.title||'Material')+' (texto integral indisponível)');continue}
+   try{const user=await currentUser();for(const x of chosen){const entry=x.entry,body=cleanContentText(entry.body)||(x.kind==='video'?'Vídeo externo: '+String(entry.title||'Vídeo')+'\nLink original: '+String(entry.url||source.source_url):'');if(!body){failed.push((entry.title||'Material')+' (texto integral indisponível)');continue}
     const {error}=await db.from('spiritual_contents').insert({title:String(entry.title||'Conteúdo da fonte').slice(0,180),summary:String(x.descriptionForImport||entry.description||body.slice(0,450)).slice(0,1800),content_type:x.kind,body:body.slice(0,16000),external_url:entry.url||source.source_url,source_id:source.id,audience:'all',published:false,created_by:user.id});
     if(error)failed.push((entry.title||'Conteúdo')+': '+error.message);else{saved++;selected.delete(x.index);x.check.checked=false;x.card.classList.add('source-saved-card')}
    }count.textContent=selected.size+' selecionado(s)';await loadSources();await loadSpiritual();alert(saved+' conteúdo(s) importado(s) como rascunho.'+(failed.length?' Não importados: '+failed.join(' | '):''))}
@@ -247,7 +270,7 @@ async function inspectSource(source,container){
   selectionBar.append(count,selectAll,clear,saveSelected);container.append(filterWrap,selectionBar);
   groups.forEach(group=>{const matching=items.map((entry,index)=>({entry,index,kind:classify(entry)})).filter(x=>group.types.includes(x.kind));if(!matching.length)return;
    const section=el('section','source-result-group');section.append(el('h4','',group.label+' · '+matching.length));const list=el('div','source-inspection-results');
-   matching.forEach(({entry,index,kind})=>{const card=el('article','source-inspection-card'),top=el('div','source-card-title-row'),check=el('input','source-select-checkbox'),descriptionForImport=kind==='video'?cleanVideoDescription(entry.description):String(entry.description||'').trim();check.type='checkbox';check.setAttribute('aria-label','Selecionar '+(entry.title||'material'));check.addEventListener('change',()=>{if(check.checked)selected.add(index);else selected.delete(index);count.textContent=selected.size+' selecionado(s)'});
+   matching.forEach(({entry,index,kind})=>{const card=el('article','source-inspection-card'),top=el('div','source-card-title-row'),check=el('input','source-select-checkbox'),descriptionForImport=cleanContentText(entry.description);check.type='checkbox';check.setAttribute('aria-label','Selecionar '+(entry.title||'material'));check.addEventListener('change',()=>{if(check.checked)selected.add(index);else selected.delete(index);count.textContent=selected.size+' selecionado(s)'});
     top.append(check,el('strong','',entry.title||'Conteúdo sem título'));card.append(top);if(kind==='video'&&entry.thumbnail){const thumb=el('img','source-video-thumbnail');thumb.src=entry.thumbnail;thumb.alt='Capa do vídeo';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';card.append(thumb)}card.append(el('p','source-item-meta',(labels[kind]||'Conteúdo')+' · '+(entry.body?'texto disponível':'texto integral não recuperado')+(entry.duration?' · '+entry.duration:'')));
     if(entry.found_from)card.append(el('p','source-item-meta','Encontrado em link da descrição de: '+entry.found_from));if(descriptionForImport)card.append(el('p','',descriptionForImport));const preview=el('div','source-content-preview'),body=String(entry.body||'').trim();preview.textContent=body?body.slice(0,2600)+(body.length>2600?'…':''):'A fonte não disponibilizou o texto integral para leitura automática.';preview.hidden=true;
     const previewBtn=btn('Ver prévia do conteúdo',()=>{preview.hidden=!preview.hidden;previewBtn.textContent=preview.hidden?'Ver prévia do conteúdo':'Ocultar prévia'});const url=el('a','content-source-link','Abrir conteúdo original');url.href=entry.url||source.source_url;url.target='_blank';url.rel='noopener noreferrer';card.append(previewBtn,url,preview);list.append(card);cards.push({entry,index,kind,check,card,descriptionForImport});
