@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.72';
+const APP_VERSION='0.2.73';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -225,8 +225,25 @@ async function loadPastoralDashboard(){
  const monthTotals={present:0,absent:0,justified:0},monthSessions=new Set(),byPerson=new Map();
  monthRecords.forEach(r=>{if(r.study_sessions?.id)monthSessions.add(r.study_sessions.id);if(Object.prototype.hasOwnProperty.call(monthTotals,r.status))monthTotals[r.status]++;if(!byPerson.has(r.participant_id))byPerson.set(r.participant_id,{present:0,absent:0,justified:0});if(Object.prototype.hasOwnProperty.call(byPerson.get(r.participant_id),r.status))byPerson.get(r.participant_id)[r.status]++});
  const monthDecided=monthTotals.present+monthTotals.absent,monthRate=monthDecided?Math.round(monthTotals.present/monthDecided*100):null,report=$('pastoral-monthly-content');
+ const [selectedYear,selectedMonth]=monthKey.split('-').map(Number),previousDate=new Date(selectedYear,selectedMonth-2,1),previousKey=previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0');
+ const previousRecords=allRecords.filter(r=>{const d=new Date(r.study_sessions?.starts_at||r.recorded_at);return !Number.isNaN(d.getTime())&&d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===previousKey});
+ const previousTotals={present:0,absent:0,justified:0},previousSessions=new Set();
+ previousRecords.forEach(r=>{if(r.study_sessions?.id)previousSessions.add(r.study_sessions.id);if(Object.prototype.hasOwnProperty.call(previousTotals,r.status))previousTotals[r.status]++});
+ const previousDecided=previousTotals.present+previousTotals.absent,previousRate=previousDecided?Math.round(previousTotals.present/previousDecided*100):null;
+
  if(report){report.replaceChildren();const metrics=el('div','pastoral-report-metrics');const addMetric=(label,value,note)=>{const item=el('article','pastoral-report-metric');item.append(el('span','',label),el('strong','',String(value)),el('small','',note));metrics.append(item)};
- addMetric('Encontros com chamada',monthSessions.size,'No mês selecionado');addMetric('Jovens com registro',byPerson.size,'De '+people.length+' jovens ativos');addMetric('Presença',monthRate===null?'—':monthRate+'%',monthTotals.present+' presentes em '+monthDecided+' respostas');addMetric('Ausências',monthTotals.absent,monthTotals.justified+' justificadas à parte');report.append(metrics);
+ addMetric('Encontros com chamada',monthSessions.size,'No mês selecionado');addMetric('Jovens com registro',byPerson.size,'De '+people.length+' jovens ativos');addMetric('Presença',monthRate===null?'—':monthRate+'%',monthTotals.present+' presentes em '+monthDecided+' respostas');
+ addMetric('Ausências',monthTotals.absent,monthTotals.justified+' justificadas à parte');report.append(metrics);
+ const comparison=el('section','pastoral-report-comparison'),comparisonTitle=el('strong','','Comparação com '+previousDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+ comparison.append(comparisonTitle);
+ const comparisonGrid=el('div','pastoral-report-comparison-grid');
+ const compareMetric=(label,current,previous,format,difference)=>{const card=el('article','pastoral-report-comparison-card');card.append(el('span','',label),el('strong','',format(current)),el('small','',previous===null?'Mês anterior sem dados': 'Mês anterior: '+format(previous)));if(difference!==null)card.append(el('small','pastoral-report-delta',(difference>0?'+':'')+difference+(label==='Presença'?' pontos percentuais':' em relação ao mês anterior')));comparisonGrid.append(card)};
+ compareMetric('Presença',monthRate,previousRate,v=>v===null?'—':v+'%',monthRate!==null&&previousRate!==null?monthRate-previousRate:null);
+ compareMetric('Encontros com chamada',monthSessions.size,previousRecords.length?previousSessions.size:null,v=>String(v),previousRecords.length?monthSessions.size-previousSessions.size:null);
+ comparison.append(comparisonGrid);
+ const comparisonNote=el('p','pastoral-report-comparison-note',previousRate===null?'Ainda não há chamadas com respostas válidas no mês anterior para comparar a frequência.':monthRate===null?'Ainda não há respostas válidas no mês selecionado para comparar a frequência.':monthRate>previousRate?'A frequência aumentou em relação ao mês anterior.':monthRate<previousRate?'A frequência diminuiu em relação ao mês anterior.':'A frequência permaneceu no mesmo percentual do mês anterior.');
+ comparison.append(comparisonNote);report.append(comparison);
+
  const listBox=el('div','pastoral-report-people');listBox.append(el('strong','',monthRecords.length?'Detalhamento por jovem':'Nenhuma chamada registrada neste mês'));
  if(!monthRecords.length)listBox.append(el('p','empty-state','Não há registros de chamadas para o mês selecionado.'));
  else people.filter(p=>byPerson.has(p.id)).forEach(p=>{const v=byPerson.get(p.id),valid=v.present+v.absent,pct=valid?Math.round(v.present/valid*100):null,row=el('div','pastoral-report-person');row.append(el('strong','',p.display_name),el('span','',(pct===null?'Sem respostas válidas':pct+'% de presença')+' · '+v.present+' presentes · '+v.absent+' ausências · '+v.justified+' justificadas'));listBox.append(row)});
