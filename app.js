@@ -4,7 +4,27 @@ const KEY='sb_publishable_Y8kxfB_b9_X5-D5IOmLG7w_aobU_-J3';
 const db=createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 function parseAppUrl(raw){const a=document.createElement('a');a.href=String(raw||'').trim();if(!/^https?:$/.test(a.protocol)||!a.hostname)throw new Error('Informe um link válido começando com https:// ou http://.');return a;}
-const APP_VERSION='0.2.21';
+function detectSourceFormat(raw){
+ try{
+  const u=new URL(String(raw||'').trim()),h=u.hostname.toLowerCase(),p=u.pathname.toLowerCase();
+  if(/youtube\.com$|youtu\.be$/.test(h))return {kind:'video',label:/\/(watch|shorts|live)\b/.test(p)||h==='youtu.be'?'Vídeo individual do YouTube':/\/(videos|streams)\/?$/.test(p)?'Aba de vídeos do YouTube':'Canal do YouTube'};
+  if(/vimeo\.com$/.test(h))return {kind:'video',label:'Vídeo ou canal do Vimeo'};
+  if(/tiktok\.com$/.test(h))return {kind:'video',label:'Perfil ou vídeo do TikTok'};
+  if(/instagram\.com$/.test(h))return {kind:'external',label:'Perfil ou publicação do Instagram'};
+  if(/facebook\.com$|fb\.watch$/.test(h))return {kind:'external',label:'Página ou vídeo do Facebook'};
+  if(/t\.me$|telegram\.me$/.test(h))return {kind:'external',label:'Canal ou publicação do Telegram'};
+  if(/\.(rss|atom|xml)$/.test(p)||/[?&](format|output)=((rss)|(atom))\b/.test(u.search))return {kind:'rss',label:'Feed RSS / Atom'};
+  if(/\.json$/.test(p)||/\/(api|v[0-9]+)\//.test(p))return {kind:'external',label:'API / JSON (formato será confirmado ao consultar)'};
+  if(/bibliaon\.com|api\.midvash\.com/.test(h))return {kind:'bible',label:'Fonte bíblica / versículo'};
+  return {kind:'external',label:'Site ou página web'};
+ }catch{return {kind:'external',label:'Aguardando um link válido'}}
+}
+function updateDetectedSourceType(){
+ const input=$('source-url'),hint=$('source-detected-type');if(!input||!hint)return;
+ const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
+ const select=$('source-kind');if(select)select.value=detected.kind;
+}
+const APP_VERSION='0.2.22';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -154,7 +174,7 @@ async function inspectSource(source,container){
   const labels={study:'Estudo bíblico',devotional:'Devocional',sermon:'Pregação',bible_reading:'Leitura bíblica',video:'Vídeo',external:'Artigo / reflexão'};
   const groups=[{label:'Estudos bíblicos',types:['study']},{label:'Devocionais',types:['devotional']},{label:'Reflexões e artigos',types:['external']},{label:'Pregações',types:['sermon']},{label:'Leituras bíblicas',types:['bible_reading']},{label:'Vídeos',types:['video']}];
   const classify=entry=>{if(labels[entry.kind])return entry.kind;const v=(String(entry.title||'')+' '+String(entry.description||'')+' '+String(entry.body||'')+' '+String(entry.url||'')).toLowerCase();if(/youtube|youtu\.be|\.mp4|vídeo|video/.test(v))return 'video';if(/estudo bíblico|estudo biblico|estudo sobre|estudo de /.test(v))return 'study';if(/devocional|devocional diário/.test(v))return 'devotional';if(/pregação|pregacao|sermão|sermao/.test(v))return 'sermon';if(/plano de leitura|leitura bíblica|leitura biblica/.test(v))return 'bible_reading';return 'external'};
-  const heading=el('div','source-results-heading');heading.append(el('strong','','Materiais individuais encontrados'),el('span','',items.length+' item'+(items.length===1?'':'s')));container.append(heading);
+  const heading=el('div','source-results-heading');heading.append(el('strong','','Materiais individuais encontrados'),el('span','',items.length+' item'+(items.length===1?'':'s')));container.append(heading);if(data.kind)container.append(el('p','source-detected-badge','Formato identificado: '+data.kind));
   if(data.message)container.append(el('p','source-results-description',data.message));
   if(!items.length){container.append(el('p','source-empty-results','Não encontrei materiais individuais acessíveis nesta fonte. Você ainda pode cadastrar um conteúdo manualmente.'));return}
   const filterWrap=el('div','source-filter-row'),filterLabel=el('label','','Mostrar categoria'),filter=el('select','source-filter');
@@ -257,6 +277,7 @@ async function loadDailyVerses(){
  data.forEach(v=>item(box,v.verse_reference||v.title,(new Date(v.publish_date+'T12:00:00').toLocaleDateString('pt-BR')+' · '+(v.published?'Publicado':'Rascunho')+' · '+(v.content_sources?.name||'Fonte cadastrada')),[btn(v.published?'Retirar publicação':'Publicar',async()=>{if(!v.published&&!confirm('Publicar o versículo para os jovens?'))return;const {error}=await db.from('spiritual_contents').update({published:!v.published}).eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()}),btn('Excluir',async()=>{if(!confirm('Excluir este versículo?'))return;const {error}=await db.from('spiritual_contents').delete().eq('id',v.id);if(error)return alert(error.message);await loadDailyVerses()})]));
 }
 $('spiritual-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),{error}=await db.from('spiritual_contents').insert({title:$('spiritual-title').value.trim(),summary:$('spiritual-summary').value.trim()||null,content_type:$('spiritual-type').value,body:$('spiritual-body').value.trim()||null,external_url:$('spiritual-url').value.trim()||null,published:$('spiritual-published').value==='true',created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('spiritual-message','Conteúdo salvo.');await loadSpiritual()}catch(x){msg('spiritual-message',x.message)}});
+$('source-url').addEventListener('input',updateDetectedSourceType);updateDetectedSourceType();
 $('source-load-link').addEventListener('click',async()=>{
  const button=$('source-load-link'),url=$('source-url').value.trim(),box=$('source-link-results');
  if(!url){msg('source-message','Cole um link para carregar as informações.');$('source-url').focus();return}
@@ -267,7 +288,7 @@ $('source-load-link').addEventListener('click',async()=>{
   if(error)throw error;
   if(!source){
    const name=$('source-name').value.trim()||host;
-   const {data:created,error:insertError}=await db.from('content_sources').insert({name,description:$('source-description').value.trim()||null,source_url:url,content_type:'external',active:true,auto_publish:false,auto_sync:false,sync_interval_hours:24,created_by:user.id}).select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours').single();
+   const {data:created,error:insertError}=await db.from('content_sources').insert({name,description:$('source-description').value.trim()||null,source_url:url,content_type:detectSourceFormat(url).kind,active:true,auto_publish:false,auto_sync:false,sync_interval_hours:24,created_by:user.id}).select('id,name,description,source_url,content_type,active,auto_publish,daily_verse_enabled,auto_sync,sync_interval_hours').single();
    if(insertError)throw insertError;source=created;
   }
   await inspectSource(source,box);await loadSources();
@@ -275,7 +296,7 @@ $('source-load-link').addEventListener('click',async()=>{
  }catch(error){box.replaceChildren(el('strong','source-inspection-error','Não foi possível carregar este link'),el('p','',error.message||'Erro desconhecido.'));msg('source-message',error.message||'Falha ao carregar o link.')}
  finally{button.disabled=false;button.textContent='Carregar informações do link'}
 });
-$('source-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),url=$('source-url').value.trim(),host=parseAppUrl(url).hostname.toLowerCase();const type=$('source-kind').value;const title=$('source-name').value.trim()||host;const {error}=await db.from('content_sources').insert({name:title,description:$('source-description').value.trim()||null,source_url:url,content_type:type,auto_publish:$('source-auto-publish').checked,auto_sync:$('source-auto-sync').checked,sync_interval_hours:Number($('source-sync-interval').value||24),created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('source-message','Link salvo.');await loadSources()}catch(x){msg('source-message',x.message)}});
+$('source-form').addEventListener('submit',async e=>{e.preventDefault();try{const user=await currentUser(),url=$('source-url').value.trim(),host=parseAppUrl(url).hostname.toLowerCase();const type=detectSourceFormat(url).kind;const title=$('source-name').value.trim()||host;const {error}=await db.from('content_sources').insert({name:title,description:$('source-description').value.trim()||null,source_url:url,content_type:type,auto_publish:$('source-auto-publish').checked,auto_sync:$('source-auto-sync').checked,sync_interval_hours:Number($('source-sync-interval').value||24),created_by:user.id});if(error)throw error;e.currentTarget.reset();msg('source-message','Link salvo.');await loadSources()}catch(x){msg('source-message',x.message)}});
 function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(digits.length<12||digits.length>13||!digits.startsWith('55'))throw new Error('Informe o WhatsApp com código do Brasil, DDD e número. Ex.: 5511999999999.');return digits}
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
