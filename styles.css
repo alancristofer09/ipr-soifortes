@@ -453,3 +453,8 @@ button{font-size:14px}
 #spiritual-list .category-move-select{width:min(100%,230px);min-height:36px;padding:7px 30px 7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff);color:var(--text);font:600 12px inherit}
 #spiritual-list .category-move-select:focus{outline:2px solid color-mix(in srgb,var(--primary) 22%,transparent);border-color:var(--primary)}
 @media(max-width:600px){#spiritual-list .organized-content-row{align-items:flex-start;flex-direction:column}#spiritual-list .organized-content-link{align-self:flex-start}#spiritual-list .category-move-select{width:100%}}
+
+/* Ação destrutiva claramente separada nas fontes confiáveis */
+#sources-list .source-delete-button{border:1px solid #e5b7b7;background:#fff1f1;color:#a32626;font-weight:750}
+#sources-list .source-delete-button:hover{background:#ffe3e3;border-color:#d88b8b}
+#sources-list .source-directory-card .session-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
