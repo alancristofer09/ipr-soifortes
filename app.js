@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.63';
+const APP_VERSION='0.2.64';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -179,11 +179,16 @@ async function loadPastoralDashboard(){
  const {data:people,error:peopleError}=await db.from('participants').select('id,display_name').eq('active',true).eq('participant_type','youth').order('display_name');
  if(peopleError)throw peopleError;
  const ids=(people||[]).map(p=>p.id);
- let records=[];
+ let records=[],followups=[];
  if(ids.length){
-  const {data,error}=await db.from('attendance_records').select('participant_id,status,recorded_at,study_sessions(id,title,starts_at)').in('participant_id',ids).order('recorded_at',{ascending:false}).limit(10000);
-  if(error)throw error;
-  records=(data||[]).filter(r=>{const date=new Date(r.study_sessions?.starts_at||r.recorded_at).getTime();return !cutoff||date>=cutoff});
+  const [attendanceResult,followupResult]=await Promise.all([
+   db.from('attendance_records').select('participant_id,status,recorded_at,study_sessions(id,title,starts_at)').in('participant_id',ids).order('recorded_at',{ascending:false}).limit(10000),
+   db.from('pastoral_followups').select('id,participant_id,followup_date,outcome,note,created_at').in('participant_id',ids).order('followup_date',{ascending:false}).order('created_at',{ascending:false}).limit(3000)
+  ]);
+  if(attendanceResult.error)throw attendanceResult.error;
+  if(followupResult.error)throw followupResult.error;
+  records=(attendanceResult.data||[]).filter(r=>{const date=new Date(r.study_sessions?.starts_at||r.recorded_at).getTime();return !cutoff||date>=cutoff});
+  followups=followupResult.data||[];
  }
  const sessionIds=new Set(records.map(r=>r.study_sessions?.id).filter(Boolean));
  const total={present:0,absent:0,justified:0};
@@ -195,8 +200,8 @@ async function loadPastoralDashboard(){
  metric('Presença nas chamadas',rate===null?'—':rate+'%',rate===null?'Ainda sem registros':total.present+' presentes de '+decided+' respostas válidas');
  metric('Ausências registradas',total.absent,'Justificativas são contabilizadas à parte');
  if(!people.length){list.append(el('p','empty-state','Nenhum jovem ativo cadastrado.'));return}
- if(!records.length){list.append(el('p','empty-state','Ainda não há chamadas registradas neste período. Quando a liderança salvar a primeira chamada, o acompanhamento individual aparecerá aqui.'));return}
  const flagged=[];
+ const outcomeLabel={contacted:'Conversa realizada',attempted:'Tentativa de contato',pending:'Retorno pendente'};
  people.forEach(person=>{
   const own=records.filter(r=>r.participant_id===person.id).sort((a,b)=>new Date(b.study_sessions?.starts_at||b.recorded_at)-new Date(a.study_sessions?.starts_at||a.recorded_at));
   const counts={present:0,absent:0,justified:0};own.forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.status))counts[r.status]++});
@@ -209,17 +214,51 @@ async function loadPastoralDashboard(){
   details.append(totals);
   if(consecutive){const cue=el('p','pastoral-care-cue','Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.');details.append(cue);flagged.push(person.display_name)}
   const history=el('div','pastoral-person-history');
-  own.slice(0,8).forEach(r=>{
+  if(own.length){own.slice(0,8).forEach(r=>{
    const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
    row.append(el('strong','',session.title||'Encontro'),el('span','',date.toLocaleDateString('pt-BR')+' · '+label));history.append(row);
+  })}else history.append(el('p','helper-note','Ainda não há chamadas registradas para este jovem.'));
+  details.append(history);
+  const personFollowups=followups.filter(x=>x.participant_id===person.id);
+  const followupPanel=el('details','pastoral-followup-panel'),followupSummary=el('summary','','🤝 Registro de contato · '+personFollowups.length);
+  followupPanel.append(followupSummary);
+  if(personFollowups.length){
+   const log=el('div','pastoral-followup-log');
+   personFollowups.slice(0,6).forEach(item=>{
+    const entry=el('article','pastoral-followup-entry'),top=el('div','pastoral-followup-entry-top');
+    top.append(el('strong','',outcomeLabel[item.outcome]||'Contato registrado'),el('time','',new Date(item.followup_date+'T12:00:00').toLocaleDateString('pt-BR')));
+    entry.append(top);
+    if(item.note)entry.append(el('p','',item.note));
+    log.append(entry);
+   });
+   followupPanel.append(log);
+  }else followupPanel.append(el('p','helper-note','Nenhum contato registrado ainda.'));
+  const form=el('form','pastoral-followup-form'),formTitle=el('strong','','Registrar acompanhamento');
+  const dateLabel=el('label','','Data'),dateInput=el('input');dateInput.type='date';dateInput.required=true;dateInput.value=calendarDateKey(new Date());dateLabel.append(dateInput);
+  const outcomeLabelEl=el('label','','Como foi o contato?'),outcome=el('select');
+  [['contacted','Conversa realizada'],['attempted','Tentei contato'],['pending','Precisa de retorno']].forEach(([v,l])=>outcome.add(new Option(l,v)));
+  outcomeLabelEl.append(outcome);
+  const noteLabel=el('label','','Observação privada (opcional)'),note=el('textarea');note.rows=3;note.maxLength=2000;note.placeholder='Registre somente o necessário para dar continuidade ao cuidado.';noteLabel.append(note);
+  const save=btn('Salvar registro',async()=>{});
+  save.type='submit';
+  form.append(formTitle,dateLabel,outcomeLabelEl,noteLabel,save);
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();if(!dateInput.value)return;
+   save.disabled=true;save.textContent='Salvando…';
+   try{
+    const {error}=await db.from('pastoral_followups').insert({participant_id:person.id,followup_date:dateInput.value,outcome:outcome.value,note:note.value.trim()||null});
+    if(error)throw error;
+    await loadPastoralDashboard();
+   }catch(error){alert('Não foi possível salvar o acompanhamento: '+error.message);save.disabled=false;save.textContent='Salvar registro'}
   });
-  details.append(history);list.append(details);
+  followupPanel.append(form);details.append(followupPanel);list.append(details);
  });
  if(flagged.length){
   attention.hidden=false;
   attention.append(el('strong','','Acompanhamento sugerido'));
   attention.append(el('p','',flagged.length+' jovem(ns) tiveram duas ausências consecutivas nas chamadas registradas. Isso é apenas um lembrete para a liderança conversar com carinho; não é diagnóstico nem notificação automática.'));
  }
+ if(!records.length)list.prepend(el('p','empty-state','Ainda não há chamadas no período. Você já pode registrar contatos pastorais; os indicadores de frequência aparecerão após as primeiras chamadas.'));
 }
 
 async function loadTargets(){const box=$('announcement-targets');if(!box)return;box.replaceChildren();const [{data:groups,error:ge},{data:people,error:pe}]=await Promise.all([db.from('groups').select('id,name').eq('active',true).order('name'),db.from('participants').select('id,display_name').eq('active',true).order('display_name')]);if(ge||pe)throw ge||pe;const details=el('details','recipient-picker'),summary=el('summary','recipient-picker-summary'),summaryTitle=el('strong','','Quem deve receber?'),summaryValue=el('span','recipient-picker-value','Todos os participantes'),options=el('div','target-picker recipient-picker-options');details.append(summary,options);summary.append(summaryTitle,summaryValue);box.append(details);const allLabel=el('label','target-option target-all'),all=el('input');all.type='checkbox';all.dataset.kind='all';all.checked=true;allLabel.append(all,document.createTextNode('Todos os participantes'));options.append(allLabel,el('strong','target-heading','Funções da igreja'));(groups||[]).forEach(g=>{const l=el('label','target-option'),c=el('input');c.type='checkbox';c.dataset.kind='group';c.value=g.id;l.append(c,document.createTextNode(g.name));options.append(l)});options.append(el('strong','target-heading','Pessoas específicas'));(people||[]).forEach(p=>{const l=el('label','target-option'),c=el('input');c.type='checkbox';c.dataset.kind='participant';c.value=p.id;l.append(c,document.createTextNode(p.display_name));options.append(l)});const updateSummary=()=>{const selectedGroups=[...options.querySelectorAll('input[data-kind="group"]:checked')].length,selectedPeople=[...options.querySelectorAll('input[data-kind="participant"]:checked')].length;summaryValue.textContent=all.checked?'Todos os participantes':([selectedGroups?selectedGroups+' função(ões)':null,selectedPeople?selectedPeople+' pessoa(s)':null].filter(Boolean).join(' · ')||'Selecione o público')};all.addEventListener('change',()=>{if(all.checked)options.querySelectorAll('input:not([data-kind="all"])').forEach(x=>x.checked=false);updateSummary()});options.querySelectorAll('input:not([data-kind="all"])').forEach(c=>c.addEventListener('change',()=>{if(c.checked)all.checked=false;if(!options.querySelector('input:not([data-kind="all"]):checked'))all.checked=true;updateSummary()}));updateSummary()}
