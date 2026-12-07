@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.25';
+const APP_VERSION='0.2.26';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[]};
 let editingDailyVerseId=null;
@@ -382,7 +382,7 @@ async function youthSection(name){
   const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),p=el('p','content-description-preview',x.summary||x.verse_reference||x.role_label||'Conteúdo para leitura e reflexão.');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h,p);card.classList.add('announcement-visual');card.append(m,o)}else card.append(h,p);
   if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
-  if(['word','study','verses','videos'].includes(name)){const details=el('details','content-more'),summary=el('summary','','Ver mais');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}card.append(details);if(name!=='videos')prepareReadingCompletion(x,card)}
+  if(['word','study','verses','videos'].includes(name)){const details=el('details','content-more'),summary=el('summary','','Ver mais');details.append(summary);if(x.summary)details.append(el('p','content-full-text',x.summary));if(x.body&&x.body!==x.summary)details.append(el('p','content-full-text',x.body));if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';details.append(source)}details.addEventListener('toggle',()=>{summary.textContent=details.open?'Ver menos':'Ver mais'});card.append(details);if(name!=='videos')prepareReadingCompletion(x,card)}
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   box.append(card);
