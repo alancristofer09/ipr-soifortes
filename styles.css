@@ -1113,3 +1113,29 @@ button{font-size:14px}
 #pastoral-section .pastoral-followup-form textarea{resize:vertical;min-height:76px}
 #pastoral-section .pastoral-followup-form button{justify-self:start}
 @media(max-width:520px){#pastoral-section .pastoral-followup-form button{width:100%}}
+
+
+/* Acompanhamento pastoral: contraste compatível com o tema claro do app */
+#pastoral-section .pastoral-followup-panel{
+ background:#f7f3fb!important;border:1px solid #d8c9e8!important;
+ box-shadow:0 4px 14px rgba(50,32,70,.08)
+}
+#pastoral-section .pastoral-followup-panel>summary,
+#pastoral-section .pastoral-followup-form strong{color:#38264d!important;-webkit-text-fill-color:#38264d!important}
+#pastoral-section .pastoral-followup-entry{background:#fff!important;border:1px solid #e4d9ed!important}
+#pastoral-section .pastoral-followup-entry strong,
+#pastoral-section .pastoral-followup-entry p{color:#382f43!important;-webkit-text-fill-color:#382f43!important}
+#pastoral-section .pastoral-followup-entry time{color:#76549a!important;-webkit-text-fill-color:#76549a!important}
+#pastoral-section .pastoral-followup-form{border-top-color:#ded2e8!important}
+#pastoral-section .pastoral-followup-form label{color:#43334f!important;-webkit-text-fill-color:#43334f!important}
+#pastoral-section .pastoral-followup-form input,
+#pastoral-section .pastoral-followup-form select,
+#pastoral-section .pastoral-followup-form textarea{
+ background:#fff!important;color:#30263b!important;-webkit-text-fill-color:#30263b!important;
+ border:1px solid #cfc0dc!important;box-shadow:inset 0 1px 2px rgba(45,28,60,.04)
+}
+#pastoral-section .pastoral-followup-form input::placeholder,
+#pastoral-section .pastoral-followup-form textarea::placeholder{color:#82768d!important;-webkit-text-fill-color:#82768d!important}
+#pastoral-section .pastoral-followup-form input:focus,
+#pastoral-section .pastoral-followup-form select:focus,
+#pastoral-section .pastoral-followup-form textarea:focus{outline:2px solid #a987c9!important;outline-offset:1px}
