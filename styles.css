@@ -1046,3 +1046,30 @@ button{font-size:14px}
 .pastoral-record-row span{color:var(--muted);text-align:right}
 @media(max-width:760px){.pastoral-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.pastoral-toolbar{align-items:stretch}.pastoral-toolbar select,.pastoral-toolbar button{width:100%}.pastoral-person-summary,.pastoral-record-row{align-items:flex-start;flex-direction:column}.pastoral-record-row span{text-align:left}}
+
+
+/* Contraste reforçado no painel de acompanhamento */
+#pastoral-section,
+#pastoral-section h2,
+#pastoral-section h3,
+#pastoral-section p,
+#pastoral-section label,
+#pastoral-section strong,
+#pastoral-section span,
+#pastoral-section small,
+#pastoral-section summary,
+#pastoral-section .helper-note,
+#pastoral-section .empty-state,
+#pastoral-section .message{color:#f7f4fc}
+#pastoral-section .muted,
+#pastoral-section .pastoral-metric span,
+#pastoral-section .pastoral-metric small,
+#pastoral-section .pastoral-person-totals,
+#pastoral-section .pastoral-record-row span{color:#d2cadd}
+#pastoral-section .pastoral-person-rate{color:#d9c4ff}
+#pastoral-section .pastoral-care-cue{color:#fff7df}
+#pastoral-section .pastoral-toolbar label{color:#f1ebfa}
+#pastoral-section .pastoral-toolbar select{color:#fff;background:#171222;border-color:#796b8d}
+#pastoral-section .pastoral-metric strong,
+#pastoral-section .pastoral-person-summary strong,
+#pastoral-section .pastoral-record-row strong{color:#fff}
