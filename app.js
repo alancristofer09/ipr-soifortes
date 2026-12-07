@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.65';
+const APP_VERSION='0.2.66';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
@@ -231,6 +231,30 @@ async function loadPastoralDashboard(){
   const personalMeta=el('div','pastoral-person-meta');
   personalMeta.append(el('span','',own.length+' encontro(s) com chamada'),el('span','',lastDate?'Último registro: '+lastDate.toLocaleDateString('pt-BR'):'Sem último registro'));
   details.append(personalMeta);
+  const monthly=new Map();
+  own.forEach(r=>{
+   if(r.status!=='present'&&r.status!=='absent')return;
+   const date=new Date(r.study_sessions?.starts_at||r.recorded_at);
+   if(Number.isNaN(date.getTime()))return;
+   const key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
+   if(!monthly.has(key))monthly.set(key,{present:0,absent:0});
+   monthly.get(key)[r.status]++;
+  });
+  const trend=el('section','pastoral-attendance-trend');
+  trend.append(el('strong','','Evolução da frequência'));
+  if(monthly.size){
+   const months=[...monthly.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+   const bars=el('div','pastoral-trend-bars');
+   months.forEach(([key,value])=>{
+    const [year,month]=key.split('-').map(Number),label=new Date(year,month-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    const valid=value.present+value.absent,pct=valid?Math.round(value.present/valid*100):0;
+    const line=el('div','pastoral-trend-row'),monthLabel=el('span','pastoral-trend-month',label),track=el('div','pastoral-trend-track'),fill=el('div','pastoral-trend-fill'),valueLabel=el('strong','pastoral-trend-value',valid?pct+'%':'—');
+    fill.style.width=pct+'%';track.setAttribute('role','img');track.setAttribute('aria-label',valid?pct+' por cento de presença':'Sem respostas válidas');track.append(fill);
+    line.append(monthLabel,track,valueLabel);bars.append(line);
+   });
+   trend.append(bars,el('small','pastoral-trend-note','Percentual mensal considera presenças e ausências; justificativas ficam fora do cálculo.'));
+  }else trend.append(el('p','helper-note','Ainda não há dados suficientes para mostrar a evolução.'));
+  details.append(trend);
   const history=el('div','pastoral-person-history');
   const appendRecord=r=>{
    const session=r.study_sessions||{},row=el('div','pastoral-record-row'),date=new Date(session.starts_at||r.recorded_at),label=r.status==='present'?'🙋 Presente':r.status==='absent'?'✖ Ausente':r.status==='justified'?'🟡 Justificada':'—';
