@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.54';
+const APP_VERSION='0.2.55';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let editingDailyVerseId=null;
@@ -253,11 +253,12 @@ async function loadAnnouncements(){
  if(a.media_url){const m=a.media_type==='video'?el('video','announcement-admin-thumb'):el('img','announcement-admin-thumb');m.src=a.media_url;if(a.media_type==='video'){m.muted=true;m.controls=true;m.preload='metadata';m.playsInline=true}else{m.alt='Prévia de '+a.title;m.loading='lazy'}preview.append(m)}else preview.append(el('div','announcement-admin-no-media','Sem imagem'));
  const info=el('div','announcement-admin-info'),title=el('strong','',a.title),detail=el('p','',(a.communication_type==='study'?'Estudo semanal':a.communication_type==='rehearsal'?'Ensaio':a.communication_type==='event'?'Evento':a.communication_type==='urgent'?'Aviso urgente':'Aviso')+' · '+(a.published?'Publicado':'Rascunho')+' · '+(a.audience==='all'?'Todos':'Público selecionado')+(a.event_starts_at?' · '+fmt(a.event_starts_at):''));info.append(title,detail);if(isHistory)info.append(el('small','announcement-history-label','No histórico · chamadas de estudo preservadas'));
  const recipients=audienceFor(a),viewed=recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.viewed_at),confirmed=recipients.filter(p=>acknowledgementMap.get(a.id+'|'+p.id)?.acknowledged_at);
- const tracking=el('details','announcement-ack-details'),trackingSummary=el('summary','', 'Acompanhamento · '+viewed.length+'/'+recipients.length+' visualizaram · '+confirmed.length+'/'+recipients.length+' confirmaram');
+ const eventNotice=['event','rehearsal','study'].includes(a.communication_type)&&!!a.event_starts_at;
+ const tracking=el('details','announcement-ack-details'),trackingSummary=el('summary','', 'Acompanhamento · '+viewed.length+'/'+recipients.length+' visualizaram · '+confirmed.length+'/'+recipients.length+(eventNotice?' confirmaram presença':' confirmaram ciência'));
  const trackingList=el('div','announcement-ack-list');
  if(!recipients.length)trackingList.append(el('p','muted','Nenhum destinatário ativo identificado para este comunicado.'));
  recipients.forEach(person=>{
-  const record=acknowledgementMap.get(a.id+'|'+person.id),status=record?.acknowledged_at?'Confirmou que está ciente':record?.viewed_at?'Visualizou, mas não confirmou':'Ainda não visualizou';
+  const record=acknowledgementMap.get(a.id+'|'+person.id),status=record?.acknowledged_at?(eventNotice?'Confirmou presença':'Confirmou que está ciente'):record?.viewed_at?'Visualizou, mas não confirmou':'Ainda não visualizou';
   const line=el('div','announcement-ack-person'),name=el('span','',person.display_name),stateLabel=el('small',record?.acknowledged_at?'is-acknowledged':record?.viewed_at?'is-viewed':'is-pending',status);
   line.append(name,stateLabel);trackingList.append(line);
  });
@@ -663,6 +664,22 @@ async function shareAnnouncement(a){
  const area=el('textarea');area.value=value;document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'Texto e link copiados.':'Não foi possível copiar automaticamente.');
  }catch(e){if(e?.name!=='AbortError')alert('Não foi possível compartilhar: '+(e.message||'tente novamente.'))}
 }
+function openNextEventDetails(event){
+ const old=document.getElementById('next-event-detail-dialog');if(old)old.remove();
+ const dialog=document.createElement('dialog');dialog.id='next-event-detail-dialog';dialog.className='app-dialog announcement-detail-dialog';
+ const content=el('div','announcement-detail-content');
+ const close=btn('Fechar',()=>dialog.close(),'secondary');
+ if(event.media_url){const media=event.media_type==='video'?el('video','announcement-detail-media'):el('img','announcement-detail-media');media.src=event.media_url;if(event.media_type==='video'){media.controls=true;media.playsInline=true}else media.alt=event.title||'Próximo encontro';content.append(media)}
+ content.append(el('span','next-event-kicker','NOSSO PRÓXIMO ENCONTRO'),el('h2','',event.title||'Encontro da juventude'));
+ const date=new Date(event.starts_at);
+ if(!Number.isNaN(date.getTime()))content.append(el('p','announcement-detail-meta',date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · '+date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})));
+ if(event.location)content.append(el('p','announcement-detail-meta','Local: '+event.location));
+ if(event.description)content.append(el('p','announcement-detail-body',event.description));
+ const actions=el('div','next-event-detail-actions');
+ if(event.announcement_id){const openNotice=btn('Ver comunicado completo',async()=>{try{const result=await youthCall('announcements');const notice=(result.announcements||[]).find(x=>x.id===event.announcement_id);if(!notice)throw new Error('O comunicado completo não está disponível.');dialog.close();openAnnouncementDetails(notice)}catch(e){alert(e.message)}},'primary small-button');actions.append(openNotice)}
+ actions.append(close);content.append(actions);dialog.append(content);document.body.append(dialog);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
+}
 function openAnnouncementDetails(a,statusNode){
  const old=document.getElementById('announcement-detail-dialog');if(old)old.remove();
  const dialog=document.createElement('dialog');dialog.id='announcement-detail-dialog';dialog.className='app-dialog announcement-detail-dialog';
@@ -676,16 +693,19 @@ function openAnnouncementDetails(a,statusNode){
  if(a.body)content.append(el('p','announcement-detail-body',a.body));
  const confirmation=el('section','announcement-confirmation');
  confirmation.append(el('strong','','Confirmação de leitura'));
- confirmation.append(el('p','announcement-confirmation-copy',a.acknowledged_at?'Você já confirmou que está ciente deste comunicado.':'Ao tocar abaixo, você confirma que leu e está ciente deste comunicado.'));
- const acknowledge=btn(a.acknowledged_at?'✓ Você confirmou que está ciente':'Estou ciente',async()=>{
+ const isEvent=['event','rehearsal','study'].includes(a.communication_type)&&!!a.event_starts_at;
+ const actionLabel=isEvent?'Eu vou':'Estou ciente';
+ const completedLabel=isEvent?'✓ Presença confirmada':'✓ Você confirmou que está ciente';
+ confirmation.append(el('p','announcement-confirmation-copy',a.acknowledged_at?(isEvent?'Você já confirmou que vai participar deste encontro.':'Você já confirmou que está ciente deste comunicado.'):(isEvent?'Confirme sua participação neste encontro.':'Ao tocar abaixo, você confirma que leu e está ciente deste comunicado.')));
+ const acknowledge=btn(a.acknowledged_at?completedLabel:actionLabel,async()=>{
   acknowledge.disabled=true;acknowledge.textContent='Registrando…';
   try{
    await youthCall('acknowledge_announcement',{announcement_id:a.id});
    a.acknowledged_at=new Date().toISOString();
-   acknowledge.textContent='✓ Você confirmou que está ciente';
-   confirmation.querySelector('.announcement-confirmation-copy').textContent='Sua confirmação foi registrada.';
+   acknowledge.textContent=completedLabel;
+   confirmation.querySelector('.announcement-confirmation-copy').textContent=isEvent?'Sua presença foi confirmada!':'Sua confirmação foi registrada.';
    if(statusNode){statusNode.textContent='✓ Você confirmou';statusNode.classList.add('is-acknowledged')}
-  }catch(e){acknowledge.disabled=false;acknowledge.textContent='Estou ciente';confirmation.querySelector('.announcement-confirmation-copy').textContent=e.message}
+  }catch(e){acknowledge.disabled=false;acknowledge.textContent=actionLabel;confirmation.querySelector('.announcement-confirmation-copy').textContent=e.message}
  },'primary small-button');
  if(a.acknowledged_at)acknowledge.disabled=true;
  confirmation.append(acknowledge);
@@ -809,7 +829,11 @@ async function youthSection(name){
    if(next.media_url){const img=el('img','next-event-image');img.src=next.media_url;img.alt='Imagem do próximo encontro';visual.append(img)}else{visual.classList.add('next-event-art');visual.append(el('span','next-event-art-symbol','✦'),el('span','next-event-art-label','JUNTOS EM COMUNHÃO'))}
    const date=new Date(next.starts_at),dateLabel=date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),timeLabel=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
    overlay.append(el('span','next-event-kicker','NOSSO PRÓXIMO ENCONTRO'),el('h2','',next.title||'Encontro da juventude'),el('p','next-event-date','▣  '+dateLabel+' · '+timeLabel));if(next.location)overlay.append(el('p','next-event-location','⌖  '+next.location));
-   card.append(visual,overlay);nextBox.append(card);
+   card.append(visual,overlay);card.classList.add('next-event-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Ver detalhes do próximo encontro');
+   const openNextEvent=()=>openNextEventDetails(next);
+   card.addEventListener('click',openNextEvent);
+   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNextEvent()}});
+   nextBox.append(card);
   }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
   return;
  }
@@ -827,6 +851,7 @@ async function youthSection(name){
   else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
   if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
   if(name==='announcements'){
+   card.classList.add('announcement-full-width','announcement-priority-'+(['urgent','important'].includes(x.priority)?x.priority:'normal'));
    const ack=acknowledgementById.get(x.id)||null;
    if(ack){x.viewed_at=ack.viewed_at;x.acknowledged_at=ack.acknowledged_at}
    const readStatus=el('small','announcement-read-status',ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado');
