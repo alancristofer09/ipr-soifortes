@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.48';
+const APP_VERSION='0.2.49';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let editingDailyVerseId=null;
@@ -430,9 +430,18 @@ async function loadSources(){
   const info=row.firstElementChild;
   const role=el('p','source-purpose-label',purpose(s));info.append(role);
   const rawUrl=String(s.source_url||'').trim();
-  let validUrl=false;try{const u=new URL(rawUrl);validUrl=u.protocol==='https:'||u.protocol==='http:'}catch{}
+  let validUrl=false;try{const u=new URL(rawUrl);validUrl=(u.protocol==='https:'||u.protocol==='http:')&&!!u.hostname}catch{}
   const address=el('p','source-address',validUrl?rawUrl:'Endereço salvo inválido ou incompleto.');info.append(address);
-  if(validUrl){const link=el('a','source-open-link','Abrir fonte original');link.href=rawUrl;link.target='_blank';link.rel='noopener noreferrer';info.append(link)}
+  if(!validUrl){
+   actions.push(btn('Excluir cadastro inválido',async()=>{
+    if(!confirm('Excluir este cadastro inválido de Fontes confiáveis? Os conteúdos já importados, se houver, não serão apagados.'))return;
+    const {error}=await db.from('content_sources').delete().eq('id',s.id).eq('source_url',rawUrl);
+    if(error)return alert('Não foi possível excluir: '+error.message);
+    await loadSources();
+   },'source-delete-button'));
+   return;
+  }
+  const link=el('a','source-open-link','Abrir fonte original');link.href=rawUrl;link.target='_blank';link.rel='noopener noreferrer';info.append(link);
   const tags=el('div','source-status-tags');
   const tag=(label,cls='')=>{const t=el('span','source-status-tag '+cls,label);tags.append(t)};
   tag(s.active?'Ativa':'Desativada',s.active?'is-active':'');
@@ -758,7 +767,7 @@ async function youthSection(name){
 }
 document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
  function updateYouthNotificationToggle(){
-  const b=$('youth-notifications-toggle'),on=state.youthProfile?.notifications_enabled===true&&state.pushRegistered;
+  const b=$('youth-notifications-toggle'),on=state.youthProfile?.notifications_enabled===true||state.pushRegistered;
   if(b){b.hidden=false;b.textContent=on?'♧ Avisos ativados':'♧ Ativar avisos';b.classList.toggle('is-off',!on);b.setAttribute('aria-pressed',String(on))}
   const intro=$('youth-notification-onboarding');if(intro)intro.hidden=on;
  }
@@ -772,11 +781,11 @@ document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',
   updateYouthNotificationToggle();
  }
  async function toggleYouthNotifications(){
-  const currentlyOn=state.youthProfile?.notifications_enabled===true&&state.pushRegistered;
+  const currentlyOn=state.youthProfile?.notifications_enabled===true||state.pushRegistered;
   if(currentlyOn){
-   const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();
-   if(subscription){const endpoint=subscription.endpoint;await subscription.unsubscribe();await youthCall('remove_push_subscription',{endpoint})}
-   await youthCall('update_profile',{notifications_enabled:false});state.youthProfile={...state.youthProfile,notifications_enabled:false};state.pushRegistered=false;state.pushEndpoint=null;updateYouthNotificationToggle();return;
+   try{if('serviceWorker'in navigator){const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();if(subscription)await subscription.unsubscribe()}}catch(e){console.warn('Inscrição local não pôde ser removida; os avisos serão desativados no servidor.',e)}
+   const result=await youthCall('disable_push_notifications');
+   state.youthProfile={...state.youthProfile,...result.profile,notifications_enabled:false};state.pushRegistered=false;state.pushEndpoint=null;updateYouthNotificationToggle();return;
   }
   if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Este navegador não oferece suporte a notificações push. Use Chrome, Edge ou Safari atualizado.');
   const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('A permissão de notificações não foi concedida no navegador.');
