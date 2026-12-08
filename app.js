@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.79';
+const APP_VERSION='0.2.80';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1207,7 +1207,27 @@ document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',
  }
  async function syncYouthPushState(){
   state.pushRegistered=false;state.pushEndpoint=null;
-  try{if('serviceWorker'in navigator&&'PushManager'in window){const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}),subscription=await registration.pushManager.getSubscription();if(subscription){const status=await youthCall('push_subscription_status',{endpoint:subscription.endpoint});state.pushRegistered=status.registered===true;if(state.pushRegistered)state.pushEndpoint=subscription.endpoint}}}catch(e){console.warn('Não foi possível verificar a inscrição de notificações',e)}
+  try{
+   if('serviceWorker'in navigator&&'PushManager'in window){
+    const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription&&(!('Notification'in window)||Notification.permission==='granted')){
+     let status=await youthCall('push_subscription_status',{endpoint:subscription.endpoint});
+     if(status.registered!==true){
+      // Reconcile an existing browser subscription with the server instead of
+      // showing notifications as disabled when only the database record is stale.
+      const saved=await youthCall('save_push_subscription',{subscription:subscription.toJSON()});
+      if(saved.registered){
+       const profile=await youthCall('update_profile',{notifications_enabled:true});
+       state.youthProfile=profile.profile||state.youthProfile;
+       status=await youthCall('push_subscription_status',{endpoint:subscription.endpoint});
+      }
+     }
+     state.pushRegistered=status.registered===true;
+     if(state.pushRegistered)state.pushEndpoint=subscription.endpoint;
+    }
+   }
+  }catch(e){console.warn('Não foi possível sincronizar a inscrição de notificações',e)}
   updateYouthNotificationToggle();
  }
  async function toggleYouthNotifications(){
