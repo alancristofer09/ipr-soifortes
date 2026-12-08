@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.83';
+const APP_VERSION='0.2.84';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1053,3 +1053,255 @@ function openAnnouncementDetails(a,statusNode){
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
  youthCall('view_announcement',{announcement_id:a.id}).then(()=>{if(!a.acknowledged_at&&statusNode&&!isEvent)statusNode.textContent='Visualizado'}).catch(e=>console.warn('Não foi possível registrar a visualização do comunicado:',e));
 }
+
+async function openSpiritualReader(content,sectionName){
+ const old=$('spiritual-reader-dialog');if(old)old.remove();
+ const safeContent={...content,summary:cleanContentText(content.summary),body:cleanContentText(content.body)};content=safeContent;
+ const typeLabels={word:'DEVOCIONAL',study:'ESTUDO BÍBLICO',verses:'VERSÍCULO E REFLEXÃO'};
+ const typeLabel=typeLabels[sectionName]||'LEITURA';
+ const fullText=[content.title,content.summary,content.body].filter(Boolean).join('\n\n');
+ const words=fullText.trim()?fullText.trim().split(/\s+/).length:0;
+ const minutes=Math.max(1,Math.ceil(words/220));
+ const libraryData=await youthCall('reading_library').catch(()=>({items:[]}));
+ let localSaved={};try{localSaved=JSON.parse(localStorage.getItem('ipr-reading-'+content.id)||'{}')||{}}catch{}
+ const saved=(libraryData.items||[]).find(x=>x.content_id===content.id)||localSaved;
+ let favorite=!!saved.is_favorite,readLater=!!saved.read_later,theme=saved.reading_theme||'light';
+ let fontSize=Number(saved.font_size)||18,lineSpacing=Number(saved.line_spacing)||1.95;
+ const dialog=el('dialog','spiritual-reader-dialog');dialog.id='spiritual-reader-dialog';
+ const shell=el('div','spiritual-reader-shell');
+ const top=el('header','spiritual-reader-top');
+ const back=btn('← Voltar',()=>dialog.close(),'secondary small-button');
+ const type=el('span','spiritual-reader-type',typeLabel);
+ const readerActions=el('div','spiritual-reader-actions');
+ const favoriteButton=btn(favorite?'♥ Favorito':'♡ Favoritar',()=>{favorite=!favorite;favoriteButton.textContent=favorite?'♥ Favorito':'♡ Favoritar';favoriteButton.classList.toggle('is-active',favorite);saveState({is_favorite:favorite}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
+ const laterButton=btn(readLater?'✓ Ler depois':'＋ Ler depois',()=>{readLater=!readLater;laterButton.textContent=readLater?'✓ Na lista de leitura':'＋ Ler depois';laterButton.classList.toggle('is-active',readLater);saveState({read_later:readLater}).catch(e=>{reflectionStatus.textContent=e.message})},'secondary small-button');
+ if(favorite)favoriteButton.classList.add('is-active');if(readLater)laterButton.classList.add('is-active');
+ const optionsDetails=el('details','spiritual-reader-options');
+ const optionsSummary=el('summary','',favorite||readLater?'♡ Salvos e organização':'♡ Opções');
+ optionsDetails.append(optionsSummary,favoriteButton,laterButton);
+ readerActions.append(optionsDetails);top.append(back,type,readerActions);
+ const hero=el('section','spiritual-reader-hero');
+ hero.append(el('span','spiritual-reader-kicker','UM TEMPO PARA CRESCER'),el('h2','',content.title||'Leitura'),el('p','spiritual-reader-meta',minutes+' min de leitura'));
+ if(content.verse_reference)hero.append(el('p','spiritual-reader-reference',content.verse_reference));
+ const tools=el('div','spiritual-reader-tools');
+ const progressLabel=el('span','spiritual-reader-progress-label','Sua leitura · '+(saved.progress_percent||0)+'%');
+ const progressTrack=el('div','spiritual-reader-progress-track'),progressBar=el('span','spiritual-reader-progress-bar');progressBar.style.width=(saved.progress_percent||0)+'%';progressTrack.append(progressBar);
+ const fontTools=el('div','spiritual-reader-font-tools');
+ const body=el('div','spiritual-reader-body',content.body||(!content.summary?'Este conteúdo não possui texto completo cadastrado.':''));
+ body.style.fontSize=fontSize+'px';body.style.lineHeight=String(lineSpacing);
+ const smaller=btn('A−',()=>{fontSize=Math.max(15,fontSize-1);body.style.fontSize=fontSize+'px';saveState({font_size:fontSize})},'secondary small-button');
+ const larger=btn('A+',()=>{fontSize=Math.min(24,fontSize+1);body.style.fontSize=fontSize+'px';saveState({font_size:fontSize})},'secondary small-button');
+ const spacing=btn('↕ Espaçamento',()=>{lineSpacing=lineSpacing>=2.2?1.65:Math.round((lineSpacing+.15)*100)/100;body.style.lineHeight=String(lineSpacing);saveState({line_spacing:lineSpacing})},'secondary small-button');
+ const themeMenu=el('details','spiritual-reader-theme-menu');
+ const themeSummary=el('summary','','Tema: '+({light:'Claro',sepia:'Sépia',dark:'Escuro'}[theme]||'Claro'));
+ const themeButtons=el('div','spiritual-reader-theme-list');
+ const setTheme=value=>{theme=value;dialog.dataset.readingTheme=value;themeSummary.textContent='Tema: '+({light:'Claro',sepia:'Sépia',dark:'Escuro'}[value]||'Claro');themeButtons.querySelectorAll('button').forEach(b=>{b.classList.toggle('is-active',b.dataset.theme===value);b.setAttribute('aria-pressed',String(b.dataset.theme===value))});saveState({reading_theme:value})};
+ [['light','Claro'],['sepia','Sépia'],['dark','Escuro']].forEach(([value,label])=>{const b=btn(label,()=>{setTheme(value);themeMenu.open=false},'secondary small-button');b.dataset.theme=value;b.setAttribute('aria-pressed',String(value===theme));themeButtons.append(b)});
+ themeMenu.append(themeSummary,themeButtons);
+ fontTools.append(el('span','','Tamanho e espaçamento'),smaller,larger,spacing,themeMenu);
+ const toolsRow=el('details','spiritual-reader-settings-float');
+ const settingsSummary=el('summary','','Aa Ajustes');
+ const settingsPanel=el('div','spiritual-reader-settings-panel');
+ settingsPanel.append(fontTools);
+ toolsRow.append(settingsSummary,settingsPanel);
+ tools.append(progressLabel,progressTrack);
+ const reading=el('main','spiritual-reader-content');
+ if(content.summary)reading.append(el('p','spiritual-reader-summary',content.summary));
+ reading.append(body);
+ if(content.external_url){const source=el('a','content-source-link spiritual-reader-source','Consultar fonte original');source.href=content.external_url;source.target='_blank';source.rel='noopener noreferrer';reading.append(source)}
+ const footer=el('footer','spiritual-reader-footer');
+ const reflectionPanel=el('section','spiritual-reader-reflection');
+ reflectionPanel.append(el('h3','','Minha reflexão'));
+ reflectionPanel.append(el('p','','O que aprendi? Como posso colocar isso em prática?'));
+ const reflection=el('textarea','spiritual-reader-reflection-input');reflection.maxLength=5000;reflection.rows=4;reflection.placeholder='Escreva aqui o que ficou no seu coração…';reflection.value=saved.reflection||'';
+ const reflectionStatus=el('small','spiritual-reader-reflection-status','Sua reflexão fica salva na sua conta.');
+ const saveReflection=btn('Salvar reflexão',async()=>{saveReflection.disabled=true;try{await saveState({reflection:reflection.value});reflectionStatus.textContent='Reflexão salva.'}catch(e){reflectionStatus.textContent=e.message}finally{saveReflection.disabled=false}},'primary small-button');
+ reflectionPanel.append(reflection,saveReflection,reflectionStatus);
+ const audioRow=el('div','spiritual-reader-audio-row');
+ const audioStatus=el('small','','');
+ const audioButton=btn('▶ Ouvir estudo',()=>{if(!('speechSynthesis'in window)){audioStatus.textContent='Leitura em voz alta não disponível neste navegador.';return}if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();audioButton.textContent='▶ Ouvir estudo';audioStatus.textContent='Áudio pausado.';return}const utterance=new SpeechSynthesisUtterance(fullText);utterance.lang='pt-BR';utterance.rate=0.95;utterance.onend=()=>{audioButton.textContent='▶ Ouvir estudo'};utterance.onerror=()=>{audioButton.textContent='▶ Ouvir estudo';audioStatus.textContent='Não foi possível reproduzir o áudio.'};window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);audioButton.textContent='Ⅱ Pausar áudio';audioStatus.textContent='Leitura em voz alta.'},'secondary small-button');
+ audioRow.append(audioButton,audioStatus);
+ const activity=el('div','spiritual-reader-activity');
+ footer.append(reflectionPanel,audioRow,el('p','','Leia com calma. Separe um momento para refletir sobre o que Deus está ensinando.'),activity);
+ shell.append(top,hero,tools,reading,footer,toolsRow);dialog.append(shell);document.body.append(dialog);
+ dialog.dataset.readingTheme=theme;themeButtons.querySelectorAll('button').forEach(b=>{b.classList.toggle('is-active',b.dataset.theme===theme);b.setAttribute('aria-pressed',String(b.dataset.theme===theme))});
+ let lastProgress=Number(saved.progress_percent)||0,refreshCompletion=()=>{},saveTimer=null;
+ async function saveState(patch={}){
+  const payload={content_id:content.id,is_favorite:favorite,read_later:readLater,reflection:reflection.value,progress_percent:lastProgress,scroll_top:Math.round(dialog.scrollTop||0),font_size:fontSize,reading_theme:theme,line_spacing:lineSpacing,...patch};
+  try{localStorage.setItem('ipr-reading-'+content.id,JSON.stringify(payload))}catch{}
+  return youthCall('save_reading_state',payload);
+ }
+ const updateProgress=()=>{const max=dialog.scrollHeight-dialog.clientHeight;lastProgress=max>0?Math.min(100,Math.round(dialog.scrollTop/max*100)):100;progressBar.style.width=lastProgress+'%';progressLabel.textContent='Sua leitura · '+lastProgress+'%';refreshCompletion();if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveState().catch(()=>{}),1800)};
+ dialog.addEventListener('scroll',updateProgress,{passive:true});
+ dialog.addEventListener('close',()=>{if(window.speechSynthesis)window.speechSynthesis.cancel();saveState().catch(e=>console.warn('Não foi possível salvar a posição de leitura',e));dialog.remove()},{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ if(sectionName!=='videos')refreshCompletion=prepareReadingCompletion(content,activity,()=>lastProgress>=85);
+ dialog.showModal();
+ setTimeout(()=>{if(saved.scroll_top)dialog.scrollTop=saved.scroll_top;updateProgress()},80);
+}
+async function youthSection(name){
+ document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
+ document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
+ const data=await youthCall(name==='library'?'reading_library':name);
+ const acknowledgementById=new Map((data.acknowledgements||[]).map(x=>[x.announcement_id,x]));
+ if(name==='profile'){const p=data.profile||{},g=data.progress||{};state.youthProfile=p;$('youth-birth-date').value=p.birth_date_self_reported?p.birth_date||'':'';const progress=$('youth-progress-summary');progress.replaceChildren();const stats=[['Pontos',g.points||0],['Ofensiva diária',String(g.daily_access_streak||0)+' dias'],['Ofensiva de participação',String(g.participation_streak||0)+' dias'],['Ofensiva de presença',String(g.attendance_streak||0)+' dias'],['Conteúdos concluídos',g.completed_contents||0]];stats.forEach(([label,value])=>{const item=el('div','progress-stat'),strong=el('strong','',String(value)),small=el('small','',label);item.append(strong,small);progress.append(item)});updateYouthNotificationToggle();return}
+ const key=name==='home'?'youth-daily-word':name==='word'?'youth-devotionals':name==='study'?'youth-studies':name==='videos'?'youth-videos-list':name==='verses'?'youth-verses-list':name==='library'?'youth-reading-library':name==='announcements'?'youth-announcements-list':'youth-contacts-list';
+ const box=$(key);box.replaceChildren();
+ const arr=name==='home'?(data.contents||[]):name==='word'?(data.contents||[]):name==='study'?(data.contents||[]):name==='videos'?(data.contents||[]):name==='verses'?(data.contents||[]):name==='library'?(data.items||[]):name==='announcements'?(data.announcements||[]).filter(x=>!['rehearsal','event'].includes(x.communication_type)||!x.event_starts_at||new Date(x.event_starts_at)>new Date()):(data.contacts||[]);
+ if(name==='library'){
+  const boxTitle=el('div','reading-library-heading');boxTitle.append(el('h2','','Minha biblioteca'),el('p','','Seus favoritos, conteúdos para ler depois e estudos concluídos.'));box.append(boxTitle);
+  const groups=[['favorites','♥ Favoritos',arr.filter(x=>x.is_favorite)],['later','▣ Ler depois',arr.filter(x=>x.read_later)],['completed','✓ Concluídos',arr.filter(x=>x.completed)]];
+  groups.forEach(([key,label,items])=>{const section=el('details','reading-library-group'),heading=el('summary','',label+' · '+items.length);section.append(heading);if(!items.length)section.append(el('p','muted','Nenhum conteúdo nesta lista ainda.'));items.forEach(item=>{const c=item.content;if(!c)return;const row=el('article','reading-library-item'),info=el('div','reading-library-item-info');info.append(el('strong','',c.title||'Leitura'),el('small','',c.content_type==='study'?'Estudo bíblico':c.content_type==='devotional'?'Devocional':'Conteúdo'));if(item.progress_percent>0&&!item.completed)info.append(el('small','',item.progress_percent+'% lido'));if(item.reflection)info.append(el('p','',item.reflection));const open=btn('Abrir leitura →',()=>openSpiritualReader(c,c.content_type==='study'?'study':c.content_type==='devotional'?'word':'verses').catch(e=>alert(e.message)),'primary small-button');row.append(info,open);section.append(row)});box.append(section)});
+  if(!arr.length)box.append(el('p','empty-state','Sua biblioteca está vazia. Abra um estudo ou devocional e use Favoritar ou Ler depois para guardá-lo aqui.'));
+  return;
+ }
+ if(name==='home'){
+  const contacts=await youthCall('contacts');const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
+  const verse=data.daily_verse,verseBox=$('youth-daily-verse');verseBox.replaceChildren();if(verse){const quote=el('div','verse-text','“'+verse.summary+'”'),ref=el('div','verse-reference',verse.verse_reference),reflection=el('p','verse-reflection',verse.body||'');verseBox.append(quote,ref,reflection);if(verse.content_sources?.name)verseBox.append(el('small','verse-source','Fonte: '+verse.content_sources.name));if(verse.external_url){const link=el('a','verse-source-link','Abrir fonte do versículo');link.href=verse.external_url;link.target='_blank';link.rel='noopener noreferrer';verseBox.append(link)}}else verseBox.append(el('p','muted','O versículo do dia será publicado em breve.'));
+  const word=arr[0];
+  if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',cleanContentText(word.summary||word.body)||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
+  else box.textContent='Uma nova reflexão será publicada em breve. Enquanto isso, medite no versículo do dia.';
+  const next=data.next_session, nextBox=$('youth-next-event');nextBox.replaceChildren();
+  if(next){
+   const card=el('article','next-event-feature'),visual=el('div','next-event-visual'),overlay=el('div','next-event-overlay');
+   if(next.media_url){const img=el('img','next-event-image');img.src=next.media_url;img.alt='Imagem do próximo encontro';visual.append(img)}else{visual.classList.add('next-event-art');visual.append(el('span','next-event-art-symbol','✦'),el('span','next-event-art-label','JUNTOS EM COMUNHÃO'))}
+   const date=new Date(next.starts_at),dateLabel=date.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),timeLabel=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+   overlay.append(el('span','next-event-kicker','NOSSO PRÓXIMO ENCONTRO'),el('h2','',next.title||'Encontro da juventude'),el('p','next-event-date','▣  '+dateLabel+' · '+timeLabel));if(next.location)overlay.append(el('p','next-event-location','⌖  '+next.location));
+   card.append(visual,overlay);card.classList.add('next-event-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Ver detalhes do próximo encontro');
+   const openNextEvent=()=>openNextEventDetails(next);
+   card.addEventListener('click',openNextEvent);
+   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNextEvent()}});
+   nextBox.append(card);
+  }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
+  return;
+ }
+ if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
+ arr.forEach(x=>{
+  const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),previewText=name==='videos'?'':name==='announcements'?cleanContentText(x.body):['word','study','verses'].includes(name)?cleanContentText(x.summary):x.summary,p=el('p','content-description-preview',previewText||x.verse_reference||x.role_label||'');
+  if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h);if(name!=='videos')o.append(p);card.classList.add('announcement-visual');card.append(m,o)}else{card.append(h);if(name!=='videos')card.append(p)}
+  if(name==='videos'&&x.external_url){const embed=youtubeEmbedUrl(x.external_url);if(embed){const frame=el('iframe','content-video-frame');frame.src=embed+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);frame.title=x.title||'Vídeo';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;card.append(frame);attachVideoProgress(frame,x,card)}}
+  if(['word','study','verses'].includes(name)){
+   const read=btn('Começar a leitura  →',()=>openSpiritualReader(x,name).catch(e=>alert(e.message)),'primary small-button');read.classList.add('spiritual-read-button');card.append(read);
+   card.append(el('small','spiritual-read-hint',Math.max(1,Math.ceil(([x.summary,x.body].filter(Boolean).join(' ').trim().split(/\s+/).filter(Boolean).length)/220))+' min de leitura · Texto confortável e ajustável'));
+  }else if(name==='videos'){
+   const fullDescription=String(x.body||x.summary||'').trim(),description=el('div','video-description-below');
+   if(fullDescription){
+    if(fullDescription.length>190){const more=el('details','video-description-details'),summary=el('summary','','Ver mais'),full=el('div','video-description-expanded');full.append(el('p','content-full-text',fullDescription));more.append(summary,full);description.append(more)}
+    else description.append(el('p','content-full-text',fullDescription));
+   }
+   if(x.external_url){const source=el('a','content-source-link','Abrir fonte original');source.href=x.external_url;source.target='_blank';source.rel='noopener noreferrer';description.append(source)}
+   if(description.childNodes.length)card.append(description);
+  }
+  else if(x.external_url&&!(name==='videos'&&youtubeEmbedUrl(x.external_url))){const a=el('a','content-source-link','Abrir conteúdo');a.href=x.external_url;a.target='_blank';a.rel='noopener';card.append(a)}
+  if(x.whatsapp){const a=el('a','whatsapp-contact-link','Conversar com '+(x.name||'a liderança')+' pelo WhatsApp');let wa=x.whatsapp.replace(/\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;a.href='https://wa.me/'+wa;a.target='_blank';a.rel='noopener';card.append(a)}
+  if(name==='announcements'){
+   card.classList.add('announcement-full-width','announcement-priority-'+(['urgent','important'].includes(x.priority)?x.priority:'normal'));
+   const ack=acknowledgementById.get(x.id)||null;
+   if(ack){x.viewed_at=ack.viewed_at;x.acknowledged_at=ack.acknowledged_at;x.attendance_response=ack.attendance_response||null}
+   const eventNotice=['event','rehearsal','study'].includes(x.communication_type)&&!!x.event_starts_at;
+   let readStatus;
+   if(eventNotice){
+    const quick=el('div','announcement-quick-rsvp');
+    const trigger=btn(x.attendance_response==='going'?'🙋 Presença confirmada':x.attendance_response==='not_going'?'🙅 Não vou':'🙋 Confirmar presença',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))},'secondary small-button');
+    trigger.classList.add('announcement-rsvp-trigger');trigger.setAttribute('aria-expanded','false');
+    const menu=el('div','announcement-rsvp-menu');menu.hidden=true;
+    const quickGoing=btn('🙋 Eu vou',()=>quickSave('going'),'secondary small-button'),quickNo=btn('🙅 Não vou',()=>quickSave('not_going'),'secondary small-button');
+    const paintQuick=()=>{quickGoing.classList.toggle('is-selected',x.attendance_response==='going');quickNo.classList.toggle('is-selected',x.attendance_response==='not_going');trigger.textContent=x.attendance_response==='going'?'🙋 Presença confirmada':x.attendance_response==='not_going'?'🙅 Não vou':'🙋 Confirmar presença';if(readStatus){readStatus.textContent=x.attendance_response==='going'?'🙋 Você confirmou que vai':x.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';readStatus.classList.toggle('is-acknowledged',!!x.attendance_response);readStatus.classList.toggle('is-not-going',x.attendance_response==='not_going')}};
+    async function quickSave(response){
+     quickGoing.disabled=true;quickNo.disabled=true;
+     try{const result=await youthCall('respond_announcement',{announcement_id:x.id,response});x.attendance_response=result.response||response;menu.hidden=true;trigger.setAttribute('aria-expanded','false');paintQuick()}
+     catch(e){alert('Não foi possível registrar sua resposta: '+e.message)}
+     finally{quickGoing.disabled=false;quickNo.disabled=false}
+    }
+    menu.append(quickGoing,quickNo);quick.append(trigger,menu);
+    const overlay=card.querySelector('.announcement-overlay');(overlay||card).append(quick);paintQuick();
+   }
+   readStatus=el('small','announcement-read-status',eventNotice?(ack?.attendance_response==='going'?'🙋 Você confirmou que vai':ack?.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu'):(ack?.acknowledged_at?'✓ Você confirmou':ack?.viewed_at?'Visualizado':'Ainda não visualizado'));
+   if(ack?.acknowledged_at)readStatus.classList.add('is-acknowledged');if(ack?.attendance_response==='not_going')readStatus.classList.add('is-not-going');
+   card.append(readStatus);
+   const share=btn('↗ Compartilhar',()=>shareAnnouncement(x),'secondary small-button');share.classList.add('announcement-share-button');card.append(share);
+   card.classList.add('announcement-clickable');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir comunicação: '+(x.title||'comunicação'));
+   card.addEventListener('click',e=>{if(e.target.closest('video,button,a,details,summary'))return;openAnnouncementDetails(x,readStatus)});
+   card.addEventListener('keydown',e=>{if(e.target.closest('button,a,video,details,summary'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openAnnouncementDetails(x,readStatus)}});
+  }
+  box.append(card);
+ });
+}
+document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
+ function updateYouthNotificationToggle(){
+  const b=$('youth-notifications-toggle'),on=state.pushRegistered===true;
+  if(b){b.hidden=false;b.textContent=on?'♧ Avisos ativados':'♧ Ativar avisos';b.classList.toggle('is-off',!on);b.setAttribute('aria-pressed',String(on))}
+  const intro=$('youth-notification-onboarding');if(intro)intro.hidden=on;
+ }
+ function urlBase64ToUint8Array(value){
+  const padding='='.repeat((4-value.length%4)%4),base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(base64);
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ }
+ async function syncYouthPushState(){
+  state.pushRegistered=false;state.pushEndpoint=null;
+  try{
+   if('serviceWorker'in navigator&&'PushManager'in window){
+    const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription&&(!('Notification'in window)||Notification.permission==='granted')){
+     let status=await youthCall('push_subscription_status',{endpoint:subscription.endpoint});
+     if(status.registered!==true){
+      // Reconcile an existing browser subscription with the server instead of
+      // showing notifications as disabled when only the database record is stale.
+      const saved=await youthCall('save_push_subscription',{subscription:subscription.toJSON()});
+      if(saved.registered){
+       const profile=await youthCall('update_profile',{notifications_enabled:true});
+       state.youthProfile=profile.profile||state.youthProfile;
+       status=await youthCall('push_subscription_status',{endpoint:subscription.endpoint});
+      }
+     }
+     state.pushRegistered=status.registered===true;
+     if(state.pushRegistered)state.pushEndpoint=subscription.endpoint;
+    }
+   }
+  }catch(e){console.warn('Não foi possível sincronizar a inscrição de notificações',e)}
+  updateYouthNotificationToggle();
+ }
+ async function toggleYouthNotifications(){
+  const currentlyOn=state.pushRegistered===true;
+  if(currentlyOn){
+   try{if('serviceWorker'in navigator){const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();if(subscription)await subscription.unsubscribe()}}catch(e){console.warn('Inscrição local não pôde ser removida; os avisos serão desativados no servidor.',e)}
+   const result=await youthCall('disable_push_notifications');
+   state.youthProfile={...state.youthProfile,...result.profile,notifications_enabled:false};state.pushRegistered=false;state.pushEndpoint=null;updateYouthNotificationToggle();return;
+  }
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Este navegador não oferece suporte a notificações push. Use Chrome, Edge ou Safari atualizado.');
+  const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('A permissão de notificações não foi concedida no navegador.');
+  const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+  const {data,error}=await db.functions.invoke('daily-content-push',{body:{action:'public_key'}});if(error)throw error;if(!data?.success||!data.public_key)throw new Error(data?.error||'Não foi possível preparar as notificações.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(data.public_key)});
+  const saved=await youthCall('save_push_subscription',{subscription:subscription.toJSON()});
+  if(!saved.registered)throw new Error('O dispositivo não foi registrado.');
+  const profile=await youthCall('update_profile',{notifications_enabled:true});state.youthProfile=profile.profile;state.pushRegistered=true;state.pushEndpoint=subscription.endpoint;updateYouthNotificationToggle();
+ }
+ $('youth-notifications-toggle').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
+ $('youth-enable-notifications').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
+ $('youth-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const d=await youthCall('update_profile',{birth_date:$('youth-birth-date').value||null});state.youthProfile=d.profile;msg('youth-profile-message','Perfil atualizado.');updateYouthNotificationToggle()}catch(x){msg('youth-profile-message',x.message)}finally{b.disabled=false}});
+$('youth-logout').addEventListener('click',async()=>{try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
+const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
+
+let deferredInstallPrompt=null;
+const installButton=$('install-app-button');
+if(installButton){
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.textContent='＋ Instalar app'});
+ window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true});
+ installButton.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')installButton.hidden=true}catch(error){console.warn('Não foi possível abrir a instalação',error)}
+   return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone){alert('O IPR SOIFORTES já está instalado neste dispositivo.');return}
+  if(ios){alert('Para instalar no iPhone: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Depois confirme em Adicionar.')}
+  else{alert('Para instalar: abra o menu do navegador (⋮ no Chrome ou Edge) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}
+ });
+}
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
