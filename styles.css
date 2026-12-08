@@ -1404,3 +1404,21 @@ button{font-size:14px}
 .devotional-writing-area{width:100%;margin:12px 0 5px;padding:12px;border-radius:12px;background:#f7f2ff;color:#241a35;border:1px solid #c4a5ff;font:inherit;resize:vertical}
 .devotional-private-note{display:block;color:#c5b5dd;font-size:11px;line-height:1.5}
 @media(max-width:520px){.devotional-dice-play{gap:10px}.devotional-dice-cube{width:78px;height:78px;font-size:46px}.devotional-dice-play button{flex:1 1 145px}.devotional-result-heading{font-size:19px}}
+
+
+/* Identificação visual de jovens e crianças no acompanhamento e nas chamadas */
+#pastoral-section .pastoral-person-summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#pastoral-section .pastoral-type-tag,.attendance-type-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+#pastoral-section .pastoral-youth-card{border-left:4px solid #9b7bd0}
+#pastoral-section .pastoral-youth-card .pastoral-type-tag{background:#eee7fa;color:#543879}
+#pastoral-section .pastoral-child-card{border-left:4px solid #d69b42;background:#fffaf1}
+#pastoral-section .pastoral-child-card .pastoral-type-tag{background:#fff0d5;color:#805216}
+#pastoral-section .pastoral-child-card .pastoral-person-summary>strong{color:#63451e}
+#attendance-list .attendance-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(150px,auto);align-items:center;gap:10px}
+#attendance-list .attendance-youth-row{border-left:4px solid #9b7bd0;padding-left:10px}
+#attendance-list .attendance-child-row{border-left:4px solid #d69b42;padding:9px 10px;background:#fff8eb;border-radius:10px}
+#attendance-list .attendance-youth-row .attendance-type-tag{background:#eee7fa;color:#543879}
+#attendance-list .attendance-child-row .attendance-type-tag{background:#fff0d5;color:#805216}
+.attendance-child-history{border-left:4px solid #d69b42;padding-left:10px}
+.attendance-youth-history{border-left:4px solid #9b7bd0;padding-left:10px}
+@media(max-width:520px){#attendance-list .attendance-row{grid-template-columns:minmax(0,1fr) auto}#attendance-list .attendance-row select{grid-column:1/-1;width:100%}}
