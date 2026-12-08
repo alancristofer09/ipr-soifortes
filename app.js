@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.81';
+const APP_VERSION='0.2.82';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -976,33 +976,62 @@ function openNextEventDetails(event){
 }
 function openAnnouncementDetails(a,statusNode){
  const old=document.getElementById('announcement-detail-dialog');if(old)old.remove();
- const dialog=document.createElement('dialog');dialog.id='announcement-detail-dialog';dialog.className='app-dialog announcement-detail-dialog';
- const content=el('div','announcement-detail-content');
- const close=btn('Fechar',()=>dialog.close(),'secondary');
- const title=el('h2','',a.title||'Comunicação');
- if(a.media_url){const media=a.media_type==='video'?el('video','announcement-detail-media'):el('img','announcement-detail-media');media.src=a.media_url;if(a.media_type==='video'){media.controls=true;media.playsInline=true}else media.alt=a.title||'Imagem da comunicação';content.append(media)}
- content.append(title);
- if(a.event_starts_at)content.append(el('p','announcement-detail-meta','Data e horário: '+fmt(a.event_starts_at)));
- if(a.event_location)content.append(el('p','announcement-detail-meta','Local: '+a.event_location));
- if(a.body)content.append(el('p','announcement-detail-body',a.body));
  const isEvent=['event','rehearsal','study'].includes(a.communication_type)&&!!a.event_starts_at;
+ const dialog=document.createElement('dialog');dialog.id='announcement-detail-dialog';dialog.className='app-dialog announcement-detail-dialog'+(isEvent?' is-invite':'');
+ const content=el('div','announcement-detail-content'+(isEvent?' invite-detail-content':''));
+ const close=btn('Fechar',()=>dialog.close(),'secondary');
  if(isEvent){
-  const confirmation=el('section','announcement-confirmation');
-  confirmation.append(el('strong','','Confirme sua participação'));
-  const copy=el('p','announcement-confirmation-copy',a.attendance_response==='going'?'Você confirmou que vai!':a.attendance_response==='not_going'?'Você avisou que não poderá ir.':'Você ainda não respondeu. Pode mudar sua resposta quando quiser.');
+  const invite=el('article','invite-digital-card');
+  const ribbon=el('div','invite-card-ribbon','CONVITE DA JUVENTUDE');
+  const hero=el('div','invite-card-hero');
+  if(a.media_url){
+   const media=a.media_type==='video'?el('video','announcement-detail-media invite-card-media'):el('img','announcement-detail-media invite-card-media');
+   media.src=a.media_url;if(a.media_type==='video'){media.controls=true;media.playsInline=true}else media.alt=a.title||'Arte do convite';
+   hero.append(media);
+  }else{
+   const mark=el('div','invite-card-brand-mark','IPR');
+   mark.append(el('span','','SOIFORTES'));hero.append(mark);
+  }
+  const details=el('div','invite-card-details');
+  details.append(el('span','invite-card-eyebrow','VOCÊ É NOSSO CONVIDADO'));
+  details.append(el('h2','invite-card-title',a.title||'Encontro da juventude'));
+  const date=new Date(a.event_starts_at);
+  const dateText=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date);
+  const timeText=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(date);
+  const info=el('div','invite-card-info-grid');
+  const dateInfo=el('div','invite-card-info'),dateIcon=el('span','invite-card-info-icon','📅'),dateCopy=el('div');
+  dateCopy.append(el('small','','DATA'),el('strong','',dateText));dateInfo.append(dateIcon,dateCopy);
+  const timeInfo=el('div','invite-card-info'),timeIcon=el('span','invite-card-info-icon','🕒'),timeCopy=el('div');
+  timeCopy.append(el('small','','HORÁRIO'),el('strong','',timeText));timeInfo.append(timeIcon,timeCopy);
+  info.append(dateInfo,timeInfo);
+  if(a.event_location){const place=el('div','invite-card-info invite-card-location'),placeIcon=el('span','invite-card-info-icon','📍'),placeCopy=el('div');placeCopy.append(el('small','','LOCAL'),el('strong','',a.event_location));place.append(placeIcon,placeCopy);info.append(place)}
+  details.append(info);
+  if(a.body)details.append(el('p','invite-card-message',a.body));
+  details.append(el('div','invite-card-footer','IPR SOIFORTES • JUVENTUDE'));
+  invite.append(ribbon,hero,details);
+  content.append(invite);
+ }else{
+  if(a.media_url){const media=a.media_type==='video'?el('video','announcement-detail-media'):el('img','announcement-detail-media');media.src=a.media_url;if(a.media_type==='video'){media.controls=true;media.playsInline=true}else media.alt=a.title||'Imagem da comunicação';content.append(media)}
+  content.append(el('h2','',a.title||'Comunicação'));
+  if(a.body)content.append(el('p','announcement-detail-body',a.body));
+ }
+ if(isEvent){
+  const confirmation=el('section','announcement-confirmation invite-confirmation');
+  confirmation.append(el('strong','','Você vai participar?'));
+  const copy=el('p','announcement-confirmation-copy',a.attendance_response==='going'?'🙋 Sua presença está confirmada!':a.attendance_response==='not_going'?'Você informou que não poderá participar.':'Responda para avisar a equipe que você vai.');
   const choices=el('div','announcement-rsvp-choices');
   const going=btn('🙋 Eu vou',()=>saveResponse('going'),'primary small-button'),notGoing=btn('🙅 Não vou',()=>saveResponse('not_going'),'secondary small-button');
-  const clear=btn('Desmarcar resposta',()=>saveResponse('clear'),'secondary small-button');
+  const clear=btn('Alterar minha resposta',()=>saveResponse('clear'),'secondary small-button');
   const paint=()=>{going.classList.toggle('is-selected',a.attendance_response==='going');notGoing.classList.toggle('is-selected',a.attendance_response==='not_going');clear.hidden=!a.attendance_response};
   async function saveResponse(response){
    going.disabled=true;notGoing.disabled=true;clear.disabled=true;
    try{
     const result=await youthCall('respond_announcement',{announcement_id:a.id,response:response==='clear'?null:response});
     a.attendance_response=result.response||null;a.acknowledged_at=result.response?new Date().toISOString():null;
-    copy.textContent=a.attendance_response==='going'?'🙋 Presença confirmada!':a.attendance_response==='not_going'?'🙅 Você avisou que não poderá ir.':'Sua resposta foi desmarcada.';
+    copy.textContent=a.attendance_response==='going'?'🙋 Presença confirmada!':a.attendance_response==='not_going'?'🙅 Você informou que não poderá participar.':'Sua resposta foi removida. Você pode escolher novamente.';
     if(statusNode){statusNode.textContent=a.attendance_response==='going'?'🙋 Você confirmou que vai':a.attendance_response==='not_going'?'🙅 Você avisou que não vai':'⏳ Ainda não respondeu';statusNode.classList.toggle('is-acknowledged',!!a.attendance_response);statusNode.classList.toggle('is-not-going',a.attendance_response==='not_going')}
     paint();
-   }catch(e){copy.textContent=e.message}
+   }catch(e){copy.textContent='Não foi possível registrar: '+e.message}
    finally{going.disabled=false;notGoing.disabled=false;clear.disabled=false}
   }
   choices.append(going,notGoing);confirmation.append(copy,choices,clear);content.append(confirmation);paint();
