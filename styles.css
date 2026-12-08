@@ -1403,3 +1403,27 @@ button{font-size:14px}
 .devotional-roll-button{min-width:160px;min-height:46px}.devotional-shake-button{min-height:42px}
 @media(max-width:520px){.devotional-dice-play{gap:10px}.devotional-dice-stage{width:112px;height:112px}.devotional-dice-cube{--dice-size:72px}.devotional-dice-face{font-size:34px;border-radius:13px}.devotional-dice-face-front{transform:translateZ(36px)}.devotional-dice-face-back{transform:rotateY(180deg) translateZ(36px)}.devotional-dice-face-right{transform:rotateY(90deg) translateZ(36px)}.devotional-dice-face-left{transform:rotateY(-90deg) translateZ(36px)}.devotional-dice-face-top{transform:rotateX(90deg) translateZ(36px)}.devotional-dice-face-bottom{transform:rotateX(-90deg) translateZ(36px)}.devotional-dice-play button{flex:1 1 145px}}
 .devotional-dice-cube{width:78px;height:78px;font-size:46px}.devotional-dice-play button{flex:1 1 145px}.devotional-result-heading{font-size:19px}}
+
+
+/* Dado com Deus — lançamento cinematográfico em tela cheia */
+.devotional-dice-overlay{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,42px);padding:24px;background:radial-gradient(ellipse at 50% 42%,#55347f 0%,#26163f 48%,#100b1d 100%);color:#fff;overflow:hidden;opacity:1;transition:opacity .25s ease}
+.devotional-dice-overlay:before,.devotional-dice-overlay:after{content:"";position:absolute;width:72vmax;height:72vmax;border:1px solid #e7c97822;border-radius:50%;pointer-events:none;animation:dice-aura 5s ease-in-out infinite alternate}
+.devotional-dice-overlay:after{width:94vmax;height:94vmax;border-color:#d7b7ff18;animation-delay:-2.5s}
+.devotional-dice-overlay.is-revealing{opacity:0}
+.devotional-dice-full-kicker,.devotional-dice-full-title,.devotional-dice-full-hint,.devotional-dice-full-scene{position:relative;z-index:1;text-align:center}
+.devotional-dice-full-kicker{font-size:12px;letter-spacing:.22em;font-weight:800;color:#f1d995}
+.devotional-dice-full-title{font-size:clamp(25px,6vw,38px);font-weight:800;letter-spacing:-.03em}
+.devotional-dice-full-hint{font-size:14px;color:#e1d4f1}
+.devotional-dice-full-scene{width:min(78vw,390px);height:min(78vw,390px);display:grid;place-items:center;perspective:1000px;perspective-origin:50% 45%}
+.devotional-dice-full-cube{--dice-size:clamp(150px,39vw,205px);position:relative;width:var(--dice-size);height:var(--dice-size);transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-32deg);filter:drop-shadow(0 34px 25px #05020c88);will-change:transform}
+.devotional-dice-full-face{position:absolute;inset:0;display:grid;place-items:center;width:var(--dice-size);height:var(--dice-size);box-sizing:border-box;border:4px solid #fff0c8;border-radius:clamp(22px,5vw,32px);background:linear-gradient(145deg,#fffdf6 0%,#e8d7ff 52%,#b58ce3 100%);color:#392052;font-size:clamp(68px,17vw,100px);backface-visibility:hidden;box-shadow:inset 0 0 0 5px #8d65b944,inset 0 -13px 20px #64418a22}
+.devotional-dice-full-face-front{transform:translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-face-back{transform:rotateY(180deg) translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-face-right{transform:rotateY(90deg) translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-face-left{transform:rotateY(-90deg) translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-face-top{transform:rotateX(90deg) translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-face-bottom{transform:rotateX(-90deg) translateZ(calc(var(--dice-size)/2))}
+.devotional-dice-full-cube.is-tumbling{animation:devotional-big-dice-roll 2.3s cubic-bezier(.15,.72,.12,1) forwards}
+@keyframes devotional-big-dice-roll{0%{transform:rotateX(-25deg) rotateY(-35deg) rotateZ(0) translateY(0) scale(.86)}18%{transform:rotateX(330deg) rotateY(410deg) rotateZ(160deg) translateY(-42px) scale(1.08)}42%{transform:rotateX(790deg) rotateY(850deg) rotateZ(390deg) translateY(-80px) scale(1.13)}67%{transform:rotateX(1110deg) rotateY(1190deg) rotateZ(610deg) translateY(-22px) scale(1.04)}88%{transform:rotateX(1300deg) rotateY(1370deg) rotateZ(700deg) translateY(8px) scale(.98)}100%{transform:rotateX(var(--dice-end-x)) rotateY(var(--dice-end-y)) rotateZ(720deg) translateY(0) scale(1)}}
+@keyframes dice-aura{from{transform:scale(.94);opacity:.35}to{transform:scale(1.06);opacity:.85}}
+@media(prefers-reduced-motion:reduce){.devotional-dice-full-cube.is-tumbling{animation-duration:.7s}.devotional-dice-overlay:before,.devotional-dice-overlay:after{animation:none}}
