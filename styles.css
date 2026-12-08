@@ -1385,3 +1385,21 @@ button{font-size:14px}
 .invite-card-ribbon{position:relative;z-index:1}
 .invite-card-hero:has(.invite-card-background) .invite-card-shade{background:linear-gradient(180deg,rgba(5,17,38,.24) 0%,rgba(5,17,38,.4) 30%,rgba(5,17,38,.94) 100%)}
 @media(max-width:520px){.invite-card-hero,.invite-card-background,.invite-card-overlay-details{min-height:440px}.invite-card-overlay-details{padding:22px 16px}.invite-card-overlay-details .invite-card-info-grid{grid-template-columns:1fr}}
+
+/* Dado com Deus */
+.devotional-dice{margin:0 0 22px;padding:clamp(18px,4vw,28px);border:1px solid rgba(196,165,255,.3);background:linear-gradient(145deg,rgba(63,43,91,.9),rgba(28,23,40,.96));overflow:hidden}
+.devotional-dice-intro h2{font:800 clamp(24px,4vw,32px) Manrope;margin:8px 0}.devotional-dice-intro p{max-width:560px;line-height:1.65}
+.devotional-dice-play{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+.devotional-dice-cube{width:92px;height:92px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#e5d6ff,#a982e8);box-shadow:0 12px 28px #08051088;color:#251638;font-size:54px}
+.devotional-dice-cube.is-rolling{animation:devotional-dice-roll .95s cubic-bezier(.2,.8,.25,1)}
+@keyframes devotional-dice-roll{0%{transform:rotate(0) scale(1)}25%{transform:translate(-16px,-12px) rotate(160deg) scale(.9)}55%{transform:translate(16px,-8px) rotate(390deg) scale(1.08)}80%{transform:translate(-5px,3px) rotate(610deg) scale(.98)}100%{transform:rotate(720deg) scale(1)}}
+.devotional-dice-status{text-align:center;color:#d8c9ef;font-size:13px;margin:12px 0 0}.devotional-roll-button{min-width:160px;min-height:46px}.devotional-shake-button{min-height:42px}
+.devotional-dice-result{margin-top:20px;padding:20px;border-radius:18px;background:rgba(12,9,20,.42);border:1px solid rgba(196,165,255,.28)}
+.devotional-result-heading{display:flex;align-items:center;gap:12px;font:800 22px Manrope}.devotional-result-icon{font-size:32px}.devotional-result-time{margin-left:auto;font:700 12px 'DM Sans';color:#d5c0ff;background:#453361;padding:7px 11px;border-radius:30px}
+.devotional-result-description{line-height:1.75;color:#f5efff}.devotional-result-reference{color:#d0b8ff;font-size:13px}
+.devotional-timer{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 8px;margin:12px 0;background:rgba(255,255,255,.045);border-radius:14px}
+.devotional-timer-value{font:800 clamp(38px,8vw,52px) Manrope;font-variant-numeric:tabular-nums;color:#d6bdff}.devotional-timer-note{color:#bdb1ce;text-align:center;font-size:12px}
+.devotional-timer-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.devotional-writing-area{width:100%;margin:12px 0 5px;padding:12px;border-radius:12px;background:#f7f2ff;color:#241a35;border:1px solid #c4a5ff;font:inherit;resize:vertical}
+.devotional-private-note{display:block;color:#c5b5dd;font-size:11px;line-height:1.5}
+@media(max-width:520px){.devotional-dice-play{gap:10px}.devotional-dice-cube{width:78px;height:78px;font-size:46px}.devotional-dice-play button{flex:1 1 145px}.devotional-result-heading{font-size:19px}}
