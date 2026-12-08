@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.76';
+const APP_VERSION='0.2.77';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -291,7 +291,7 @@ async function loadPastoralDashboard(){
   const totals=el('div','pastoral-person-totals');
   totals.append(el('span','','🙋 '+counts.present+' presentes'),el('span','','✖ '+counts.absent+' ausências'),el('span','','🟡 '+counts.justified+' justificadas'));
   details.append(totals);
-  if(careNeeded){const cueText=consecutive?'Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.':'Há um retorno marcado como pendente no acompanhamento. Vale verificar se alguém da liderança pode dar continuidade.';details.append(el('p','pastoral-care-cue',cueText));flagged.push(person.display_name)}
+  if(careNeeded){let cueText;if(consecutive)cueText='Sugestão de cuidado: houve duas ausências consecutivas nas chamadas registradas. Vale considerar uma conversa acolhedora, sem presumir o motivo.';else{const pendingDate=new Date((latestFollowup.followup_date||'').slice(0,10)+'T00:00:00');const today=new Date();today.setHours(0,0,0,0);const elapsed=Math.max(0,Math.floor((today-pendingDate)/86400000));cueText='Há um retorno marcado como pendente'+(Number.isNaN(pendingDate.getTime())?'':elapsed===0?' desde hoje':` há ${elapsed} dia(s)`)+'. Vale verificar se alguém da liderança pode dar continuidade.';}details.append(el('p','pastoral-care-cue',cueText));flagged.push(person.display_name)}
   const lastRecord=own[0],lastDate=lastRecord?new Date(lastRecord.study_sessions?.starts_at||lastRecord.recorded_at):null;
   const personalMeta=el('div','pastoral-person-meta');
   personalMeta.append(el('span','',own.length+' encontro(s) com chamada'),el('span','',lastDate?'Último registro: '+lastDate.toLocaleDateString('pt-BR'):'Sem último registro'));
