@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.92';
+const APP_VERSION='0.2.93';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -164,14 +164,14 @@ async function loadCalendar(){
  renderCalendarGrid();renderCalendarDay()
 }
 async function loadSessions(){const {data:sessions,error}=await db.from('study_sessions').select('id,title,description,starts_at,status,group_id,series_id,audience,location,recurrence_key,announcement_id').gte('starts_at',new Date().toISOString()).eq('status','scheduled').order('starts_at').limit(150);if(error)throw error;const box=$('sessions-list');box.replaceChildren();if(!sessions.length)box.textContent='Nenhum encontro na agenda.';sessions.forEach(s=>item(box,s.title,fmt(s.starts_at)+' · '+(s.location||'Local a confirmar')+' · '+(s.audience==='targeted'?'Público selecionado':s.group_id?'Função específica':'Todos')+(s.recurrence_key||s.series_id?' · Repetição':''),[btn('Chamada',()=>openAttendance(s),'primary small-button'),btn(s.recurrence_key||s.series_id?'Encerrar repetição':'Cancelar encontro',async()=>{if(!confirm(s.recurrence_key||s.series_id?'Encerrar todas as próximas datas desta repetição?':'Cancelar este encontro?'))return;let result;if(s.announcement_id)result=await db.from('study_sessions').update({status:'cancelled'}).eq('announcement_id',s.announcement_id);else if(s.series_id)result=await db.rpc('stop_recurring_study_session',{p_series_id:s.series_id});else if(s.recurrence_key)result=await db.from('study_sessions').update({status:'cancelled'}).eq('recurrence_key',s.recurrence_key);else result=await db.from('study_sessions').update({status:'cancelled'}).eq('id',s.id);if(result.error)return alert(result.error.message);await loadSessions()},'secondary small-button')]))}
-async function openAttendance(s){state.attendance=s;$('attendance-panel').hidden=false;$('attendance-title').textContent='Chamada: '+s.title;$('attendance-meta').textContent=fmt(s.starts_at)+(s.location?' · '+s.location:'');const [p,r,l,sg,sp]=await Promise.all([db.from('participants').select('id,display_name').eq('active',true).order('display_name'),db.from('attendance_records').select('participant_id,status').eq('session_id',s.id),db.from('participant_groups').select('participant_id,group_id'),db.from('study_session_group_targets').select('group_id').eq('session_id',s.id),db.from('study_session_participant_targets').select('participant_id').eq('session_id',s.id)]);if(p.error||r.error||l.error||sg.error||sp.error)throw p.error||r.error||l.error||sg.error||sp.error;let ids;if(s.audience==='targeted'){const gs=(sg.data||[]).map(x=>x.group_id);ids=new Set([...(sp.data||[]).map(x=>x.participant_id),...l.data.filter(x=>gs.includes(x.group_id)).map(x=>x.participant_id)])}else if(s.group_id)ids=new Set(l.data.filter(x=>x.group_id===s.group_id).map(x=>x.participant_id));else ids=new Set(p.data.map(x=>x.id));const people=p.data.filter(x=>ids.has(x.id)),prev=new Map(r.data.map(x=>[x.participant_id,x.status])),box=$('attendance-list');box.replaceChildren();if(!people.length){box.textContent='Nenhum participante selecionado para esta chamada.';return}people.forEach(person=>{const row=el('div','attendance-row'),name=el('strong','',person.display_name),sel=el('select');sel.dataset.pid=person.id;[['present','Presente'],['absent','Ausente'],['justified','Justificada']].forEach(([v,l])=>sel.add(new Option(l,v)));sel.value=prev.get(person.id)||'present';sel.addEventListener('change',attendanceSummary);row.append(name,sel);box.append(row)});attendanceSummary();$('attendance-message').textContent=''}
+async function openAttendance(s){state.attendance=s;$('attendance-panel').hidden=false;$('attendance-title').textContent='Chamada: '+s.title;$('attendance-meta').textContent=fmt(s.starts_at)+(s.location?' · '+s.location:'');const [p,r,l,sg,sp]=await Promise.all([db.from('participants').select('id,display_name,participant_type').eq('active',true).order('display_name'),db.from('attendance_records').select('participant_id,status').eq('session_id',s.id),db.from('participant_groups').select('participant_id,group_id'),db.from('study_session_group_targets').select('group_id').eq('session_id',s.id),db.from('study_session_participant_targets').select('participant_id').eq('session_id',s.id)]);if(p.error||r.error||l.error||sg.error||sp.error)throw p.error||r.error||l.error||sg.error||sp.error;let ids;if(s.audience==='targeted'){const gs=(sg.data||[]).map(x=>x.group_id);ids=new Set([...(sp.data||[]).map(x=>x.participant_id),...l.data.filter(x=>gs.includes(x.group_id)).map(x=>x.participant_id)])}else if(s.group_id)ids=new Set(l.data.filter(x=>x.group_id===s.group_id).map(x=>x.participant_id));else ids=new Set(p.data.map(x=>x.id));const people=p.data.filter(x=>ids.has(x.id)),prev=new Map(r.data.map(x=>[x.participant_id,x.status])),box=$('attendance-list');box.replaceChildren();if(!people.length){box.textContent='Nenhum participante selecionado para esta chamada.';return}people.forEach(person=>{const isChild=person.participant_type==='child',row=el('div','attendance-row'+(isChild?' attendance-child-row':' attendance-youth-row')),name=el('strong','',person.display_name),sel=el('select');sel.dataset.pid=person.id;[['present','Presente'],['absent','Ausente'],['justified','Justificada']].forEach(([v,l])=>sel.add(new Option(l,v)));sel.value=prev.get(person.id)||'present';sel.addEventListener('change',attendanceSummary);row.append(name,el('span','attendance-type-tag',isChild?'🧒 Criança':'🧑 Jovem'),sel);box.append(row)});attendanceSummary();$('attendance-message').textContent=''}
 function attendanceSummary(){const c={present:0,absent:0,justified:0};document.querySelectorAll('#attendance-list select').forEach(s=>c[s.value]++);$('attendance-summary').textContent='Presentes: '+c.present+' · Ausentes: '+c.absent+' · Justificadas: '+c.justified}
 async function loadAttendanceHistory(){
- const {data,error}=await db.from('attendance_records').select('participant_id,status,recorded_at,participants(display_name),study_sessions(title,starts_at)').order('recorded_at',{ascending:false}).limit(2000);if(error)throw error;
- const stats=new Map();(data||[]).forEach(r=>{if(!stats.has(r.participant_id))stats.set(r.participant_id,{name:r.participants?.display_name||'Participante',present:0,absent:0,justified:0,records:[]});const x=stats.get(r.participant_id);x[r.status]=(x[r.status]||0)+1;x.records.push(r)});
+ const {data,error}=await db.from('attendance_records').select('participant_id,status,recorded_at,participants(display_name,participant_type),study_sessions(title,starts_at)').order('recorded_at',{ascending:false}).limit(2000);if(error)throw error;
+ const stats=new Map();(data||[]).forEach(r=>{if(!stats.has(r.participant_id))stats.set(r.participant_id,{name:r.participants?.display_name||'Participante',participant_type:r.participants?.participant_type||'youth',present:0,absent:0,justified:0,records:[]});const x=stats.get(r.participant_id);x[r.status]=(x[r.status]||0)+1;x.records.push(r)});
  const box=$('attendance-history-list');box.replaceChildren();if(!stats.size){box.textContent='Os registros de cada estudo aparecerão aqui depois da primeira chamada.';return}
  [...stats.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).forEach(x=>{
-  const details=el('details','attendance-person-history'),summary=el('summary',''),totals=el('span','attendance-person-totals','Presenças '+x.present+' · Ausências '+x.absent+' · Justificadas '+x.justified);
+  const details=el('details','attendance-person-history '+(x.participant_type==='child'?'attendance-child-history':'attendance-youth-history')),summary=el('summary',''),totals=el('span','attendance-person-totals','Presenças '+x.present+' · Ausências '+x.absent+' · Justificadas '+x.justified);
   summary.append(el('strong','',x.name),totals);details.append(summary);const rows=el('div','attendance-person-sessions');
   x.records.forEach(r=>{const session=r.study_sessions||{},date=new Date(session.starts_at||r.recorded_at),status=r.status==='present'?'Presente':r.status==='absent'?'Ausente':'Justificada',line=el('div','attendance-person-session');line.append(el('strong','',session.title||'Encontro'),el('span','',date.toLocaleDateString('pt-BR')+' · '+status));rows.append(line)});
   details.append(rows);box.append(details);
@@ -200,7 +200,7 @@ async function loadPastoralDashboard(){
  if(!list||!summary)return;
  list.replaceChildren();summary.replaceChildren();attention.hidden=true;attention.replaceChildren();
  const period=$('pastoral-period')?.value||'90',days=period==='all'?null:Number(period),cutoff=days?Date.now()-days*86400000:0;
- const {data:people,error:peopleError}=await db.from('participants').select('id,display_name').eq('active',true).eq('participant_type','youth').order('display_name');
+ const {data:people,error:peopleError}=await db.from('participants').select('id,display_name,participant_type').eq('active',true).in('participant_type',['youth','child']).order('participant_type').order('display_name');
  if(peopleError)throw peopleError;
  const ids=(people||[]).map(p=>p.id);
  let records=[],allRecords=[],followups=[];
@@ -232,7 +232,7 @@ async function loadPastoralDashboard(){
  const previousDecided=previousTotals.present+previousTotals.absent,previousRate=previousDecided?Math.round(previousTotals.present/previousDecided*100):null;
 
  if(report){report.replaceChildren();const metrics=el('div','pastoral-report-metrics');const addMetric=(label,value,note)=>{const item=el('article','pastoral-report-metric');item.append(el('span','',label),el('strong','',String(value)),el('small','',note));metrics.append(item)};
- addMetric('Encontros com chamada',monthSessions.size,'No mês selecionado');addMetric('Jovens com registro',byPerson.size,'De '+people.length+' jovens ativos');addMetric('Presença',monthRate===null?'—':monthRate+'%',monthTotals.present+' presentes em '+monthDecided+' respostas');
+ addMetric('Encontros com chamada',monthSessions.size,'No mês selecionado');addMetric('Jovens e crianças com registro',byPerson.size,'De '+people.length+' participantes ativos');addMetric('Presença',monthRate===null?'—':monthRate+'%',monthTotals.present+' presentes em '+monthDecided+' respostas');
  addMetric('Ausências',monthTotals.absent,monthTotals.justified+' justificadas à parte');report.append(metrics);
  const comparison=el('section','pastoral-report-comparison'),comparisonTitle=el('strong','','Comparação com '+previousDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
  comparison.append(comparisonTitle);
@@ -254,25 +254,25 @@ async function loadPastoralDashboard(){
  trendMonths.forEach(month=>{const valid=month.present+month.absent,pct=valid?Math.round(month.present/valid*100):null,row=el('div','pastoral-report-trend-row'),label=el('span','pastoral-report-trend-label',month.date.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})),track=el('div','pastoral-report-trend-track'),bar=el('div','pastoral-report-trend-bar'),value=el('strong','pastoral-report-trend-value',pct===null?'—':pct+'% · '+valid+' resp.');track.setAttribute('role','img');track.setAttribute('aria-label',pct===null?'Sem chamadas registradas':pct+'% de presença');bar.style.width=(pct===null?0:pct)+'%';track.append(bar);row.append(label,track,value);if(pct===null)row.classList.add('is-empty');trendRows.append(row)});
  trend.append(trendRows);report.append(trend);
 
- const listBox=el('div','pastoral-report-people');listBox.append(el('strong','',monthRecords.length?'Detalhamento por jovem':'Nenhuma chamada registrada neste mês'));
+ const listBox=el('div','pastoral-report-people');listBox.append(el('strong','',monthRecords.length?'Detalhamento por pessoa':'Nenhuma chamada registrada neste mês'));
  if(!monthRecords.length)listBox.append(el('p','empty-state','Não há registros de chamadas para o mês selecionado.'));
  else people.filter(p=>byPerson.has(p.id)).forEach(p=>{const v=byPerson.get(p.id),valid=v.present+v.absent,pct=valid?Math.round(v.present/valid*100):null,row=el('div','pastoral-report-person');row.append(el('strong','',p.display_name),el('span','',(pct===null?'Sem respostas válidas':pct+'% de presença')+' · '+v.present+' presentes · '+v.absent+' ausências · '+v.justified+' justificadas'));listBox.append(row)});
- const noData=people.length-byPerson.size;if(noData)listBox.append(el('small','pastoral-report-no-data',noData+' jovem(ns) ativo(s) sem registro no mês.'));
+ const noData=people.length-byPerson.size;if(noData)listBox.append(el('small','pastoral-report-no-data',noData+' participante(s) ativo(s) sem registro no mês.'));
  report.append(listBox);
  }
  const decided=total.present+total.absent,rate=decided?Math.round(total.present/decided*100):null;
  const metric=(label,value,note)=>{const card=el('article','pastoral-metric'),name=el('span','',label),number=el('strong','',String(value)),detail=el('small','',note);card.append(name,number,detail);summary.append(card)};
- metric('Jovens ativos',people.length,'Participantes do tipo jovem');
+ metric('Jovens e crianças',people.length,'Todos os participantes ativos');
  metric('Chamadas registradas',sessionIds.size,'Encontros com presença lançada');
  metric('Presença nas chamadas',rate===null?'—':rate+'%',rate===null?'Ainda sem registros':total.present+' presentes de '+decided+' respostas válidas');
  metric('Ausências registradas',total.absent,'Justificativas são contabilizadas à parte');
- if(!people.length){list.append(el('p','empty-state','Nenhum jovem ativo cadastrado.'));return}
+ if(!people.length){list.append(el('p','empty-state','Nenhum jovem ou criança ativo cadastrado.'));return}
  const flagged=[];
  const outcomeLabel={contacted:'Conversa realizada',attempted:'Tentativa de contato',pending:'Retorno pendente'};
  list.parentElement.querySelectorAll('.pastoral-filters').forEach(node=>node.remove());
  const filters=el('div','pastoral-filters');
- const search=el('input');search.type='search';search.placeholder='Pesquisar jovem pelo nome…';search.setAttribute('aria-label','Pesquisar jovem pelo nome');
- const filter=el('select');[['all','Todos os jovens'],['attention','Precisam de atenção'],['no-records','Sem chamadas'],['contacted','Com contato registrado']].forEach(([v,l])=>filter.add(new Option(l,v)));
+ const search=el('input');search.type='search';search.placeholder='Pesquisar jovem ou criança pelo nome…';search.setAttribute('aria-label','Pesquisar jovem ou criança pelo nome');
+ const filter=el('select');[['all','Todos'],['attention','Precisam de atenção'],['no-records','Sem chamadas'],['contacted','Com contato registrado']].forEach(([v,l])=>filter.add(new Option(l,v)));
  filters.append(search,filter);list.before(filters);
  const applyFilters=()=>{const term=search.value.trim().toLocaleLowerCase('pt-BR'),mode=filter.value;list.querySelectorAll('.pastoral-person-card').forEach(card=>{const name=card.dataset.name||'',state=card.dataset.state||'';card.hidden=!(name.includes(term)&&(mode==='all'||state===mode))})};
  search.addEventListener('input',applyFilters);filter.addEventListener('change',applyFilters);
@@ -285,9 +285,9 @@ async function loadPastoralDashboard(){
   const latestFollowup=personFollowups[0];
   const careNeeded=consecutive||latestFollowup?.outcome==='pending';
   const cardState=careNeeded?'attention':!own.length?'no-records':personFollowups.length?'contacted':'all';
-  const details=el('details','pastoral-person-card');details.dataset.name=person.display_name.toLocaleLowerCase('pt-BR');details.dataset.state=cardState;
+  const isChild=person.participant_type==='child';const details=el('details','pastoral-person-card'+(isChild?' pastoral-child-card':' pastoral-youth-card'));details.dataset.name=person.display_name.toLocaleLowerCase('pt-BR');details.dataset.state=cardState;
   const head=el('summary','pastoral-person-summary'),name=el('strong','',person.display_name),status=el('span','pastoral-person-rate',pct===null?'Sem chamadas':pct+'% de presença');
-  head.append(name,status);details.append(head);
+  head.append(name,el('span','pastoral-type-tag',isChild?'🧒 Criança':'🧑 Jovem'),status);details.append(head);
   const totals=el('div','pastoral-person-totals');
   totals.append(el('span','','🙋 '+counts.present+' presentes'),el('span','','✖ '+counts.absent+' ausências'),el('span','','🟡 '+counts.justified+' justificadas'));
   details.append(totals);
@@ -410,7 +410,7 @@ async function loadPastoralDashboard(){
  if(flagged.length){
   attention.hidden=false;
   attention.append(el('strong','','Acompanhamento sugerido'));
-  attention.append(el('p','',flagged.length+' jovem(ns) têm um ponto de acompanhamento: ausência consecutiva ou retorno pendente. É um lembrete privado para a liderança, não um diagnóstico nem uma notificação automática.'));
+  attention.append(el('p','',flagged.length+' participante(s) têm um ponto de acompanhamento: ausência consecutiva ou retorno pendente. É um lembrete privado para a liderança, não um diagnóstico nem uma notificação automática.'));
  }
  if(!records.length)list.prepend(el('p','empty-state','Ainda não há chamadas no período. Você já pode registrar contatos pastorais; os indicadores de frequência aparecerão após as primeiras chamadas.'));
 }
