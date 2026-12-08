@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.88';
+const APP_VERSION='0.2.89';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1169,14 +1169,21 @@ function renderDevotionalDice(host){
   if(roll.disabled)return;
   let index=Math.floor(Math.random()*options.length);
   if(options.length>1&&index===lastIndex)index=(index+1+Math.floor(Math.random()*(options.length-1)))%options.length;
-  const finalRotations=['rotateX(-90deg) rotateY(1440deg)','rotateX(90deg) rotateY(1440deg)','rotateZ(-90deg) rotateY(1440deg)','rotateZ(90deg) rotateY(1440deg)','rotateX(1440deg) rotateY(0deg)','rotateX(1620deg) rotateY(0deg)'];
-  result.hidden=true;roll.disabled=true;shake.disabled=true;
-  cube.classList.remove('is-settled');cube.style.transition='none';cube.style.transform='rotateX(0deg) rotateY(0deg) rotateZ(0deg)';void cube.offsetWidth;
-  cube.style.transition='transform 1.65s cubic-bezier(.16,.78,.22,1)';
-  cube.style.transform='rotateX(1080deg) rotateY(1260deg) rotateZ(900deg)';
-  status.textContent='O dado está rolando…';
-  requestAnimationFrame(()=>{cube.style.transform=finalRotations[index]});
-  setTimeout(()=>{cube.classList.add('is-settled');showResult(index);roll.disabled=false;shake.disabled=false;if(navigator.vibrate)navigator.vibrate([45,35,90])},1750);
+  const targets=[{x:1440,y:1440},{x:1530,y:1440},{x:1440,y:1350},{x:1440,y:1530},{x:1350,y:1440},{x:1530,y:1440}];
+  const target=targets[index];
+  result.hidden=true;roll.disabled=true;shake.disabled=true;cube.classList.remove('is-settled');
+  status.textContent='Prepare-se… o dado está rolando!';
+  const overlay=el('div','devotional-dice-overlay');
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Dado com Deus rolando');
+  const scene=el('div','devotional-dice-full-scene'),bigCube=el('div','devotional-dice-full-cube');
+  const sides=[['front',0],['right',2],['back',1],['left',3],['top',4],['bottom',5]];
+  sides.forEach(([side,optIndex])=>bigCube.append(el('div','devotional-dice-full-face devotional-dice-full-face-'+side,options[optIndex].icon)));
+  scene.append(bigCube);
+  overlay.append(el('div','devotional-dice-full-kicker','UM MOMENTO COM DEUS'),el('div','devotional-dice-full-title','O dado está rolando…'),scene,el('div','devotional-dice-full-hint','Deixe Deus conduzir esse momento'));
+  document.body.append(overlay);
+  bigCube.style.setProperty('--dice-end-x',target.x+'deg');bigCube.style.setProperty('--dice-end-y',target.y+'deg');
+  requestAnimationFrame(()=>bigCube.classList.add('is-tumbling'));
+  setTimeout(()=>{overlay.classList.add('is-revealing');setTimeout(()=>overlay.remove(),260);showResult(index);roll.disabled=false;shake.disabled=false;if(navigator.vibrate)navigator.vibrate([55,35,110])},2350);
  }
  async function enableShake(){if(shakeOn){shakeOn=false;window.removeEventListener('devicemotion',onMotion);shake.textContent='〰 Ativar chacoalhar';status.textContent='Chacoalhar desativado. Você ainda pode tocar em Jogar o dado.';return}try{if(!('DeviceMotionEvent'in window))throw new Error('Este aparelho ou navegador não disponibiliza o sensor de movimento.');if(typeof DeviceMotionEvent.requestPermission==='function'){const permission=await DeviceMotionEvent.requestPermission();if(permission!=='granted')throw new Error('Acesso ao movimento não autorizado.')}shakeOn=true;window.addEventListener('devicemotion',onMotion);shake.textContent='〰 Chacoalhar ativado';status.textContent='Agora chacoalhe o celular para lançar o dado!'}catch(e){status.textContent=e.message+' Use o botão Jogar o dado.'}}
  function onMotion(event){const a=event.accelerationIncludingGravity;if(!a)return;const total=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(total>26&&total-accel>13&&Date.now()-lastShake>1400){lastShake=Date.now();rollDice()}accel=total}
