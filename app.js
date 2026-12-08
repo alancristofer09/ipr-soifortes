@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.91';
+const APP_VERSION='0.2.92';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1152,12 +1152,9 @@ function renderDevotionalDice(host){
  ];
  const section=el('section','panel devotional-dice'),intro=el('div','devotional-dice-intro');
  intro.append(el('span','eyebrow','UM MOMENTO COM DEUS'),el('h2','','Dado com Deus'),el('p','muted','Deixe o dado sortear uma experiência para o seu momento devocional. Chacoalhe o celular ou toque no botão.'));
- const play=el('div','devotional-dice-play'),stage=el('div','devotional-dice-stage'),cube=el('div','devotional-dice-cube');
- const faceMap=[['front',0],['back',1],['right',2],['left',3],['top',4],['bottom',5]];
- faceMap.forEach(([side,index])=>{const face=el('div','devotional-dice-face devotional-dice-face-'+side,options[index].icon);face.setAttribute('aria-hidden','true');cube.append(face)});
- stage.append(cube);
+ const play=el('div','devotional-dice-play'),cube=el('div','devotional-dice-cube','🎲');
  const shake=btn('〰 Ativar chacoalhar',enableShake,'secondary small-button');shake.classList.add('devotional-shake-button');
- const roll=btn('Jogar o dado',rollDice,'primary devotional-roll-button');play.append(stage,roll,shake);
+ const roll=btn('Jogar o dado',rollDice,'primary devotional-roll-button');play.append(cube,roll,shake);
  const status=el('p','devotional-dice-status','Seu próximo momento pode começar com uma simples pausa.');
  const result=el('div','devotional-dice-result');result.hidden=true;section.append(intro,play,status,result);host.prepend(section);
  let lastIndex=-1,interval=null,remaining=0,shakeOn=false,lastShake=0,accel=0;
@@ -1165,19 +1162,7 @@ function renderDevotionalDice(host){
  function timerText(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
  function startTimer(){const display=result.querySelector('.devotional-timer-value'),start=result.querySelector('[data-timer-start]');if(!display||!start)return;if(interval){stopTimer();start.textContent='Continuar';return}if(remaining<=0)remaining=options[lastIndex].minutes*60;start.textContent='Pausar';interval=setInterval(()=>{remaining=Math.max(0,remaining-1);display.textContent=timerText(remaining);if(remaining===0){stopTimer();start.textContent='Começar novamente';const note=result.querySelector('.devotional-timer-note');if(note)note.textContent='Seu tempo terminou. Que esse momento continue dando frutos no seu dia.';if(navigator.vibrate)navigator.vibrate([120,70,180])}},1000)}
  function showResult(index){stopTimer();lastIndex=index;const item=options[index];remaining=item.minutes*60;result.replaceChildren();result.hidden=false;const top=el('div','devotional-result-heading');top.append(el('span','devotional-result-icon',item.icon),el('div','',item.name),el('span','devotional-result-time',item.minutes+' min'));result.append(top,el('p','devotional-result-description',item.desc),el('p','devotional-result-reference','Leia também: '+item.ref));if(item.name==='Escrever'){const area=el('textarea','devotional-writing-area');area.rows=3;area.maxLength=2000;area.placeholder='Escreva aqui seu registro pessoal…';result.append(area,el('small','devotional-private-note','Este registro fica somente nesta tela e não é enviado nem salvo no aplicativo.'))}const timer=el('div','devotional-timer');timer.append(el('span','devotional-timer-value',timerText(remaining)),el('small','devotional-timer-note','Tempo sugerido · você pode pausar ou encerrar quando quiser.'));const actions=el('div','devotional-timer-actions'),start=btn('Começar',startTimer,'primary small-button');start.dataset.timerStart='true';const finish=btn('Concluir momento',()=>{stopTimer();result.hidden=true;status.textContent='Momento concluído. Que Deus fortaleça sua caminhada!';if(navigator.vibrate)navigator.vibrate(80)},'secondary small-button');const again=btn('Sortear novamente',rollDice,'secondary small-button');actions.append(start,finish,again);result.append(timer,actions);status.textContent='O dado escolheu: '+item.name+'. Aproveite seu momento!'}
- function rollDice(){
-  if(roll.disabled)return;
-  let index=Math.floor(Math.random()*options.length);
-  if(options.length>1&&index===lastIndex)index=(index+1+Math.floor(Math.random()*(options.length-1)))%options.length;
-  const finalRotations=['rotateX(-90deg) rotateY(1440deg)','rotateX(90deg) rotateY(1440deg)','rotateZ(-90deg) rotateY(1440deg)','rotateZ(90deg) rotateY(1440deg)','rotateX(1440deg) rotateY(0deg)','rotateX(1620deg) rotateY(0deg)'];
-  result.hidden=true;roll.disabled=true;shake.disabled=true;
-  cube.classList.remove('is-settled');cube.style.transition='none';cube.style.transform='rotateX(0deg) rotateY(0deg) rotateZ(0deg)';void cube.offsetWidth;
-  cube.style.transition='transform 1.65s cubic-bezier(.16,.78,.22,1)';
-  cube.style.transform='rotateX(1080deg) rotateY(1260deg) rotateZ(900deg)';
-  status.textContent='O dado está rolando…';
-  requestAnimationFrame(()=>{cube.style.transform=finalRotations[index]});
-  setTimeout(()=>{cube.classList.add('is-settled');showResult(index);roll.disabled=false;shake.disabled=false;if(navigator.vibrate)navigator.vibrate([45,35,90])},1750);
- }
+ function rollDice(){if(roll.disabled)return;let index=Math.floor(Math.random()*options.length);if(options.length>1&&index===lastIndex)index=(index+1+Math.floor(Math.random()*(options.length-1)))%options.length;result.hidden=true;roll.disabled=true;cube.classList.remove('is-rolling');void cube.offsetWidth;cube.classList.add('is-rolling');status.textContent='O dado está rolando…';setTimeout(()=>{cube.classList.remove('is-rolling');cube.textContent=options[index].icon;showResult(index);roll.disabled=false;if(navigator.vibrate)navigator.vibrate([45,35,90])},950)}
  async function enableShake(){if(shakeOn){shakeOn=false;window.removeEventListener('devicemotion',onMotion);shake.textContent='〰 Ativar chacoalhar';status.textContent='Chacoalhar desativado. Você ainda pode tocar em Jogar o dado.';return}try{if(!('DeviceMotionEvent'in window))throw new Error('Este aparelho ou navegador não disponibiliza o sensor de movimento.');if(typeof DeviceMotionEvent.requestPermission==='function'){const permission=await DeviceMotionEvent.requestPermission();if(permission!=='granted')throw new Error('Acesso ao movimento não autorizado.')}shakeOn=true;window.addEventListener('devicemotion',onMotion);shake.textContent='〰 Chacoalhar ativado';status.textContent='Agora chacoalhe o celular para lançar o dado!'}catch(e){status.textContent=e.message+' Use o botão Jogar o dado.'}}
  function onMotion(event){const a=event.accelerationIncludingGravity;if(!a)return;const total=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(total>26&&total-accel>13&&Date.now()-lastShake>1400){lastShake=Date.now();rollDice()}accel=total}
 }
