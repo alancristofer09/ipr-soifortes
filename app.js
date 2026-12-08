@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.77';
+const APP_VERSION='0.2.78';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -550,7 +550,7 @@ async function loadAnnouncements(){
   line.append(name,stateLabel);trackingList.append(line);
  });
  tracking.append(trackingSummary,trackingList);info.append(tracking);
- const actions=el('div','session-actions');actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
+ const actions=el('div','session-actions');actions.append(btn('↗ Compartilhar',()=>shareAnnouncement(a),'secondary small-button'));actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
  actions.append(btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}));
  actions.append(btn('Arquivar',async()=>{if(!confirm('Arquivar esta comunicação? As chamadas e os registros de estudo vinculados serão preservados.'))return;try{const {error}=await db.from('announcements').update({published:false}).eq('id',a.id);if(error)throw error;await loadAnnouncements()}catch(e){alert('Não foi possível arquivar: '+e.message)}}));
  actions.append(btn('Excluir aviso',async()=>{if(!confirm('Excluir definitivamente este aviso e suas confirmações? Os encontros e as chamadas já registradas serão preservados, mas o aviso não poderá ser recuperado.'))return;try{const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível excluir o aviso: '+e.message)}}));
@@ -952,7 +952,7 @@ async function attachVideoProgress(frame,content,card){
 async function shareAnnouncement(a){
  const url=location.origin+location.pathname,text=[a.title,a.body].filter(Boolean).join('\n\n');
  try{if(navigator.share){await navigator.share({title:a.title||'Comunicação IPR SOIFORTES',text,url});return}
- const value=[a.title,text,url].filter(Boolean).join('\n\n');
+ const value=[text,url].filter(Boolean).join('\n\n');
  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);alert('Texto e link copiados. Agora é só enviar para seus contatos.');return}
  const area=el('textarea');area.value=value;document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'Texto e link copiados.':'Não foi possível copiar automaticamente.');
  }catch(e){if(e?.name!=='AbortError')alert('Não foi possível compartilhar: '+(e.message||'tente novamente.'))}
