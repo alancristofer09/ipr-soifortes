@@ -1013,24 +1013,6 @@ function openAnnouncementDetails(a,statusNode){
   hero.append(shade,details);
   invite.append(ribbon,hero);
   content.append(invite);
-  const details=el('div','invite-card-details');
-  details.append(el('span','invite-card-eyebrow','VOCÊ É NOSSO CONVIDADO'));
-  details.append(el('h2','invite-card-title',a.title||'Encontro da juventude'));
-  const date=new Date(a.event_starts_at);
-  const dateText=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date);
-  const timeText=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(date);
-  const info=el('div','invite-card-info-grid');
-  const dateInfo=el('div','invite-card-info'),dateIcon=el('span','invite-card-info-icon','📅'),dateCopy=el('div');
-  dateCopy.append(el('small','','DATA'),el('strong','',dateText));dateInfo.append(dateIcon,dateCopy);
-  const timeInfo=el('div','invite-card-info'),timeIcon=el('span','invite-card-info-icon','🕒'),timeCopy=el('div');
-  timeCopy.append(el('small','','HORÁRIO'),el('strong','',timeText));timeInfo.append(timeIcon,timeCopy);
-  info.append(dateInfo,timeInfo);
-  if(a.event_location){const place=el('div','invite-card-info invite-card-location'),placeIcon=el('span','invite-card-info-icon','📍'),placeCopy=el('div');placeCopy.append(el('small','','LOCAL'),el('strong','',a.event_location));place.append(placeIcon,placeCopy);info.append(place)}
-  details.append(info);
-  if(a.body)details.append(el('p','invite-card-message',a.body));
-  details.append(el('div','invite-card-footer','IPR SOIFORTES • JUVENTUDE'));
-  invite.append(ribbon,hero,details);
-  content.append(invite);
  }else{
   if(a.media_url){const media=a.media_type==='video'?el('video','announcement-detail-media'):el('img','announcement-detail-media');media.src=a.media_url;if(a.media_type==='video'){media.controls=true;media.playsInline=true}else media.alt=a.title||'Imagem da comunicação';content.append(media)}
   content.append(el('h2','',a.title||'Comunicação'));
