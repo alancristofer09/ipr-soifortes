@@ -1332,3 +1332,34 @@ button{font-size:14px}
 
 /* Evolução mensal da frequência no relatório pastoral */
 #pastoral-section .pastoral-report-trend{margin:14px 0 18px;padding:14px;border:1px solid #e5ddec;border-radius:11px;background:#fff}#pastoral-section .pastoral-report-trend>strong{display:block;font-size:12px;color:#38264d!important}#pastoral-section .pastoral-report-trend-note{margin:5px 0 12px;font-size:10px;color:#71677a!important}#pastoral-section .pastoral-report-trend-rows{display:grid;gap:9px}#pastoral-section .pastoral-report-trend-row{display:grid;grid-template-columns:76px minmax(50px,1fr) 78px;align-items:center;gap:9px}#pastoral-section .pastoral-report-trend-label{font-size:10px;color:#5e5368!important;text-transform:capitalize}#pastoral-section .pastoral-report-trend-track{height:11px;border-radius:20px;background:#eee9f3;overflow:hidden}#pastoral-section .pastoral-report-trend-bar{height:100%;border-radius:20px;background:#397e9f;min-width:0}#pastoral-section .pastoral-report-trend-value{font-size:11px;text-align:right;color:#38264d!important}#pastoral-section .pastoral-report-trend-row.is-empty .pastoral-report-trend-track{background:repeating-linear-gradient(135deg,#eee9f3,#eee9f3 4px,#fff 4px,#fff 8px)}
+
+
+/* Convite digital completo do IPR SOIFORTES */
+.announcement-detail-dialog.is-invite{width:min(680px,calc(100% - 20px));padding:0;border:0;background:#f3f5fb}
+.announcement-detail-dialog.is-invite .invite-detail-content{padding:clamp(12px,3vw,24px);gap:14px}
+.invite-digital-card{overflow:hidden;border:1px solid #d8e1f1;border-radius:22px;background:#fff;box-shadow:0 14px 40px rgba(15,35,75,.14)}
+.invite-card-ribbon{padding:11px 18px;background:linear-gradient(100deg,#102b59,#176c91);color:#fff;font-size:11px;font-weight:900;letter-spacing:2px;text-align:center}
+.invite-card-hero{position:relative;min-height:96px;background:linear-gradient(135deg,#102b59,#087f9e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.invite-card-hero:has(.invite-card-media){background:#0e1c35}
+.invite-card-media{display:block;width:100%;max-height:340px;min-height:120px;object-fit:cover;border-radius:0}
+.invite-card-brand-mark{display:grid;gap:2px;text-align:center;color:#fff;font-size:38px;font-weight:950;letter-spacing:5px}
+.invite-card-brand-mark span{font-size:12px;letter-spacing:5px}
+.invite-card-details{padding:clamp(18px,4vw,30px);color:#19243a}
+.invite-card-eyebrow{display:block;margin-bottom:8px;color:#087e9b;font-size:10px;font-weight:900;letter-spacing:2px}
+.invite-card-title{margin:0 0 18px;color:#14284b;font-size:clamp(23px,5vw,34px);line-height:1.12;font-weight:900}
+.invite-card-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.invite-card-info{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid #e0e8f2;border-radius:13px;background:#f5f8fc}
+.invite-card-info-icon{font-size:20px;line-height:1.3}
+.invite-card-info>div{display:grid;gap:4px;min-width:0}
+.invite-card-info small{color:#58708d;font-size:9px;font-weight:900;letter-spacing:1px}
+.invite-card-info strong{color:#192b48;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.invite-card-location{grid-column:1/-1}
+.invite-card-message{margin:17px 0 0;color:#34445c;font-size:14px;line-height:1.7;white-space:pre-wrap}
+.invite-card-footer{margin-top:20px;padding-top:13px;border-top:1px solid #e5ebf3;color:#54708f;font-size:10px;font-weight:900;letter-spacing:1.5px;text-align:center}
+.invite-confirmation{margin:0;border-color:#d5e2f2;background:#fff}
+.invite-confirmation>strong{color:#15345e;font-size:16px}
+.invite-confirmation .announcement-rsvp-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.invite-confirmation .announcement-rsvp-choices button{min-height:48px}
+.invite-confirmation .primary{background:linear-gradient(110deg,#12376b,#087e9b);border-color:transparent}
+.invite-confirmation .is-selected{outline:3px solid rgba(8,126,155,.22)}
+@media(max-width:520px){.invite-card-info-grid{grid-template-columns:1fr}.invite-card-location{grid-column:auto}.invite-confirmation .announcement-rsvp-choices{grid-template-columns:1fr}}
