@@ -1,5 +1,5 @@
-const CACHE='ipr-soifortes-shell-v116';
-const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./logo.svg'];
+const CACHE='ipr-soifortes-shell-v117';
+const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon-64.png','./logo.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
   self.skipWaiting();
@@ -17,8 +17,8 @@ self.addEventListener('push',event=>{
   const isInvite=data.kind==='invite';
   event.waitUntil(self.registration.showNotification(data.title||'IPR SOIFORTES | Nova mensagem',{
     body:data.body||'Há uma nova comunicação da juventude.',
-    icon:'./icon.svg',
-    badge:'./icon.svg',
+    icon:'./icon-64.png',
+    badge:'./icon-64.png',
     image:data.image||undefined,
     tag:data.tag||('ipr-soifortes-'+Date.now()),
     renotify:true,
