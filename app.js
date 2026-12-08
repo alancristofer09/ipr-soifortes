@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.89';
+const APP_VERSION='0.2.90';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1169,7 +1169,7 @@ function renderDevotionalDice(host){
   if(roll.disabled)return;
   let index=Math.floor(Math.random()*options.length);
   if(options.length>1&&index===lastIndex)index=(index+1+Math.floor(Math.random()*(options.length-1)))%options.length;
-  const targets=[{x:1440,y:1440},{x:1530,y:1440},{x:1440,y:1350},{x:1440,y:1530},{x:1350,y:1440},{x:1530,y:1440}];
+  const targets=[{x:1440,y:1440},{x:1440,y:1620},{x:1440,y:1350},{x:1440,y:1530},{x:1350,y:1440},{x:1530,y:1440}];
   const target=targets[index];
   result.hidden=true;roll.disabled=true;shake.disabled=true;cube.classList.remove('is-settled');
   status.textContent='Prepare-se… o dado está rolando!';
