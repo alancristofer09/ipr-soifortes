@@ -1,4 +1,4 @@
-const CACHE='ipr-soifortes-shell-v110';
+const CACHE='ipr-soifortes-shell-v111';
 const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./logo.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
@@ -14,10 +14,15 @@ self.addEventListener('activate',event=>{
 self.addEventListener('push',event=>{
   let data={};
   try{data=event.data?event.data.json():{}}catch{data={body:event.data?.text()||''}}
-  event.waitUntil(self.registration.showNotification(data.title||'IPR SOIFORTES',{
+  event.waitUntil(self.registration.showNotification(data.title||'IPR SOIFORTES | Nova mensagem',{
     body:data.body||'Há uma nova mensagem para você.',
-    tag:data.tag||'ipr-soifortes-notification',
-    actions:[{action:'open',title:'Ler agora'}],
+    icon:'./icon.svg',
+    badge:'./icon.svg',
+    tag:data.tag||('ipr-soifortes-'+Date.now()),
+    renotify:true,
+    requireInteraction:true,
+    vibrate:[180,90,180,90,260],
+    actions:[{action:'open',title:'Abrir agora',icon:'./icon.svg'}],
     data:{url:data.url||'./'}
   }));
 });
