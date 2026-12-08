@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.87';
+const APP_VERSION='0.2.88';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1143,12 +1143,12 @@ async function openSpiritualReader(content,sectionName){
 function renderDevotionalDice(host){
  if(host.querySelector('.devotional-dice'))return;
  const options=[
-  {name:'Orar',icon:'🙏',minutes:5,desc:'Converse com Deus com sinceridade. Agradeça, apresente suas preocupações e aproveite esse tempo com Ele.',ref:'Filipenses 4:6-7'},
-  {name:'Refletir',icon:'📖',minutes:3,desc:'Leia uma passagem bíblica com calma e pense no que ela revela sobre Deus e sobre sua caminhada.',ref:'Salmo 119:105'},
-  {name:'Louvar',icon:'🎵',minutes:5,desc:'Escolha um louvor e dedique esse momento a adorar a Deus. Você também pode cantar.',ref:'Salmo 100:1-2'},
-  {name:'Silêncio',icon:'🤫',minutes:2,desc:'Afaste as distrações, respire com tranquilidade e permaneça alguns instantes em quietude diante de Deus.',ref:'Salmo 46:10'},
-  {name:'Gratidão',icon:'❤️',minutes:3,desc:'Lembre-se de motivos pelos quais você é grato. Agradeça a Deus por cada um deles.',ref:'1 Tessalonicenses 5:18'},
-  {name:'Escrever',icon:'✍️',minutes:5,desc:'Registre uma oração, um pensamento ou algo que tocou seu coração durante seu momento com Deus.',ref:'Habacuque 2:2'}
+  {name:'Orar',icon:'🙏',minutes:10,desc:'Converse com Deus com sinceridade. Agradeça, apresente suas preocupações e aproveite esse tempo com Ele.',ref:'Filipenses 4:6-7'},
+  {name:'Refletir',icon:'📖',minutes:5,desc:'Leia uma passagem bíblica com calma e pense no que ela revela sobre Deus e sobre sua caminhada.',ref:'Salmo 119:105'},
+  {name:'Louvar',icon:'🎵',minutes:10,desc:'Escolha um louvor e dedique esse momento a adorar a Deus. Você também pode cantar.',ref:'Salmo 100:1-2'},
+  {name:'Silêncio',icon:'🤫',minutes:5,desc:'Afaste as distrações, respire com tranquilidade e permaneça alguns instantes em quietude diante de Deus.',ref:'Salmo 46:10'},
+  {name:'Gratidão',icon:'❤️',minutes:5,desc:'Lembre-se de motivos pelos quais você é grato. Agradeça a Deus por cada um deles.',ref:'1 Tessalonicenses 5:18'},
+  {name:'Escrever',icon:'✍️',minutes:10,desc:'Registre uma oração, um pensamento ou algo que tocou seu coração durante seu momento com Deus.',ref:'Habacuque 2:2'}
  ];
  const section=el('section','panel devotional-dice'),intro=el('div','devotional-dice-intro');
  intro.append(el('span','eyebrow','UM MOMENTO COM DEUS'),el('h2','','Dado com Deus'),el('p','muted','Deixe o dado sortear uma experiência para o seu momento devocional. Chacoalhe o celular ou toque no botão.'));
