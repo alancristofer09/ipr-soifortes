@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.98';
+const APP_VERSION='0.2.99';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -56,7 +56,7 @@ async function currentUser(){const {data:{user},error}=await db.auth.getUser();i
 async function showAdmin(user){
  const {data:staff,error}=await db.from('staff_members').select('role,active').eq('user_id',user.id).maybeSingle();
  if(error||!staff?.active){await db.auth.signOut();throw new Error('Usuário sem permissão ativa na liderança.')}
- state.staff=staff;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
+ state.staff=staff;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
  $('staff-name').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'liderança';
  await showSection('overview');
 }
@@ -194,11 +194,12 @@ async function appendMovementFeed(box){
 
 async function loadCommunityAdmin(){
  const pollsBox=$('youth-polls-admin-list'),questionsBox=$('youth-questions-admin-list');if(!pollsBox||!questionsBox)return;
- const [{data:polls,error:pollError},{data:questions,error:questionError}]=await Promise.all([
+ const [{data:polls,error:pollError},{data:questions,error:questionError},{data:votes,error:voteError}]=await Promise.all([
   db.from('youth_polls').select('id,question,description,active,closes_at,created_at,youth_poll_options(id,label,position)').order('created_at',{ascending:false}).limit(40),
-  db.from('youth_questions').select('id,category,message,status,response,created_at,replied_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100)
+  db.from('youth_questions').select('id,category,message,status,response,created_at,replied_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100),
+  db.from('youth_poll_votes').select('poll_id,option_id')
  ]);
- if(pollError||questionError){pollsBox.textContent='Não foi possível carregar a comunidade: '+(pollError||questionError).message;return}
+ if(pollError||questionError||voteError){pollsBox.textContent='Não foi possível carregar a comunidade: '+(pollError||questionError||voteError).message;return}
  pollsBox.replaceChildren();
  if(!polls?.length)pollsBox.append(el('p','empty-state','Nenhuma enquete cadastrada.'));
  for(const poll of polls||[]){
@@ -206,7 +207,7 @@ async function loadCommunityAdmin(){
   const actions=el('div','session-actions'),toggle=btn(poll.active?'Encerrar':'Publicar',async()=>{const {error}=await db.from('youth_polls').update({active:!poll.active}).eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
   const remove=btn('Excluir',async()=>{if(!confirm('Excluir esta enquete e os votos?'))return;const {error}=await db.from('youth_polls').delete().eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
   actions.append(toggle,remove);card.append(heading,meta);
-  (poll.youth_poll_options||[]).sort((a,b)=>a.position-b.position).forEach(option=>card.append(el('p','community-poll-option',option.label)));
+  (poll.youth_poll_options||[]).sort((a,b)=>a.position-b.position).forEach(option=>{const total=(votes||[]).filter(v=>v.option_id===option.id).length;card.append(el('p','community-poll-option',option.label+' · '+total+' voto(s)'))});
   card.append(actions);pollsBox.append(card);
  }
  questionsBox.replaceChildren();
