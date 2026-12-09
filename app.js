@@ -116,9 +116,16 @@ async function loadMovementAdmin(){
  }
 }
 $('movement-add-exercise')?.addEventListener('click',addMovementExerciseRow);
+if($('movement-exercise-editor')&&!$('movement-exercise-editor').children.length)addMovementExerciseRow();
+if($('movement-week-start')&&$('movement-week-end')){
+ const today=new Date(),daysUntilMonday=(8-today.getDay())%7||7,nextMonday=new Date(today);nextMonday.setDate(today.getDate()+daysUntilMonday);const nextSunday=new Date(nextMonday);nextSunday.setDate(nextMonday.getDate()+6);
+ const localDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ $('movement-week-start').value=localDate(nextMonday);$('movement-week-end').value=localDate(nextSunday);
+}
 $('movement-challenge-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]'),exercises=readMovementExerciseRows();
  if(!exercises.length)return msg('movement-admin-message','Adicione pelo menos um exercício.');
+ if(exercises.some(x=>x.exercise_type==='bible_reading'&&!x.scripture_text))return msg('movement-admin-message','Todo exercício de leitura bíblica precisa ter o texto para leitura dentro do app.');
  if(exercises.length>10)return msg('movement-admin-message','O limite é de 10 exercícios.');
  const start=$('movement-week-start').value,end=$('movement-week-end').value;
  if(!start||!end||end<start)return msg('movement-admin-message','Confira as datas da semana.');
@@ -167,7 +174,7 @@ function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,cha
   if(paused)return;
   const total=elapsed+Math.floor((Date.now()-started)/1000),remaining=Math.max(0,exercise.minimum_seconds-total);
   timeLabel.textContent=remaining>0?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):'Tempo concluído';
-  if(remaining<=0){clearInterval(movementTimer);movementTimer=null;finishButton.disabled=false;startButton.disabled=true;startButton.textContent='Tempo cumprido';}
+  if(remaining<=0){clearInterval(movementTimer);movementTimer=null;movementTimerContext=null;document.removeEventListener('visibilitychange',movementVisibilityHandler);finishButton.disabled=false;startButton.disabled=true;startButton.textContent='Tempo cumprido';}
  };
  const pause=()=>{if(!paused){elapsed+=Math.floor((Date.now()-started)/1000);paused=true;try{sessionStorage.setItem(key,String(elapsed))}catch{}if(movementTimer)clearInterval(movementTimer);movementTimer=null}};
  const resume=()=>{if(paused){paused=false;started=Date.now();movementTimer=setInterval(tick,500);tick()}};
@@ -176,7 +183,7 @@ function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,cha
 }
 function movementVisibilityHandler(){if(!movementTimerContext)return;if(document.hidden)movementTimerContext.pause();else movementTimerContext.resume()}
 async function completeMovementExercise(exercise,minimum,done,challenge){
- const elapsed=minimum;try{const result=await youthCall('movement_complete',{exercise_id:exercise.id,elapsed_seconds:elapsed});done.set(exercise.id,{points_awarded:result.awarded||0});await renderMovement();}catch(e){alert(e.message)}
+ const elapsed=minimum;try{const result=await youthCall('movement_complete',{exercise_id:exercise.id,elapsed_seconds:elapsed});try{sessionStorage.removeItem('ipr-movement-'+exercise.id)}catch{}if(result.challenge_completed)alert('🏆 Você concluiu o desafio da semana e ganhou mais '+result.challenge_bonus+' XP!');await renderMovement();}catch(e){alert(e.message)}
 }
 async function appendMovementFeed(box){
  try{const data=await youthCall('movement_feed');if(!data.challenge)return;const section=el('section','panel movement-feed mural-movement-feed');section.append(el('h3','','💪 Movimento da galera'));if(!data.feed?.length)section.append(el('p','muted','As primeiras conquistas aparecerão aqui.'));else data.feed.slice(0,15).forEach(x=>section.append(el('p','movement-feed-item',x.name+' concluiu '+x.exercise+' 🏆')));box.prepend(section)}catch(e){console.warn('Movimento no mural',e)}
