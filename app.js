@@ -237,7 +237,7 @@ $('youth-poll-form')?.addEventListener('submit',async e=>{
  }catch(error){msg('youth-poll-message','Não foi possível publicar: '+error.message)}finally{button.disabled=false}
 });
 
-async function showSection(name){async function showSection(name){
+async function showSection(name){
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
@@ -1361,7 +1361,7 @@ async function renderYouthCommunity(){
  box.append(history);
 }
 
-async function youthSection(name){async function youthSection(name){
+async function youthSection(name){
  if(name==='movement'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-movement');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderMovement();return}
  if(name==='community'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-community');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderYouthCommunity();return}
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
@@ -1400,11 +1400,21 @@ async function youthSection(name){async function youthSection(name){
   }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
 
   const journey=await youthCall('journey').catch(()=>({steps:[]})),journeyBox=$('youth-journey-card');
-  if(journeyBox){journeyBox.replaceChildren();const steps=journey.steps||[],done=steps.filter(x=>x.done).length;journeyBox.hidden=!steps.length;journeyBox.append(el('span','eyebrow','SUA CAMINHADA'),el('h2','','Seu próximo passo'),el('p','muted',done===steps.length?'Você já deu passos importantes. Continue caminhando!':done+' de '+steps.length+' etapas da sua jornada concluídas.'));
+  if(journeyBox){
+   journeyBox.replaceChildren();
+   const steps=journey.steps||[],done=steps.filter(x=>x.done).length;
+   journeyBox.hidden=!steps.length;
+   journeyBox.append(el('span','eyebrow','SUA CAMINHADA'),el('h2','','Seu próximo passo'),el('p','muted',done===steps.length?'Você já deu passos importantes. Continue caminhando!':done+' de '+steps.length+' etapas da sua jornada concluídas.'));
    const progress=el('div','journey-progress'),fill=el('span');fill.style.width=(steps.length?done/steps.length*100:0)+'%';progress.append(fill);journeyBox.append(progress);
-   const list=el('div','journey-steps');steps.forEach(step=>{const row=el('div','journey-step'+(step.done?' is-done':'')),copy=el('div');copy.append(el('strong','',(step.done?'✓ ':'')+step.title),el('small','',step.description));const go=btn(step.done?'Rever':'Começar',()=>youthSection(step.section).catch(e=>alert(e.message)),step.done?'secondary small-button':'primary small-button');row.append(copy,go);list.append(row)});journeyBox.append(list);
+   const list=el('div','journey-steps');
+   steps.forEach(step=>{
+    const row=el('div','journey-step'+(step.done?' is-done':'')),copy=el('div');
+    copy.append(el('strong','',(step.done?'✓ ':'')+step.title),el('small','',step.description));
+    const go=btn(step.done?'Rever':'Começar',()=>youthSection(step.section).catch(e=>alert(e.message)),step.done?'secondary small-button':'primary small-button');
+    row.append(copy,go);list.append(row);
+   });
+   journeyBox.append(list);
   }
-
   return;
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';if(name==='announcements')await appendMovementFeed(box);return}
