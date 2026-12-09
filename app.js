@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.95';
+const APP_VERSION='0.2.96';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -125,10 +125,11 @@ if($('movement-week-start')&&$('movement-week-end')){
 $('movement-challenge-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]'),exercises=readMovementExerciseRows();
  if(!exercises.length)return msg('movement-admin-message','Adicione pelo menos um exercício.');
- if(exercises.some(x=>x.exercise_type==='bible_reading'&&!x.scripture_text))return msg('movement-admin-message','Todo exercício de leitura bíblica precisa ter o texto para leitura dentro do app.');
+ if(exercises.some(x=>['bible_reading','memorize'].includes(x.exercise_type)&&!x.scripture_text))return msg('movement-admin-message','Leituras e exercícios de memorização precisam ter o texto bíblico para abrir dentro do app.');
  if(exercises.length>10)return msg('movement-admin-message','O limite é de 10 exercícios.');
  const start=$('movement-week-start').value,end=$('movement-week-end').value;
  if(!start||!end||end<start)return msg('movement-admin-message','Confira as datas da semana.');
+ const {data:overlap,error:overlapError}=await db.from('movement_challenges').select('id').lte('week_start',end).gte('week_end',start).limit(1);if(overlapError)return msg('movement-admin-message','Não foi possível validar as datas: '+overlapError.message);if(overlap?.length)return msg('movement-admin-message','Já existe um desafio programado para algum dia desse período. Escolha outra semana.');
  button.disabled=true;
  try{
   const {data:challenge,error}=await db.from('movement_challenges').insert({title:$('movement-title').value.trim(),theme:$('movement-theme').value.trim()||null,description:$('movement-description').value.trim()||null,week_start:start,week_end:end,reward_points:Number($('movement-reward').value||0),published:false}).select('id').single();
@@ -152,7 +153,7 @@ async function renderMovement(){
   const card=el('article','panel movement-exercise-card'),isDone=done.has(exercise.id);
   card.append(el('div','movement-exercise-number','EXERCÍCIO '+exercise.position),el('h3','',exercise.title),el('p','',exercise.instruction));
   if(exercise.scripture_reference)card.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
-  if(exercise.exercise_type==='bible_reading'&&exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Abrir leitura bíblica dentro do app'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
+  if(exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Abrir leitura bíblica dentro do app'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
   const duration=Math.max(0,Number(exercise.minimum_seconds||0));
   const actions=el('div','movement-exercise-actions');
   if(isDone){actions.append(el('span','movement-completed','✓ Concluído • +'+(done.get(exercise.id).points_awarded||exercise.points||0)+' XP'))}
