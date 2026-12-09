@@ -1425,3 +1425,40 @@ button{font-size:14px}
 
 /* Movimento */
 .movement-admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.movement-date-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.movement-exercise-editor{display:grid;gap:12px;margin:12px 0}.movement-exercise-row{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:#171321}.movement-exercise-row-head,.movement-progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.movement-exercise-row label{display:grid;gap:6px;font-size:12px;color:#d8d0e4}.movement-exercise-row input,.movement-exercise-row textarea,.movement-exercise-row select{width:100%;background:#120f1b;border:1px solid #403650;border-radius:10px;padding:11px;color:white;font:13px 'DM Sans'}.movement-admin-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.movement-admin-item p{margin:5px 0;color:var(--muted);font-size:12px}.movement-status{display:inline-block;color:#c4a5ff;font-size:11px;margin-right:8px}.movement-hero{margin-bottom:16px;background:linear-gradient(135deg,#241a35,#352347);border-color:#604b7a}.movement-hero h2{font:800 clamp(25px,4vw,36px) Manrope;margin:10px 0}.movement-progress{margin-top:20px}.movement-progress-top{font-size:12px;margin-bottom:9px}.movement-progress-top span{color:var(--muted)}.movement-progress-bar{height:9px;border-radius:20px;background:#ffffff18;overflow:hidden}.movement-progress-bar span{display:block;height:100%;background:linear-gradient(90deg,#c4a5ff,#d8b35e);border-radius:20px}.movement-exercise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.movement-exercise-card{padding:20px}.movement-exercise-number{font-size:10px;letter-spacing:1.5px;color:var(--accent);font-weight:700}.movement-exercise-card h3{margin:9px 0;font:700 18px Manrope}.movement-exercise-card>p{font-size:13px;line-height:1.65;color:#d4cadd}.movement-scripture-reference{display:block;color:#d6b76f;font-size:12px;margin:10px 0}.movement-scripture-reader{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.movement-scripture-reader summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:700}.movement-scripture-text{white-space:pre-wrap;line-height:1.85;font-size:15px;padding-top:12px;color:#f2eafc}.movement-exercise-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.movement-timer{font:700 18px Manrope;color:#d7b66a}.movement-completed{color:#a8dfbf;font-size:12px;font-weight:700}.movement-feed{margin-top:16px}.movement-feed h3{margin-top:0}.movement-feed-item{padding:9px 0;border-top:1px solid var(--line);margin:0;font-size:13px}.movement-empty{padding:28px;text-align:center}.mural-movement-feed{margin-bottom:18px}.youth-nav{overflow-x:auto;flex-wrap:nowrap}.youth-nav .nav-tab{white-space:nowrap}@media(max-width:760px){.movement-admin-grid,.movement-exercise-list{grid-template-columns:1fr}.movement-admin-item{align-items:flex-start;flex-direction:column}.movement-date-grid{grid-template-columns:1fr 1fr}.movement-exercise-actions{align-items:flex-start}.movement-hero{padding:22px}}
+
+/* Comunidade: enquetes, escuta e jornada de integração */
+.youth-journey-card{margin:0 0 18px;padding:22px}
+.youth-journey-card h2{font:700 20px Manrope;margin:8px 0}
+.journey-progress{height:7px;border-radius:99px;background:#332b46;overflow:hidden;margin:14px 0}
+.journey-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c4a5ff,#e7c68b);transition:width .25s}
+.journey-steps{display:grid;gap:9px}
+.journey-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.journey-step strong,.journey-step small{display:block}
+.journey-step strong{font-size:13px}
+.journey-step small{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.journey-step.is-done strong{color:#d6c6f3}
+.community-polls-section,.community-my-questions,.community-inbox-admin{margin-top:18px}
+.community-poll-card,.community-admin-poll,.community-question-item,.community-my-question{padding:16px 0;border-top:1px solid var(--line)}
+.community-poll-card>strong,.community-admin-poll>strong{display:block;font-size:15px}
+.community-poll-options{display:grid;gap:8px;margin-top:12px}
+.community-poll-option-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.community-poll-option-row button{flex:1;text-align:left}
+.community-poll-option-row small,.community-voted-note{color:var(--muted);font-size:11px}
+.community-voted-note{display:block;margin-top:9px}
+.community-question-form{margin-top:18px}
+.community-question-form h3,.community-my-questions h3{margin-top:0}
+.community-question-form select,.community-question-form textarea,.community-question-item textarea,.community-question-controls select{width:100%;background:#171222;border:1px solid var(--line);border-radius:10px;padding:12px;color:#fff;font:inherit;font-size:13px;margin:8px 0}
+.community-question-form .primary{width:100%;margin-top:8px}
+.community-my-question>strong,.community-question-top strong{display:block;font-size:13px}
+.community-my-question p,.community-question-message{font-size:13px;line-height:1.6;color:#e4dced}
+.community-my-question small,.community-question-date,.community-question-top small{font-size:10px;color:var(--muted)}
+.community-leader-response{margin-top:10px;padding:12px;border-radius:12px;background:#2a203b;border-left:3px solid var(--accent)}
+.community-leader-response strong{font-size:11px;color:var(--accent)}
+.community-leader-response p{margin:6px 0 0}
+.community-question-top,.community-question-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.community-question-controls select{width:auto;min-width:150px;margin:0}
+.community-question-controls .primary{width:auto;margin:0}
+.community-admin-poll .session-actions{margin-top:10px}
+.community-admin-poll .community-poll-option{margin:5px 0;color:var(--muted);font-size:12px}
+.community-question-item{padding:18px 0}
+@media(max-width:760px){.journey-step{align-items:flex-start;flex-direction:column}.journey-step button{width:100%}.community-question-controls{align-items:stretch;flex-direction:column}.community-question-controls select,.community-question-controls .primary{width:100%}.community-poll-option-row{align-items:stretch;flex-direction:column}}
