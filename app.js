@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.93';
+const APP_VERSION='0.2.94';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -76,6 +76,112 @@ async function dashboard(){
  data.forEach(a=>{const n=el('article',a.media_url?'announcement announcement-visual':'announcement'),t=el('strong','',a.title),p=el('p','',a.body),sm=el('small','',(a.priority==='urgent'?'URGENTE':a.priority==='important'?'IMPORTANTE':'AVISO')+' • '+new Date(a.created_at).toLocaleDateString('pt-BR'));if(a.media_url){const m=a.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=a.media_url;if(a.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=a.title;const o=el('div','announcement-overlay');o.append(t,p,sm);n.append(m,o)}else n.append(t,p,sm);box.append(n)});
  }catch(e){console.error(e)}
 }
+
+let movementExerciseRowCount=0;
+function addMovementExerciseRow(){
+ const box=$('movement-exercise-editor');if(box.children.length>=10)return msg('movement-admin-message','O limite é de 10 exercícios por desafio.');
+ const row=el('div','movement-exercise-row'),head=el('div','movement-exercise-row-head');
+ head.append(el('strong','','Exercício '+(box.children.length+1)));
+ const remove=btn('Remover',()=>{row.remove();[...box.children].forEach((r,i)=>r.querySelector('strong').textContent='Exercício '+(i+1))},'secondary small-button');head.append(remove);
+ const typeLabel=el('label','','Tipo'),type=el('select');[['bible_reading','Leitura bíblica'],['timed','Exercício com tempo'],['memorize','Memorização'],['action','Ação prática']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;type.append(o)});typeLabel.append(type);
+ const titleLabel=el('label','','Nome do exercício'),title=el('input');title.maxLength=140;title.required=true;title.placeholder='Ex.: Leia Tiago 1:2-8';titleLabel.append(title);
+ const instructionLabel=el('label','','Instrução'),instruction=el('textarea');instruction.rows=2;instruction.maxLength=1200;instruction.required=true;instruction.placeholder='Descreva exatamente o que o jovem deve fazer.';instructionLabel.append(instruction);
+ const rowGrid=el('div','movement-date-grid'),minutesLabel=el('label','','Tempo mínimo (minutos)'),minutes=el('input');minutes.type='number';minutes.min='0';minutes.max='1440';minutes.value=type.value==='bible_reading'?'3':'0';minutesLabel.append(minutes);
+ const pointsLabel=el('label','','XP'),points=el('input');points.type='number';points.min='0';points.max='1000';points.value='10';pointsLabel.append(points);rowGrid.append(minutesLabel,pointsLabel);
+ const refLabel=el('label','','Referência bíblica (opcional)'),ref=el('input');ref.maxLength=100;ref.placeholder='Ex.: Tiago 1:2-8';refLabel.append(ref);
+ const textLabel=el('label','','Texto bíblico para leitura dentro do app (opcional)'),text=el('textarea');text.rows=4;text.maxLength=12000;text.placeholder='Cole aqui o trecho bíblico para abrir no leitor interno.';textLabel.append(text);
+ type.addEventListener('change',()=>{if(type.value==='bible_reading'&&Number(minutes.value)<1)minutes.value='3';if(type.value==='action'&&Number(minutes.value)<1)minutes.value='0'});
+ row.append(head,typeLabel,titleLabel,instructionLabel,rowGrid,refLabel,textLabel);box.append(row);
+}
+function readMovementExerciseRows(){
+ return [...$('movement-exercise-editor').children].map((row,i)=>{
+  const fields=row.querySelectorAll('input,textarea,select');
+  const [type,title,instruction,minutes,points,reference,text]=fields;
+  return {position:i+1,exercise_type:type.value,title:title.value.trim(),instruction:instruction.value.trim(),minimum_seconds:Math.max(0,Math.round(Number(minutes.value||0)*60)),points:Number(points.value||0),scripture_reference:reference.value.trim()||null,scripture_text:text.value.trim()||null};
+ }).filter(x=>x.title&&x.instruction);
+}
+async function loadMovementAdmin(){
+ const box=$('movement-admin-list');if(!box)return;
+ const {data,error}=await db.from('movement_challenges').select('id,title,theme,week_start,week_end,published,reward_points').order('week_start',{ascending:false}).limit(40);
+ if(error){box.textContent='Não foi possível carregar a programação: '+error.message;return}
+ box.replaceChildren();if(!data?.length){box.textContent='Nenhum desafio programado. Crie o primeiro desafio semanal.';return}
+ for(const challenge of data){
+  const row=el('article','movement-admin-item'),info=el('div'),date=el('small','',new Date(challenge.week_start+'T12:00:00').toLocaleDateString('pt-BR')+' até '+new Date(challenge.week_end+'T12:00:00').toLocaleDateString('pt-BR'));
+  info.append(el('strong','',challenge.title),el('p','',challenge.theme||'Sem tema adicional'),date);
+  const status=el('span','movement-status',challenge.published?'Publicado':'Rascunho');
+  const actions=el('div','session-actions');
+  actions.append(status,btn(challenge.published?'Despublicar':'Publicar',async()=>{const {error}=await db.from('movement_challenges').update({published:!challenge.published,updated_at:new Date().toISOString()}).eq('id',challenge.id);if(error)alert(error.message);else loadMovementAdmin()},'secondary small-button'));
+  actions.append(btn('Ver exercícios',async()=>{const {data:items,error}=await db.from('movement_exercises').select('position,title,instruction,minimum_seconds,points,exercise_type,scripture_reference').eq('challenge_id',challenge.id).order('position');if(error)return alert(error.message);alert((items||[]).map(x=>x.position+'. '+x.title+' ('+Math.round(x.minimum_seconds/60)+' min) — '+x.instruction).join('\n\n')||'Sem exercícios.')},'secondary small-button'));
+  row.append(info,actions);box.append(row);
+ }
+}
+$('movement-add-exercise')?.addEventListener('click',addMovementExerciseRow);
+$('movement-challenge-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]'),exercises=readMovementExerciseRows();
+ if(!exercises.length)return msg('movement-admin-message','Adicione pelo menos um exercício.');
+ if(exercises.length>10)return msg('movement-admin-message','O limite é de 10 exercícios.');
+ const start=$('movement-week-start').value,end=$('movement-week-end').value;
+ if(!start||!end||end<start)return msg('movement-admin-message','Confira as datas da semana.');
+ button.disabled=true;
+ try{
+  const {data:challenge,error}=await db.from('movement_challenges').insert({title:$('movement-title').value.trim(),theme:$('movement-theme').value.trim()||null,description:$('movement-description').value.trim()||null,week_start:start,week_end:end,reward_points:Number($('movement-reward').value||0),published:false}).select('id').single();
+  if(error)throw error;
+  const rows=exercises.map(x=>({...x,challenge_id:challenge.id}));
+  const {error:exerciseError}=await db.from('movement_exercises').insert(rows);if(exerciseError){await db.from('movement_challenges').delete().eq('id',challenge.id);throw exerciseError}
+  msg('movement-admin-message','Desafio salvo como rascunho. Publique na programação quando estiver pronto.');
+  e.currentTarget.reset();$('movement-reward').value='100';$('movement-exercise-editor').replaceChildren();addMovementExerciseRow();await loadMovementAdmin();
+ }catch(err){msg('movement-admin-message','Não foi possível salvar: '+err.message)}finally{button.disabled=false}
+});
+async function renderMovement(){
+ const box=$('youth-movement-content');box.replaceChildren();
+ const data=await youthCall('movement');
+ if(!data.challenge){box.append(el('section','panel movement-empty', 'O próximo desafio ainda está sendo preparado. Volte em breve!'));return}
+ const challenge=data.challenge,done=new Map((data.completions||[]).map(x=>[x.exercise_id,x]));
+ const header=el('section','panel movement-hero');header.append(el('span','eyebrow','DESAFIO DA SEMANA'),el('h2','',challenge.title),el('p','',challenge.theme||challenge.description||'Um passo de cada vez.'));if(challenge.description)header.append(el('p','muted',challenge.description));
+ const total=data.exercises?.length||0,completed=data.exercises.filter(x=>done.has(x.id)).length;
+ const progress=el('div','movement-progress'),progressTop=el('div','movement-progress-top');progressTop.append(el('strong','',completed+' de '+total+' exercícios concluídos'),el('span','',completed===total?'Treino completo!':'Em andamento'));const bar=el('div','movement-progress-bar'),fill=el('span');fill.style.width=(total?completed/total*100:0)+'%';bar.append(fill);progress.append(progressTop,bar);header.append(progress);box.append(header);
+ const list=el('div','movement-exercise-list');
+ data.exercises.forEach(exercise=>{
+  const card=el('article','panel movement-exercise-card'),isDone=done.has(exercise.id);
+  card.append(el('div','movement-exercise-number','EXERCÍCIO '+exercise.position),el('h3','',exercise.title),el('p','',exercise.instruction));
+  if(exercise.scripture_reference)card.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
+  if(exercise.exercise_type==='bible_reading'&&exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Abrir leitura bíblica dentro do app'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
+  const duration=Math.max(0,Number(exercise.minimum_seconds||0));
+  const actions=el('div','movement-exercise-actions');
+  if(isDone){actions.append(el('span','movement-completed','✓ Concluído • +'+(done.get(exercise.id).points_awarded||exercise.points||0)+' XP'))}
+  else if(duration>0){
+   const time=el('strong','movement-timer',''+Math.ceil(duration/60)+' min'),start=btn('Iniciar exercício',()=>startMovementTimer(exercise,time,start,finish,done,challenge),'primary small-button'),finish=btn('Concluir exercício',()=>completeMovementExercise(exercise,duration,done,challenge),'secondary small-button');finish.disabled=true;actions.append(time,start,finish);if(exercise.exercise_type==='bible_reading'&&!exercise.scripture_text)start.disabled=true;
+  }else actions.append(btn('Marcar como concluído',()=>completeMovementExercise(exercise,0,done,challenge),'primary small-button'));
+  card.append(actions);list.append(card);
+ });
+ box.append(list);
+ const feed=el('section','panel movement-feed');feed.append(el('h3','','🏆 Movimento da galera'));if(!data.feed?.length)feed.append(el('p','muted','As primeiras conquistas aparecerão aqui.'));else data.feed.slice(0,12).forEach(x=>feed.append(el('p','movement-feed-item',x.name+' concluiu '+x.exercise+' 💪')));box.append(feed);
+}
+let movementTimer=null,movementTimerContext=null;
+function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,challenge){
+ if(movementTimer)clearInterval(movementTimer);
+ let elapsed=0,started=Date.now(),paused=document.hidden;
+ const key='ipr-movement-'+exercise.id;
+ try{elapsed=Number(sessionStorage.getItem(key)||0)}catch{}
+ const tick=()=>{
+  if(paused)return;
+  const total=elapsed+Math.floor((Date.now()-started)/1000),remaining=Math.max(0,exercise.minimum_seconds-total);
+  timeLabel.textContent=remaining>0?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):'Tempo concluído';
+  if(remaining<=0){clearInterval(movementTimer);movementTimer=null;finishButton.disabled=false;startButton.disabled=true;startButton.textContent='Tempo cumprido';}
+ };
+ const pause=()=>{if(!paused){elapsed+=Math.floor((Date.now()-started)/1000);paused=true;try{sessionStorage.setItem(key,String(elapsed))}catch{}if(movementTimer)clearInterval(movementTimer);movementTimer=null}};
+ const resume=()=>{if(paused){paused=false;started=Date.now();movementTimer=setInterval(tick,500);tick()}};
+ movementTimerContext={pause,resume};document.removeEventListener('visibilitychange',movementVisibilityHandler);document.addEventListener('visibilitychange',movementVisibilityHandler);
+ startButton.disabled=true;startButton.textContent='Cronômetro iniciado';resume();
+}
+function movementVisibilityHandler(){if(!movementTimerContext)return;if(document.hidden)movementTimerContext.pause();else movementTimerContext.resume()}
+async function completeMovementExercise(exercise,minimum,done,challenge){
+ const elapsed=minimum;try{const result=await youthCall('movement_complete',{exercise_id:exercise.id,elapsed_seconds:elapsed});done.set(exercise.id,{points_awarded:result.awarded||0});await renderMovement();}catch(e){alert(e.message)}
+}
+async function appendMovementFeed(box){
+ try{const data=await youthCall('movement_feed');if(!data.challenge)return;const section=el('section','panel movement-feed mural-movement-feed');section.append(el('h3','','💪 Movimento da galera'));if(!data.feed?.length)section.append(el('p','muted','As primeiras conquistas aparecerão aqui.'));else data.feed.slice(0,15).forEach(x=>section.append(el('p','movement-feed-item',x.name+' concluiu '+x.exercise+' 🏆')));box.prepend(section)}catch(e){console.warn('Movimento no mural',e)}
+}
+
 async function showSection(name){
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
@@ -84,6 +190,7 @@ async function showSection(name){
  if(name==='participants'){await loadGroups();await Promise.all([loadParticipants(),loadGamificationSettings()])}
  if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements(),loadCalendar()])}
  if(name==='spiritual'){showGrowthTab('library');await Promise.all([loadSpiritual(),loadDailyContentSettings()])}
+ if(name==='movement')await loadMovementAdmin();
  if(name==='contacts')await loadContacts();
 }
 async function loadGamificationSettings(){
@@ -1167,6 +1274,7 @@ function renderDevotionalDice(host){
  function onMotion(event){const a=event.accelerationIncludingGravity;if(!a)return;const total=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(total>26&&total-accel>13&&Date.now()-lastShake>1400){lastShake=Date.now();rollDice()}accel=total}
 }
 async function youthSection(name){
+ if(name==='movement'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-movement');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderMovement();return}
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
  const data=await youthCall(name==='library'?'reading_library':name);
@@ -1203,7 +1311,7 @@ async function youthSection(name){
   }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
   return;
  }
- if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';return}
+ if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';if(name==='announcements')await appendMovementFeed(box);return}
  arr.forEach(x=>{
   const card=el('article','panel youth-card'),h=el('h2','',x.title||x.name),previewText=name==='videos'?'':name==='announcements'?cleanContentText(x.body):['word','study','verses'].includes(name)?cleanContentText(x.summary):x.summary,p=el('p','content-description-preview',previewText||x.verse_reference||x.role_label||'');
   if(x.media_url){const m=x.media_type==='video'?el('video','announcement-media'):el('img','announcement-media');m.src=x.media_url;if(x.media_type==='video'){m.controls=true;m.preload='metadata'}else m.alt=x.title||'Imagem do aviso';const o=el('div','announcement-overlay');o.append(h);if(name!=='videos')o.append(p);card.classList.add('announcement-visual');card.append(m,o)}else{card.append(h);if(name!=='videos')card.append(p)}
@@ -1254,6 +1362,7 @@ async function youthSection(name){
   }
   box.append(card);
  });
+ if(name==='announcements')await appendMovementFeed(box);
 }
 document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
  function updateYouthNotificationToggle(){
