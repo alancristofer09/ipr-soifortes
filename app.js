@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.97';
+const APP_VERSION='0.2.98';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -191,7 +191,53 @@ async function appendMovementFeed(box){
  try{const data=await youthCall('movement_feed');if(!data.challenge)return;const section=el('section','panel movement-feed mural-movement-feed');section.append(el('h3','','💪 Movimento da galera'));if(!data.feed?.length)section.append(el('p','muted','As primeiras conquistas aparecerão aqui.'));else data.feed.slice(0,15).forEach(x=>section.append(el('p','movement-feed-item',x.name+' concluiu '+x.exercise+' 🏆')));box.prepend(section)}catch(e){console.warn('Movimento no mural',e)}
 }
 
-async function showSection(name){
+
+async function loadCommunityAdmin(){
+ const pollsBox=$('youth-polls-admin-list'),questionsBox=$('youth-questions-admin-list');if(!pollsBox||!questionsBox)return;
+ const [{data:polls,error:pollError},{data:questions,error:questionError}]=await Promise.all([
+  db.from('youth_polls').select('id,question,description,active,closes_at,created_at,youth_poll_options(id,label,position)').order('created_at',{ascending:false}).limit(40),
+  db.from('youth_questions').select('id,category,message,status,response,created_at,replied_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(pollError||questionError){pollsBox.textContent='Não foi possível carregar a comunidade: '+(pollError||questionError).message;return}
+ pollsBox.replaceChildren();
+ if(!polls?.length)pollsBox.append(el('p','empty-state','Nenhuma enquete cadastrada.'));
+ for(const poll of polls||[]){
+  const card=el('article','community-admin-poll'),heading=el('strong','',poll.question),meta=el('small','',poll.active?'Publicada':'Encerrada / rascunho');
+  const actions=el('div','session-actions'),toggle=btn(poll.active?'Encerrar':'Publicar',async()=>{const {error}=await db.from('youth_polls').update({active:!poll.active}).eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
+  const remove=btn('Excluir',async()=>{if(!confirm('Excluir esta enquete e os votos?'))return;const {error}=await db.from('youth_polls').delete().eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
+  actions.append(toggle,remove);card.append(heading,meta);
+  (poll.youth_poll_options||[]).sort((a,b)=>a.position-b.position).forEach(option=>card.append(el('p','community-poll-option',option.label)));
+  card.append(actions);pollsBox.append(card);
+ }
+ questionsBox.replaceChildren();
+ if(!questions?.length)questionsBox.append(el('p','empty-state','Nenhuma mensagem recebida ainda.'));
+ const categoryLabels={question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Outro'};
+ for(const q of questions||[]){
+  const card=el('article','community-question-item'),top=el('div','community-question-top');
+  top.append(el('strong','',q.participants?.display_name||'Participante'),el('small','',categoryLabels[q.category]||'Mensagem'));
+  card.append(top,el('p','community-question-message',q.message),el('small','community-question-date',new Date(q.created_at).toLocaleString('pt-BR')));
+  const response=el('textarea');response.rows=3;response.maxLength=2000;response.placeholder='Escreva uma resposta para o jovem…';response.value=q.response||'';
+  const status=el('select');[['open','Aguardando'],['in_progress','Em acompanhamento'],['answered','Respondida'],['closed','Encerrada']].forEach(([v,l])=>status.add(new Option(l,v)));status.value=q.status;
+  const save=btn('Salvar resposta',async()=>{save.disabled=true;try{const user=await currentUser(),text=response.value.trim();const patch={response:text||null,status:text?'answered':status.value,replied_by:text?user.id:null,replied_at:text?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await db.from('youth_questions').update(patch).eq('id',q.id);if(error)throw error;await loadCommunityAdmin()}catch(e){alert('Não foi possível salvar: '+e.message);save.disabled=false}},'primary small-button');
+  const controls=el('div','community-question-controls');controls.append(status,save);card.append(response,controls);questionsBox.append(card);
+ }
+}
+$('youth-poll-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),options=[...form.querySelectorAll('.youth-poll-option-input')].map(x=>x.value.trim()).filter(Boolean);
+ if(options.length<2)return msg('youth-poll-message','Informe pelo menos duas opções.');
+ if(new Set(options.map(x=>x.toLocaleLowerCase('pt-BR'))).size!==options.length)return msg('youth-poll-message','As opções precisam ser diferentes.');
+ button.disabled=true;
+ try{
+  const user=await currentUser(),closes=$('youth-poll-closes').value;
+  const {data:poll,error}=await db.from('youth_polls').insert({question:$('youth-poll-question').value.trim(),description:$('youth-poll-description').value.trim()||null,active:true,closes_at:closes?new Date(closes).toISOString():null,created_by:user.id}).select('id').single();
+  if(error)throw error;
+  const {error:optionError}=await db.from('youth_poll_options').insert(options.map((label,position)=>({poll_id:poll.id,label,position})));
+  if(optionError){await db.from('youth_polls').delete().eq('id',poll.id);throw optionError}
+  msg('youth-poll-message','Enquete publicada.');form.reset();await loadCommunityAdmin();
+ }catch(error){msg('youth-poll-message','Não foi possível publicar: '+error.message)}finally{button.disabled=false}
+});
+
+async function showSection(name){async function showSection(name){
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
@@ -200,6 +246,7 @@ async function showSection(name){
  if(name==='communication'){await loadGroups();await Promise.all([loadSessions(),loadAttendanceHistory(),loadTargets(),loadAnnouncements(),loadCalendar()])}
  if(name==='spiritual'){showGrowthTab('library');await Promise.all([loadSpiritual(),loadDailyContentSettings()])}
  if(name==='movement')await loadMovementAdmin();
+ if(name==='community')await loadCommunityAdmin();
  if(name==='contacts')await loadContacts();
 }
 async function loadGamificationSettings(){
@@ -1282,8 +1329,41 @@ function renderDevotionalDice(host){
  async function enableShake(){if(shakeOn){shakeOn=false;window.removeEventListener('devicemotion',onMotion);shake.textContent='〰 Ativar chacoalhar';status.textContent='Chacoalhar desativado. Você ainda pode tocar em Jogar o dado.';return}try{if(!('DeviceMotionEvent'in window))throw new Error('Este aparelho ou navegador não disponibiliza o sensor de movimento.');if(typeof DeviceMotionEvent.requestPermission==='function'){const permission=await DeviceMotionEvent.requestPermission();if(permission!=='granted')throw new Error('Acesso ao movimento não autorizado.')}shakeOn=true;window.addEventListener('devicemotion',onMotion);shake.textContent='〰 Chacoalhar ativado';status.textContent='Agora chacoalhe o celular para lançar o dado!'}catch(e){status.textContent=e.message+' Use o botão Jogar o dado.'}}
  function onMotion(event){const a=event.accelerationIncludingGravity;if(!a)return;const total=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(total>26&&total-accel>13&&Date.now()-lastShake>1400){lastShake=Date.now();rollDice()}accel=total}
 }
-async function youthSection(name){
+
+async function renderYouthCommunity(){
+ const box=$('youth-community-content');box.replaceChildren();
+ const data=await youthCall('community');
+ const heading=el('div','page-section-heading');heading.append(el('span','eyebrow','PARTICIPAÇÃO'),el('h2','','Comunidade'),el('p','muted','Sua voz também faz parte da juventude. Participe das enquetes ou converse com a liderança.'));
+ box.append(heading);
+ if(data.restricted){box.append(el('section','panel','Peça ajuda a um responsável ou converse com a liderança da igreja.'));return}
+ const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
+ if(!data.polls?.length)pollSection.append(el('p','empty-state','Não há enquetes abertas no momento.'));
+ (data.polls||[]).forEach(poll=>{
+  const card=el('article','community-poll-card');card.append(el('strong','',poll.question));if(poll.description)card.append(el('p','muted',poll.description));
+  const options=el('div','community-poll-options');
+  (poll.options||[]).forEach(option=>{
+   const line=el('div','community-poll-option-row'),vote=btn((poll.my_vote===option.id?'✓ ':'')+option.label,async()=>{vote.disabled=true;try{await youthCall('vote_poll',{poll_id:poll.id,option_id:option.id});await renderYouthCommunity()}catch(e){alert(e.message);vote.disabled=false}},poll.my_vote===option.id?'primary small-button':'secondary small-button');
+   line.append(vote);if(poll.my_vote)line.append(el('small','',option.votes+' voto(s)'));options.append(line);
+  });
+  card.append(options);if(poll.my_vote)card.append(el('small','community-voted-note','Seu voto foi registrado. Você pode alterá-lo enquanto a enquete estiver aberta.'));
+  pollSection.append(card);
+ });
+ box.append(pollSection);
+ const form=el('form','panel community-question-form');form.append(el('h3','','Quer conversar com a liderança?'),el('p','muted','Envie uma pergunta, sugestão ou pedido de oração. Sua mensagem será identificada e ficará visível somente à liderança autorizada; não é um canal anônimo.'));
+ const category=el('select');[['question','Tenho uma pergunta'],['prayer','Pedido de oração'],['suggestion','Quero dar uma sugestão'],['other','Outro assunto']].forEach(([v,l])=>category.add(new Option(l,v)));
+ const message=el('textarea');message.rows=4;message.maxLength=2000;message.required=true;message.placeholder='Escreva aqui. Compartilhe somente o que se sentir confortável em dividir.';
+ const send=btn('Enviar para a liderança',null,'primary');send.type='submit';const status=el('p','message','');form.append(category,message,send,status);
+ form.addEventListener('submit',async e=>{e.preventDefault();if(message.value.trim().length<3){status.textContent='Escreva um pouco mais para enviar.';return}send.disabled=true;try{await youthCall('send_question',{category:category.value,message:message.value.trim()});message.value='';status.textContent='Mensagem enviada. A liderança poderá responder por aqui.';await renderYouthCommunity()}catch(error){status.textContent=error.message;send.disabled=false}});
+ box.append(form);
+ const history=el('section','panel community-my-questions');history.append(el('h3','','Minhas mensagens'));
+ if(!data.questions?.length)history.append(el('p','empty-state','Você ainda não enviou mensagens.'));
+ (data.questions||[]).forEach(q=>{const card=el('article','community-my-question');card.append(el('strong','',({question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Mensagem'})[q.category]||'Mensagem'),el('p','',q.message),el('small','',q.status==='answered'?'Respondida':q.status==='in_progress'?'Em acompanhamento':q.status==='closed'?'Encerrada':'Aguardando a liderança'));if(q.response)card.append(el('div','community-leader-response',el('strong','','Resposta da liderança'),el('p','',q.response)));history.append(card)});
+ box.append(history);
+}
+
+async function youthSection(name){async function youthSection(name){
  if(name==='movement'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-movement');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderMovement();return}
+ if(name==='community'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-community');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderYouthCommunity();return}
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
  const data=await youthCall(name==='library'?'reading_library':name);
@@ -1318,6 +1398,13 @@ async function youthSection(name){
    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNextEvent()}});
    nextBox.append(card);
   }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
+
+  const journey=await youthCall('journey').catch(()=>({steps:[]})),journeyBox=$('youth-journey-card');
+  if(journeyBox){journeyBox.replaceChildren();const steps=journey.steps||[],done=steps.filter(x=>x.done).length;journeyBox.hidden=!steps.length;journeyBox.append(el('span','eyebrow','SUA CAMINHADA'),el('h2','','Seu próximo passo'),el('p','muted',done===steps.length?'Você já deu passos importantes. Continue caminhando!':done+' de '+steps.length+' etapas da sua jornada concluídas.'));
+   const progress=el('div','journey-progress'),fill=el('span');fill.style.width=(steps.length?done/steps.length*100:0)+'%';progress.append(fill);journeyBox.append(progress);
+   const list=el('div','journey-steps');steps.forEach(step=>{const row=el('div','journey-step'+(step.done?' is-done':'')),copy=el('div');copy.append(el('strong','',(step.done?'✓ ':'')+step.title),el('small','',step.description));const go=btn(step.done?'Rever':'Começar',()=>youthSection(step.section).catch(e=>alert(e.message)),step.done?'secondary small-button':'primary small-button');row.append(copy,go);list.append(row)});journeyBox.append(list);
+  }
+
   return;
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';if(name==='announcements')await appendMovementFeed(box);return}
