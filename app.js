@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.94';
+const APP_VERSION='0.2.95';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -167,7 +167,7 @@ async function renderMovement(){
 let movementTimer=null,movementTimerContext=null;
 function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,challenge){
  if(movementTimer)clearInterval(movementTimer);
- let elapsed=0,started=Date.now(),paused=document.hidden;
+ let elapsed=0,started=Date.now(),paused=true;
  const key='ipr-movement-'+exercise.id;
  try{elapsed=Number(sessionStorage.getItem(key)||0)}catch{}
  const tick=()=>{
@@ -179,7 +179,7 @@ function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,cha
  const pause=()=>{if(!paused){elapsed+=Math.floor((Date.now()-started)/1000);paused=true;try{sessionStorage.setItem(key,String(elapsed))}catch{}if(movementTimer)clearInterval(movementTimer);movementTimer=null}};
  const resume=()=>{if(paused){paused=false;started=Date.now();movementTimer=setInterval(tick,500);tick()}};
  movementTimerContext={pause,resume};document.removeEventListener('visibilitychange',movementVisibilityHandler);document.addEventListener('visibilitychange',movementVisibilityHandler);
- startButton.disabled=true;startButton.textContent='Cronômetro iniciado';resume();
+ startButton.disabled=true;startButton.textContent='Cronômetro iniciado';if(!document.hidden)resume();
 }
 function movementVisibilityHandler(){if(!movementTimerContext)return;if(document.hidden)movementTimerContext.pause();else movementTimerContext.resume()}
 async function completeMovementExercise(exercise,minimum,done,challenge){
