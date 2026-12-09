@@ -1357,7 +1357,7 @@ async function renderYouthCommunity(){
  box.append(form);
  const history=el('section','panel community-my-questions');history.append(el('h3','','Minhas mensagens'));
  if(!data.questions?.length)history.append(el('p','empty-state','Você ainda não enviou mensagens.'));
- (data.questions||[]).forEach(q=>{const card=el('article','community-my-question');card.append(el('strong','',({question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Mensagem'})[q.category]||'Mensagem'),el('p','',q.message),el('small','',q.status==='answered'?'Respondida':q.status==='in_progress'?'Em acompanhamento':q.status==='closed'?'Encerrada':'Aguardando a liderança'));if(q.response)card.append(el('div','community-leader-response',el('strong','','Resposta da liderança'),el('p','',q.response)));history.append(card)});
+ (data.questions||[]).forEach(q=>{const card=el('article','community-my-question');card.append(el('strong','',({question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Mensagem'})[q.category]||'Mensagem'),el('p','',q.message),el('small','',q.status==='answered'?'Respondida':q.status==='in_progress'?'Em acompanhamento':q.status==='closed'?'Encerrada':'Aguardando a liderança'));if(q.response){const answer=el('div','community-leader-response');answer.append(el('strong','','Resposta da liderança'),el('p','',q.response));card.append(answer)}history.append(card)});
  box.append(history);
 }
 
