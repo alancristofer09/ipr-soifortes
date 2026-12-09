@@ -24,7 +24,7 @@ function updateDetectedSourceType(){
  const detected=detectSourceFormat(input.value);hint.textContent='Identificação automática: '+detected.label;
  const select=$('source-kind');if(select)select.value=detected.kind;
 }
-const APP_VERSION='0.2.99';
+const APP_VERSION='0.3.00';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1382,7 +1382,22 @@ async function youthSection(name){
   return;
  }
  if(name==='home'){
-  const contacts=await youthCall('contacts');const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
+  const [contacts,noticeData]=await Promise.all([youthCall('contacts'),youthCall('announcements')]);
+  const homeNotices=$('youth-home-announcements');homeNotices.replaceChildren();
+  const homeAcks=new Map((noticeData.acknowledgements||[]).map(a=>[a.announcement_id,a]));
+  const notices=(noticeData.announcements||[]).filter(a=>!['rehearsal','event'].includes(a.communication_type)||!a.event_starts_at||new Date(a.event_starts_at)>new Date()).sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
+  if(!notices.length)homeNotices.append(el('p','empty-state','Nenhum aviso novo por enquanto. Quando a liderança publicar um comunicado, ele aparecerá aqui.'));
+  notices.slice(0,3).forEach(notice=>{
+   const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
+   const item=el('article','youth-home-notice'+(!ack.viewed_at?' is-unread':'')),meta=el('div','youth-home-notice-meta');
+   const priority=notice.priority==='urgent'?'URGENTE':notice.priority==='important'?'IMPORTANTE':'COMUNICADO';
+   meta.append(el('span','youth-home-notice-tag priority-'+(notice.priority||'normal'),priority));
+   if(!ack.viewed_at)meta.append(el('span','youth-home-unread','NOVO'));
+   item.append(meta,el('strong','',notice.title||'Comunicado da igreja'));
+   const summary=cleanContentText(notice.body||notice.description||'');if(summary)item.append(el('p','',summary.length>150?summary.slice(0,147)+'…':summary));
+   const date=notice.created_at?new Date(notice.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+   const open=btn('Ler comunicado →',()=>openAnnouncementDetails(notice),'secondary small-button');const footer=el('div','youth-home-notice-footer');footer.append(el('small','muted',date),open);item.append(footer);homeNotices.append(item);
+  });const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
   const verse=data.daily_verse,verseBox=$('youth-daily-verse');verseBox.replaceChildren();if(verse){const quote=el('div','verse-text','“'+verse.summary+'”'),ref=el('div','verse-reference',verse.verse_reference),reflection=el('p','verse-reflection',verse.body||'');verseBox.append(quote,ref,reflection);if(verse.content_sources?.name)verseBox.append(el('small','verse-source','Fonte: '+verse.content_sources.name));if(verse.external_url){const link=el('a','verse-source-link','Abrir fonte do versículo');link.href=verse.external_url;link.target='_blank';link.rel='noopener noreferrer';verseBox.append(link)}}else verseBox.append(el('p','muted','O versículo do dia será publicado em breve.'));
   const word=arr[0];
   if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',cleanContentText(word.summary||word.body)||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
@@ -1471,7 +1486,7 @@ async function youthSection(name){
  });
  if(name==='announcements')await appendMovementFeed(box);
 }
-document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>youthSection(b.dataset.youth).catch(e=>alert(e.message))));
+document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>{const more=b.closest('.youth-more-nav');if(more)more.open=false;youthSection(b.dataset.youth).catch(e=>alert(e.message))}));
  function updateYouthNotificationToggle(){
   const b=$('youth-notifications-toggle'),on=state.pushRegistered===true;
   if(b){b.hidden=false;b.textContent=on?'♧ Avisos ativados':'♧ Ativar avisos';b.classList.toggle('is-off',!on);b.setAttribute('aria-pressed',String(on))}
