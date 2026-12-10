@@ -1832,3 +1832,17 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .youth-home-section-heading>button{font-size:9px!important;padding:6px 8px!important}
  #youth-home .verse-of-day{min-height:220px;padding:21px!important}
 }
+
+
+/* Ações discretas no cabeçalho: só aparecem quando realmente disponíveis */
+.install-app-button[hidden],.youth-notification-toggle[hidden]{display:none!important}
+.topbar .youth-notification-toggle{
+ width:30px;height:30px;min-width:30px;padding:0!important;
+ display:inline-grid;place-items:center;border-radius:50%;
+ border:1px solid rgba(255,255,255,.32)!important;
+ background:rgba(255,255,255,.13)!important;color:#fff!important;
+ font-size:15px!important;line-height:1;box-shadow:none!important;
+}
+.topbar .youth-notification-toggle.is-on{background:rgba(220,202,255,.22)!important;border-color:rgba(230,214,255,.55)!important}
+.topbar .install-app-button{font-size:10px;min-height:30px;padding:6px 10px}
+@media(max-width:640px){.topbar-right{gap:5px}.topbar .youth-notification-toggle{width:28px;height:28px;min-width:28px}}
