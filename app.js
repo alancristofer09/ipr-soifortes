@@ -1466,7 +1466,18 @@ async function youthSection(name){
   if(!notices.length)homeNotices.append(el('p','empty-state','Nenhum aviso novo por enquanto. Quando a liderança publicar um comunicado, ele aparecerá aqui.'));
   notices.slice(0,3).forEach(notice=>{
    const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
-   const item=el('article','youth-home-notice'+(!ack.viewed_at?' is-unread':'')),meta=el('div','youth-home-notice-meta');
+   const item=el('article','youth-home-notice'+(!ack.viewed_at?' is-unread':''));
+   if(notice.media_url){
+    const mediaBox=el('div','youth-home-notice-media');
+    if(notice.media_type==='video'){
+     const video=el('video','youth-home-notice-image');video.src=notice.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';video.controls=true;mediaBox.append(video);
+     mediaBox.append(el('span','youth-home-notice-video-label','▶ VÍDEO'));
+    }else{
+     const photo=el('img','youth-home-notice-image');photo.src=notice.media_url;photo.alt='Imagem do comunicado';photo.loading='lazy';mediaBox.append(photo);
+    }
+    item.append(mediaBox);
+   }
+   const meta=el('div','youth-home-notice-meta');
    const priority=notice.priority==='urgent'?'URGENTE':notice.priority==='important'?'IMPORTANTE':'COMUNICADO';
    meta.append(el('span','youth-home-notice-tag priority-'+(notice.priority||'normal'),priority));
    if(!ack.viewed_at)meta.append(el('span','youth-home-unread','NOVO'));
