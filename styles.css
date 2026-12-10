@@ -1757,3 +1757,78 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-movement .movement-task-row .movement-timer{font-size:13px;color:#63477b}
 #youth-movement .movement-task-row .movement-completed{font-size:11px;color:#427c60;font-weight:750;white-space:nowrap}
 @media(max-width:420px){#youth-movement .movement-task-row{gap:5px 8px;padding:13px 0}#youth-movement .movement-task-row .movement-exercise-actions{max-width:118px}}
+
+/* Versículo do dia: restaura o destaque azul profundo da versão anterior */
+#youth-home .verse-of-day{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ min-height:245px;padding:25px!important;border:0!important;border-radius:20px!important;
+ background:linear-gradient(140deg,#172d50 0%,#203f68 58%,#294b72 100%)!important;
+ box-shadow:0 14px 30px rgba(23,45,80,.18)!important;color:#fff!important;
+}
+#youth-home .verse-of-day:before{
+ content:"";position:absolute;z-index:-1;width:220px;height:220px;border-radius:50%;
+ right:-80px;top:-105px;border:1px solid rgba(229,201,133,.18);
+ box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02);
+}
+#youth-home .verse-of-day:after{
+ content:"“";position:absolute;right:18px;bottom:-48px;font:180px Georgia,serif;
+ color:rgba(255,255,255,.055);line-height:1;pointer-events:none;
+}
+#youth-home .verse-of-day>.eyebrow{color:#e5c985!important;font-size:10px;letter-spacing:1.5px}
+#youth-home .verse-of-day .verse-text{position:relative;font:750 clamp(21px,3vw,28px)/1.42 Manrope,sans-serif;color:#fff!important;margin:19px 0 14px;max-width:95%}
+#youth-home .verse-of-day .verse-reference{color:#f0d28d!important;font-size:13px;font-weight:850;letter-spacing:.2px}
+#youth-home .verse-of-day .verse-reflection{color:#e4ebf4!important;font-size:13px;line-height:1.65;margin:13px 0 0;max-width:95%}
+#youth-home .verse-of-day .verse-source{display:block;color:#b9c8dc;font-size:10px;margin-top:13px}
+#youth-home .verse-of-day .verse-source-link{display:inline-flex;margin-top:12px;color:#f2d99e;font-size:11px;font-weight:750;text-decoration:none}
+#youth-home .verse-of-day .muted{color:#d5deea!important}
+
+/* Avisos: bloco de comunicação com hierarquia visual e cartões de leitura */
+#youth-home>.youth-home-notices{
+ position:relative;overflow:hidden;padding:19px!important;border:1px solid #e5d9f0!important;
+ border-radius:19px!important;background:linear-gradient(145deg,#fff 0%,#fbf8ff 72%,#f4edfb 100%)!important;
+ box-shadow:0 10px 25px rgba(65,39,91,.07)!important;
+}
+#youth-home .youth-home-section-heading{
+ display:flex;flex-direction:row!important;align-items:center!important;justify-content:space-between;
+ gap:12px;margin:0 0 13px;padding:0 0 13px;border-bottom:1px solid #ece4f3;
+}
+#youth-home .youth-home-section-heading>div{display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:10px}
+#youth-home .youth-home-section-heading>div:before{
+ content:"!";grid-row:1/4;display:grid;place-items:center;width:34px;height:34px;
+ border-radius:11px;background:#eee4f8;color:#69428d;font:900 18px Manrope;
+ box-shadow:inset 0 0 0 1px #e4d5f1;
+}
+#youth-home .youth-home-section-heading .eyebrow{font-size:9px;letter-spacing:1.15px}
+#youth-home .youth-home-section-heading h2{font:850 19px Manrope;margin:2px 0;color:#3d2855!important}
+#youth-home .youth-home-section-heading p{font-size:11px;line-height:1.4;margin:0;color:#7b7185}
+#youth-home .youth-home-section-heading>button{width:auto!important;flex:0 0 auto;min-height:34px;padding:7px 10px!important;font-size:10px!important;border-radius:10px!important}
+#youth-home .youth-home-notice{
+ position:relative;margin:9px 0 0;padding:13px 14px!important;border:1px solid #eee7f4!important;
+ border-radius:13px;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(57,35,79,.035);
+}
+#youth-home .youth-home-notice.is-unread{border-left:3px solid #986bbd!important;padding-left:12px!important;background:#fff}
+#youth-home .youth-home-notice-meta{justify-content:flex-start;gap:7px}
+#youth-home .youth-home-notice-tag{
+ display:inline-flex;align-items:center;min-height:21px;padding:4px 8px;border-radius:999px;
+ background:#f0e9f7;color:#674784;font-size:9px;font-weight:850;letter-spacing:.65px;
+}
+#youth-home .youth-home-notice-tag.priority-urgent{background:#fff0ef;color:#b44448}
+#youth-home .youth-home-notice-tag.priority-important{background:#fff5df;color:#95651d}
+#youth-home .youth-home-unread{margin-left:auto;padding:4px 7px;border-radius:999px;background:#f3edf8;color:#8253a7;font-size:8px}
+#youth-home .youth-home-notice>strong{font:800 14px Manrope;color:#3c2b4d!important;margin:9px 0 5px}
+#youth-home .youth-home-notice>p{font-size:12px;line-height:1.55;color:#706779;margin:0 0 10px}
+#youth-home .youth-home-notice-footer{justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid #f0ebf4}
+#youth-home .youth-home-notice-footer small{font-size:10px;color:#92879b}
+#youth-home .youth-home-notice-footer button{min-height:31px;padding:6px 10px!important;border-radius:9px!important;font-size:10px!important}
+#youth-home #youth-home-announcements>.empty-state,
+#youth-home #youth-home-announcements>.muted{padding:13px 12px;border-radius:12px;background:rgba(255,255,255,.7);font-size:12px;color:#82768e}
+@media(max-width:520px){
+ #youth-home>.youth-home-notices{padding:15px!important}
+ #youth-home .youth-home-section-heading{gap:8px}
+ #youth-home .youth-home-section-heading>div{grid-template-columns:30px 1fr;column-gap:8px}
+ #youth-home .youth-home-section-heading>div:before{width:30px;height:30px}
+ #youth-home .youth-home-section-heading h2{font-size:17px}
+ #youth-home .youth-home-section-heading p{font-size:10px}
+ #youth-home .youth-home-section-heading>button{font-size:9px!important;padding:6px 8px!important}
+ #youth-home .verse-of-day{min-height:220px;padding:21px!important}
+}
