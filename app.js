@@ -150,23 +150,36 @@ async function renderMovement(){
  const progress=el('div','movement-progress'),progressTop=el('div','movement-progress-top');progressTop.append(el('strong','',completed+' de '+total+' exercícios concluídos'),el('span','',completed===total?'Treino completo!':'Em andamento'));const bar=el('div','movement-progress-bar'),fill=el('span');fill.style.width=(total?completed/total*100:0)+'%';bar.append(fill);progress.append(progressTop,bar);header.append(progress);box.append(header);
  const list=el('section','panel movement-exercise-list movement-task-list');list.append(el('div','movement-task-heading','Sua lista de hoje'));
  data.exercises.forEach(exercise=>{
-  const card=el('article','movement-exercise-card movement-task-row'),isDone=done.has(exercise.id);
+  const isDone=done.has(exercise.id),duration=Math.max(0,Number(exercise.minimum_seconds||0));
+  const card=el('article','movement-exercise-card movement-task-row');
   card.classList.toggle('is-completed',isDone);
-  const check=el('span','movement-task-check',isDone?'✓':'');check.setAttribute('aria-label',isDone?'Exercício concluído':'Exercício pendente');
-  const heading=el('div','movement-task-main');
-  const typeLabels={bible_reading:'LEITURA BÍBLICA',memorize:'MEMORIZAÇÃO',prayer:'ORAÇÃO',reflection:'REFLEXÃO',video:'VÍDEO',practice:'PRÁTICA'};
-  const kind=typeLabels[exercise.exercise_type]||'PASSO DO DESAFIO',duration=Math.max(0,Number(exercise.minimum_seconds||0));
-  const meta=el('div','movement-task-meta');meta.append(el('span','movement-exercise-number','ETAPA '+String(exercise.position).padStart(2,'0')+' · '+kind));
-  if(duration>0)meta.append(el('span','movement-task-duration','⏱ '+Math.ceil(duration/60)+' min'));
-  heading.append(meta,el('h3','',exercise.title),el('p','',exercise.instruction));card.append(check,heading);
-  if(exercise.scripture_reference)card.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
-  if(exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Ler o texto bíblico aqui'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
+  const check=el('span','movement-task-check',isDone?'✓':'');
+  const typeLabels={bible_reading:'LEITURA BÍBLICA',timed:'EXERCÍCIO COM TEMPO',memorize:'MEMORIZAÇÃO',action:'AÇÃO PRÁTICA'};
+  const kind=typeLabels[exercise.exercise_type]||'EXERCÍCIO';
+  const toggle=el('button','movement-task-toggle');
+  toggle.type='button';toggle.setAttribute('aria-expanded','false');
+  const number=el('span','movement-exercise-number','EXERCÍCIO '+String(exercise.position).padStart(2,'0'));
+  const title=el('strong','movement-task-title',exercise.title);
+  const info=el('span','movement-task-subtitle',kind+(duration>0?' · '+Math.ceil(duration/60)+' min':''));
+  const arrow=el('span','movement-task-arrow','⌄');
+  const summary=el('span','movement-task-summary');summary.append(number,title,info);
+  toggle.append(check,summary,arrow);
+  const details=el('div','movement-task-details');details.hidden=true;
+  details.append(el('p','movement-task-instruction',exercise.instruction));
+  if(exercise.scripture_reference)details.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
+  if(exercise.scripture_text){const reader=el('details','movement-scripture-reader'),readerTitle=el('summary','','Ler o texto bíblico aqui'),readerText=el('div','movement-scripture-text',exercise.scripture_text);reader.append(readerTitle,readerText);details.append(reader)}
   const actions=el('div','movement-exercise-actions');
   if(isDone){actions.append(el('span','movement-completed','✓ Concluído • +'+(done.get(exercise.id).points_awarded||exercise.points||0)+' XP'))}
   else if(duration>0){
-   const time=el('strong','movement-timer',''+Math.ceil(duration/60)+' min'),start=btn('Iniciar exercício',()=>startMovementTimer(exercise,time,start,finish,done,challenge),'primary small-button'),finish=btn('Concluir exercício',()=>completeMovementExercise(exercise,duration,done,challenge),'secondary small-button');finish.disabled=true;actions.append(time,start,finish);if(exercise.exercise_type==='bible_reading'&&!exercise.scripture_text)start.disabled=true;
-  }else actions.append(btn('Marcar como concluído',()=>completeMovementExercise(exercise,0,done,challenge),'primary small-button'));
-  card.append(actions);list.append(card);
+   const time=el('strong','movement-timer',''+Math.ceil(duration/60)+' min');
+   const start=btn('▶ Iniciar cronômetro',()=>startMovementTimer(exercise,time,start,finish,done,challenge),'primary small-button');
+   const finish=btn('Concluir exercício',()=>completeMovementExercise(exercise,duration,done,challenge),'secondary small-button');finish.disabled=true;
+   actions.append(time,start,finish);
+   if(exercise.exercise_type==='bible_reading'&&!exercise.scripture_text)start.disabled=true;
+  }else actions.append(btn('✓ Marcar como concluído',()=>completeMovementExercise(exercise,0,done,challenge),'primary small-button'));
+  details.append(actions);
+  toggle.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;toggle.setAttribute('aria-expanded',String(open));card.classList.toggle('is-open',open);arrow.textContent=open?'⌃':'⌄';});
+  card.append(toggle,details);list.append(card);
  });
  box.append(list);
  const feed=el('section','panel movement-feed');feed.append(el('h3','','🏆 Movimento da galera'));if(!data.feed?.length)feed.append(el('p','muted','As primeiras conquistas aparecerão aqui.'));else data.feed.slice(0,12).forEach(x=>feed.append(el('p','movement-feed-item',x.name+' concluiu '+x.exercise+' 💪')));box.append(feed);
@@ -1139,14 +1152,25 @@ async function attachVideoProgress(frame,content,card){
   }}});
  }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
 }
-function shareAnnouncementWhatsApp(a){
+async function shareAnnouncementWhatsApp(a){
  const lines=['*'+(a.title||'Convite da IPR SOIFORTES')+'*'];
  if(a.event_starts_at){const date=new Date(a.event_starts_at);if(!Number.isNaN(date.getTime())){lines.push('📅 '+new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date));lines.push('🕒 '+new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(date));}}
  if(a.event_location)lines.push('📍 '+a.event_location);
  if(a.body)lines.push('',String(a.body).trim());
- if(a.media_url)lines.push('',a.media_type==='video'?'🎬 Veja o vídeo:':'🖼️ Veja a imagem do convite:',a.media_url);
- lines.push('','Será muito bom ter você com a gente! ❤️','IPR SOIFORTES • JUVENTUDE',location.origin+location.pathname);
- window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
+ lines.push('','Será muito bom ter você com a gente! ❤️','IPR SOIFORTES • JUVENTUDE');
+ const text=lines.join('\n');
+ if(a.media_url&&a.media_type!=='video'&&navigator.share){
+  try{
+   const response=await fetch(a.media_url);
+   if(!response.ok)throw new Error('Não foi possível obter a imagem.');
+   const blob=await response.blob();
+   const mime=blob.type||'image/jpeg',extension=(mime.split('/')[1]||'jpeg').split(';')[0];
+   const file=new File([blob],'convite-ipr-soifortes.'+extension,{type:mime});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:a.title||'Convite IPR SOIFORTES',text,files:[file]});return;}
+  }catch(error){console.warn('Compartilhamento da imagem indisponível neste navegador:',error);}
+ }
+ if(navigator.share){try{await navigator.share({title:a.title||'Convite IPR SOIFORTES',text});return;}catch(error){if(error.name==='AbortError')return;}}
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
 }
 async function shareAnnouncement(a){
  const url=location.origin+location.pathname,text=[a.title,a.body].filter(Boolean).join('\n\n');

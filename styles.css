@@ -1906,3 +1906,30 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .whatsapp-share-button:hover{background:#117449}
 .announcement-detail-content>.whatsapp-share-button{width:100%;margin-top:8px}
 @media(max-width:420px){#youth-movement .movement-task-row{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:15px 0}#youth-movement .movement-task-check{width:27px;height:27px}}
+
+/* Movimento: lista vertical estilo treino, com detalhes sob demanda */
+#youth-movement .movement-task-list{display:flex!important;flex-direction:column;gap:0;padding:8px 16px!important}
+#youth-movement .movement-task-row{display:block!important;padding:0!important;border:0!important;border-top:1px solid #eee8f2!important;border-radius:0!important;background:transparent!important}
+#youth-movement .movement-task-row:last-child{border-bottom:1px solid #eee8f2}
+#youth-movement .movement-task-toggle{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;align-items:center;gap:12px;padding:16px 2px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+#youth-movement .movement-task-check{width:29px;height:29px;display:grid;place-items:center;border:2px solid #c9b9d9;border-radius:50%;background:#fff;color:#fff;font-size:15px;font-weight:900}
+#youth-movement .movement-task-row.is-completed .movement-task-check{background:#568b70;border-color:#568b70}
+#youth-movement .movement-task-summary{min-width:0;display:grid;gap:4px}
+#youth-movement .movement-task-summary .movement-exercise-number{font-size:9px;letter-spacing:1.1px;color:#8a6caf}
+#youth-movement .movement-task-title{font:750 15px Manrope,sans-serif;color:#43304f;line-height:1.35}
+#youth-movement .movement-task-subtitle{font-size:10px;font-weight:700;letter-spacing:.3px;color:#8b8292}
+#youth-movement .movement-task-arrow{font-size:22px;color:#8a6caf;text-align:center}
+#youth-movement .movement-task-row.is-open .movement-task-title{color:#76559a}
+#youth-movement .movement-task-row.is-completed .movement-task-title{color:#64806e}
+#youth-movement .movement-task-details{padding:0 4px 17px 48px;display:grid;gap:10px}
+#youth-movement .movement-task-details[hidden]{display:none!important}
+#youth-movement .movement-task-instruction{margin:0;color:#746a7c;font-size:12px;line-height:1.6}
+#youth-movement .movement-task-details .movement-scripture-reference{margin:0;color:#80649d;font-size:12px}
+#youth-movement .movement-task-details .movement-scripture-reader{margin:0;border-color:#eee8f2}
+#youth-movement .movement-task-details .movement-scripture-reader summary{color:#80649d}
+#youth-movement .movement-task-details .movement-scripture-text{color:#51445b}
+#youth-movement .movement-task-details .movement-exercise-actions{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:2px 0 0}
+#youth-movement .movement-task-details .movement-timer{font-size:16px;color:#63477b}
+#youth-movement .movement-task-details .movement-exercise-actions button{min-height:38px!important;padding:9px 13px!important;font-size:11px!important}
+#youth-movement .movement-task-details .movement-completed{padding:7px 10px;border-radius:999px;background:#edf5ef;color:#427c60;font-size:11px}
+@media(max-width:420px){#youth-movement .movement-task-toggle{grid-template-columns:30px minmax(0,1fr) 18px;gap:9px;padding:14px 0}#youth-movement .movement-task-check{width:27px;height:27px}#youth-movement .movement-task-details{padding-left:39px}}
