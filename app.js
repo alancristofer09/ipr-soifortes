@@ -151,10 +151,16 @@ async function renderMovement(){
  const list=el('section','panel movement-exercise-list movement-task-list');list.append(el('div','movement-task-heading','Sua lista de hoje'));
  data.exercises.forEach(exercise=>{
   const card=el('article','movement-exercise-card movement-task-row'),isDone=done.has(exercise.id);
-  card.append(el('div','movement-exercise-number','EXERCÍCIO '+exercise.position),el('h3','',exercise.title),el('p','',exercise.instruction));
+  card.classList.toggle('is-completed',isDone);
+  const check=el('span','movement-task-check',isDone?'✓':'');check.setAttribute('aria-label',isDone?'Exercício concluído':'Exercício pendente');
+  const heading=el('div','movement-task-main');
+  const typeLabels={bible_reading:'LEITURA BÍBLICA',memorize:'MEMORIZAÇÃO',prayer:'ORAÇÃO',reflection:'REFLEXÃO',video:'VÍDEO',practice:'PRÁTICA'};
+  const kind=typeLabels[exercise.exercise_type]||'PASSO DO DESAFIO',duration=Math.max(0,Number(exercise.minimum_seconds||0));
+  const meta=el('div','movement-task-meta');meta.append(el('span','movement-exercise-number','ETAPA '+String(exercise.position).padStart(2,'0')+' · '+kind));
+  if(duration>0)meta.append(el('span','movement-task-duration','⏱ '+Math.ceil(duration/60)+' min'));
+  heading.append(meta,el('h3','',exercise.title),el('p','',exercise.instruction));card.append(check,heading);
   if(exercise.scripture_reference)card.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
-  if(exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Abrir leitura bíblica dentro do app'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
-  const duration=Math.max(0,Number(exercise.minimum_seconds||0));
+  if(exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Ler o texto bíblico aqui'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
   const actions=el('div','movement-exercise-actions');
   if(isDone){actions.append(el('span','movement-completed','✓ Concluído • +'+(done.get(exercise.id).points_awarded||exercise.points||0)+' XP'))}
   else if(duration>0){
@@ -733,7 +739,7 @@ async function loadAnnouncements(){
   line.append(name,stateLabel);trackingList.append(line);
  });
  tracking.append(trackingSummary,trackingList);info.append(tracking);
- const actions=el('div','session-actions');actions.append(btn('↗ Compartilhar',()=>shareAnnouncement(a),'secondary small-button'));actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
+ const actions=el('div','session-actions');actions.append(btn('↗ Compartilhar',()=>shareAnnouncement(a),'secondary small-button'));actions.append(btn('WhatsApp',()=>shareAnnouncementWhatsApp(a),'whatsapp-share-button small-button'));actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
  actions.append(btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}));
  actions.append(btn('Arquivar',async()=>{if(!confirm('Arquivar esta comunicação? As chamadas e os registros de estudo vinculados serão preservados.'))return;try{const {error}=await db.from('announcements').update({published:false}).eq('id',a.id);if(error)throw error;await loadAnnouncements()}catch(e){alert('Não foi possível arquivar: '+e.message)}}));
  actions.append(btn('Excluir aviso',async()=>{if(!confirm('Excluir definitivamente este aviso e suas confirmações? Os encontros e as chamadas já registradas serão preservados, mas o aviso não poderá ser recuperado.'))return;try{const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível excluir o aviso: '+e.message)}}));
@@ -1133,6 +1139,15 @@ async function attachVideoProgress(frame,content,card){
   }}});
  }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
 }
+function shareAnnouncementWhatsApp(a){
+ const lines=['*'+(a.title||'Convite da IPR SOIFORTES')+'*'];
+ if(a.event_starts_at){const date=new Date(a.event_starts_at);if(!Number.isNaN(date.getTime())){lines.push('📅 '+new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date));lines.push('🕒 '+new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(date));}}
+ if(a.event_location)lines.push('📍 '+a.event_location);
+ if(a.body)lines.push('',String(a.body).trim());
+ if(a.media_url)lines.push('',a.media_type==='video'?'🎬 Veja o vídeo:':'🖼️ Veja a imagem do convite:',a.media_url);
+ lines.push('','Será muito bom ter você com a gente! ❤️','IPR SOIFORTES • JUVENTUDE',location.origin+location.pathname);
+ window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
+}
 async function shareAnnouncement(a){
  const url=location.origin+location.pathname,text=[a.title,a.body].filter(Boolean).join('\n\n');
  try{if(navigator.share){await navigator.share({title:a.title||'Comunicação IPR SOIFORTES',text,url});return}
@@ -1232,7 +1247,7 @@ function openAnnouncementDetails(a,statusNode){
   },'primary small-button');
   if(a.acknowledged_at)acknowledge.disabled=true;confirmation.append(acknowledge);content.append(confirmation);
  }
- content.append(close);dialog.append(content);document.body.append(dialog);
+ const whatsappInvite=btn('✆ Convidar pelo WhatsApp',()=>shareAnnouncementWhatsApp(a),'whatsapp-share-button');content.append(whatsappInvite);content.append(close);dialog.append(content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
  youthCall('view_announcement',{announcement_id:a.id}).then(()=>{if(!a.acknowledged_at&&statusNode&&!isEvent)statusNode.textContent='Visualizado'}).catch(e=>console.warn('Não foi possível registrar a visualização do comunicado:',e));
 }
