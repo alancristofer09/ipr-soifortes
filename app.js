@@ -1334,9 +1334,60 @@ function renderDevotionalDice(host){
 async function renderYouthCommunity(){
  const box=$('youth-community-content');box.replaceChildren();
  const data=await youthCall('community');
- const heading=el('div','page-section-heading');heading.append(el('span','eyebrow','PARTICIPAÇÃO'),el('h2','','Comunidade'),el('p','muted','Sua voz também faz parte da juventude. Participe das enquetes ou converse com a liderança.'));
+ const heading=el('div','page-section-heading');
+ heading.append(el('span','eyebrow','CAMINHANDO JUNTOS'),el('h2','','Comunidade'),el('p','muted','Compartilhe um momento da sua leitura, incentive alguém e participe das conversas da juventude.'));
  box.append(heading);
  if(data.restricted){box.append(el('section','panel','Peça ajuda a um responsável ou converse com a liderança da igreja.'));return}
+
+ const feed=el('section','community-feed');
+ const composer=el('form','panel community-composer');
+ composer.append(el('div','community-composer-heading','',''));
+ const composerTitle=el('div','community-composer-title');
+ composerTitle.append(el('span','community-composer-icon','✦'),el('div','','Compartilhe seu momento'),el('small','','Uma foto da sua leitura, uma reflexão ou algo que te inspirou.'));
+ const caption=el('textarea','community-caption');caption.rows=3;caption.maxLength=600;caption.placeholder='O que Deus falou com você hoje?';
+ const file=el('input','community-photo-input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.required=true;
+ const fileLabel=el('label','community-photo-label');fileLabel.append(el('span','community-photo-label-icon','＋'),el('span','','Adicionar foto da leitura'));fileLabel.append(file);
+ const preview=el('img','community-photo-preview');preview.hidden=true;preview.alt='Prévia da foto escolhida';
+ file.addEventListener('change',()=>{const selected=file.files?.[0];if(!selected){preview.hidden=true;preview.removeAttribute('src');return}if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>5*1024*1024){file.value='';preview.hidden=true;alert('Escolha uma foto JPG, PNG ou WebP de até 5 MB.');return}preview.src=URL.createObjectURL(selected);preview.hidden=false;fileLabel.querySelector('span:last-of-type').textContent=selected.name});
+ const publish=btn('Publicar no mural  →',null,'primary community-publish');publish.type='submit';const publishStatus=el('p','message','');
+ composer.append(composerTitle,caption,fileLabel,preview,publish,publishStatus);
+ composer.addEventListener('submit',async e=>{
+  e.preventDefault();const selected=file.files?.[0];if(!selected){publishStatus.textContent='Escolha uma foto para compartilhar.';return}
+  if(selected.size>5*1024*1024){publishStatus.textContent='A foto deve ter até 5 MB.';return}
+  publish.disabled=true;publish.textContent='Enviando foto…';
+  try{
+   const signed=await youthCall('community_upload_url',{content_type:selected.type,size:selected.size});
+   const {error:uploadError}=await db.storage.from('youth-community-media').uploadToSignedUrl(signed.path,signed.token,selected,{contentType:selected.type,cacheControl:'3600',upsert:false});
+   if(uploadError)throw uploadError;
+   await youthCall('community_create_post',{image_path:signed.path,caption:caption.value.trim()});
+   composer.reset();preview.hidden=true;preview.removeAttribute('src');fileLabel.querySelector('span:last-of-type').textContent='Adicionar foto da leitura';
+   publishStatus.textContent='Seu momento foi publicado!';
+   await renderYouthCommunity();
+  }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
+ });
+ feed.append(composer);
+ const feedTitle=el('div','community-feed-heading');feedTitle.append(el('h3','','Momentos da juventude'),el('span','community-feed-count',String((data.posts||[]).length)+' publicações'));feed.append(feedTitle);
+ if(!data.posts?.length)feed.append(el('div','panel community-empty', 'O mural está começando! Compartilhe uma foto da sua leitura e incentive a juventude.'));
+ (data.posts||[]).forEach(post=>{
+  const card=el('article','panel community-post'),top=el('div','community-post-top'),avatar=el('span','community-post-avatar',(post.name||'J').trim().slice(0,1).toUpperCase()),identity=el('div','community-post-identity');
+  identity.append(el('strong','',post.name||'Participante'),el('small','',new Date(post.created_at).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'})));
+  const report=btn('⋯',async()=>{if(!confirm('Deseja denunciar esta publicação à liderança?'))return;try{await youthCall('community_report',{post_id:post.id,reason:'other',details:'Denúncia enviada pelo mural.'});report.textContent='Enviado';report.disabled=true;alert('Obrigado. A liderança poderá revisar esta publicação.')}catch(e){alert(e.message)}},'secondary small-button community-report');
+  top.append(avatar,identity,report);card.append(top);
+  if(post.caption)card.append(el('p','community-post-caption',post.caption));
+  if(post.image_url){const photo=el('img','community-post-image');photo.src=post.image_url;photo.alt='Foto compartilhada por '+(post.name||'participante');photo.loading='lazy';card.append(photo)}
+  const actions=el('div','community-post-actions');
+  const like=btn((post.liked_by_me?'♥':'♡')+'  '+(post.likes_count||0)+' Curtir',async()=>{like.disabled=true;try{await youthCall('community_like',{post_id:post.id,liked:!post.liked_by_me});await renderYouthCommunity()}catch(e){alert(e.message);like.disabled=false}},post.liked_by_me?'primary small-button':'secondary small-button');
+  const commentsButton=btn('▤  '+(post.comments_count||0)+' comentários',async()=>{commentsButton.disabled=true;try{const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});if(!full.comments?.length)conversation.append(el('p','muted','Ainda não há comentários.'));conversation.hidden=false;commentsButton.textContent='Conversa aberta'}catch(e){alert(e.message)}finally{commentsButton.disabled=false}},'secondary small-button');
+  actions.append(like,commentsButton);card.append(actions);
+  const conversation=el('div','community-conversation');conversation.hidden=true;
+  (post.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});
+  const commentForm=el('form','community-comment-form'),commentInput=el('input');commentInput.type='text';commentInput.maxLength=500;commentInput.placeholder='Escreva um comentário…';commentInput.required=true;
+  const sendComment=btn('Enviar',null,'primary small-button');sendComment.type='submit';commentForm.append(commentInput,sendComment);
+  commentForm.addEventListener('submit',async e=>{e.preventDefault();const message=commentInput.value.trim();if(message.length<2)return;sendComment.disabled=true;try{await youthCall('community_comment',{post_id:post.id,message});commentInput.value='';const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});conversation.hidden=false;commentsButton.textContent=(full.comments||[]).length+' comentários'}catch(e){alert(e.message)}finally{sendComment.disabled=false}});
+  conversation.append(commentForm);card.append(conversation);feed.append(card);
+ });
+ box.append(feed);
+
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
  if(!data.polls?.length)pollSection.append(el('p','empty-state','Não há enquetes abertas no momento.'));
  (data.polls||[]).forEach(poll=>{
@@ -1350,13 +1401,13 @@ async function renderYouthCommunity(){
   pollSection.append(card);
  });
  box.append(pollSection);
- const form=el('form','panel community-question-form');form.append(el('h3','','Quer conversar com a liderança?'),el('p','muted','Envie uma pergunta, sugestão ou pedido de oração. Sua mensagem será identificada e ficará visível somente à liderança autorizada; não é um canal anônimo.'));
+ const form=el('form','panel community-question-form');form.append(el('h3','','Falar em particular com a liderança'),el('p','muted','Envie uma pergunta, sugestão ou pedido de oração. Sua mensagem será identificada e ficará visível somente à liderança autorizada.'));
  const category=el('select');[['question','Tenho uma pergunta'],['prayer','Pedido de oração'],['suggestion','Quero dar uma sugestão'],['other','Outro assunto']].forEach(([v,l])=>category.add(new Option(l,v)));
  const message=el('textarea');message.rows=4;message.maxLength=2000;message.required=true;message.placeholder='Escreva aqui. Compartilhe somente o que se sentir confortável em dividir.';
  const send=btn('Enviar para a liderança',null,'primary');send.type='submit';const status=el('p','message','');form.append(category,message,send,status);
  form.addEventListener('submit',async e=>{e.preventDefault();if(message.value.trim().length<3){status.textContent='Escreva um pouco mais para enviar.';return}send.disabled=true;try{await youthCall('send_question',{category:category.value,message:message.value.trim()});message.value='';status.textContent='Mensagem enviada. A liderança poderá responder por aqui.';await renderYouthCommunity()}catch(error){status.textContent=error.message;send.disabled=false}});
  box.append(form);
- const history=el('section','panel community-my-questions');history.append(el('h3','','Minhas mensagens'));
+ const history=el('section','panel community-my-questions');history.append(el('h3','','Minhas mensagens à liderança'));
  if(!data.questions?.length)history.append(el('p','empty-state','Você ainda não enviou mensagens.'));
  (data.questions||[]).forEach(q=>{const card=el('article','community-my-question');card.append(el('strong','',({question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Mensagem'})[q.category]||'Mensagem'),el('p','',q.message),el('small','',q.status==='answered'?'Respondida':q.status==='in_progress'?'Em acompanhamento':q.status==='closed'?'Encerrada':'Aguardando a liderança'));if(q.response){const answer=el('div','community-leader-response');answer.append(el('strong','','Resposta da liderança'),el('p','',q.response));card.append(answer)}history.append(card)});
  box.append(history);
