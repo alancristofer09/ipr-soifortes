@@ -1677,3 +1677,5 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .verse-of-day,#youth-home .youth-home-devotional,#youth-home .youth-home-study{padding-right:76px!important}
  #youth-home .youth-home-next-event .home-art{width:64px;height:58px;right:8px;top:10px}
 }
+
+.community-safety-note{display:block;color:#80738c;font-size:10px;line-height:1.5}
