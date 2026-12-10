@@ -1364,12 +1364,13 @@ async function renderYouthCommunity(){
  const composerTitle=el('div','community-composer-title');
  composerTitle.append(el('span','community-composer-icon','✦'),el('div','','Compartilhe seu momento'),el('small','','Uma foto da sua leitura, uma reflexão ou algo que te inspirou.'));
  const caption=el('textarea','community-caption');caption.rows=3;caption.maxLength=600;caption.placeholder='O que Deus falou com você hoje?';
+ const safetyNote=el('small','community-safety-note','Compartilhe fotos da sua Bíblia, caderno ou leitura. Evite expor dados pessoais ou publicar fotos de outras pessoas sem autorização.');
  const file=el('input','community-photo-input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.required=true;
  const fileLabel=el('label','community-photo-label');fileLabel.append(el('span','community-photo-label-icon','＋'),el('span','','Adicionar foto da leitura'));fileLabel.append(file);
  const preview=el('img','community-photo-preview');preview.hidden=true;preview.alt='Prévia da foto escolhida';
  file.addEventListener('change',()=>{const selected=file.files?.[0];if(!selected){preview.hidden=true;preview.removeAttribute('src');return}if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>5*1024*1024){file.value='';preview.hidden=true;alert('Escolha uma foto JPG, PNG ou WebP de até 5 MB.');return}preview.src=URL.createObjectURL(selected);preview.hidden=false;fileLabel.querySelector('span:last-of-type').textContent=selected.name});
  const publish=btn('Publicar no mural  →',null,'primary community-publish');publish.type='submit';const publishStatus=el('p','message','');
- composer.append(composerTitle,caption,fileLabel,preview,publish,publishStatus);
+ composer.append(composerTitle,caption,safetyNote,fileLabel,preview,publish,publishStatus);
  composer.addEventListener('submit',async e=>{
   e.preventDefault();const selected=file.files?.[0];if(!selected){publishStatus.textContent='Escolha uma foto para compartilhar.';return}
   if(selected.size>5*1024*1024){publishStatus.textContent='A foto deve ter até 5 MB.';return}
