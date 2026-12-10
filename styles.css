@@ -1881,3 +1881,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .youth-home-notice-meta,#youth-home .youth-home-notice>strong,
  #youth-home .youth-home-notice>p,#youth-home .youth-home-notice-footer{margin-left:11px;margin-right:11px}
 }
+
+
+/* Convite pelo WhatsApp: ação adicional sem alterar o cartão ou as confirmações */
+.whatsapp-share-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:42px;padding:10px 15px!important;border:1px solid #ccebd8!important;
+ border-radius:11px!important;background:#e9f8ef!important;color:#126b3c!important;
+ font-weight:750!important;box-shadow:none!important;
+}
+.whatsapp-share-button:hover{background:#ddf3e6!important}
+.announcement-whatsapp-invite{width:100%;margin-top:2px}
