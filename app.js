@@ -733,7 +733,7 @@ async function loadAnnouncements(){
   line.append(name,stateLabel);trackingList.append(line);
  });
  tracking.append(trackingSummary,trackingList);info.append(tracking);
- const actions=el('div','session-actions');actions.append(btn('↗ Compartilhar',()=>shareAnnouncement(a),'secondary small-button'));actions.append(btn('WhatsApp',()=>shareAnnouncementWhatsApp(a),'whatsapp-share-button small-button'));actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
+ const actions=el('div','session-actions');actions.append(btn('↗ Compartilhar',()=>shareAnnouncement(a),'secondary small-button'));actions.append(btn('Editar',()=>openAnnouncementEditor(a)));
  actions.append(btn(a.published?'Tornar rascunho':'Publicar',async()=>{try{if(!a.published)await ensureSessionForAnnouncement(a);const {error}=await db.from('announcements').update({published:!a.published}).eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível atualizar a comunicação: '+e.message)}}));
  actions.append(btn('Arquivar',async()=>{if(!confirm('Arquivar esta comunicação? As chamadas e os registros de estudo vinculados serão preservados.'))return;try{const {error}=await db.from('announcements').update({published:false}).eq('id',a.id);if(error)throw error;await loadAnnouncements()}catch(e){alert('Não foi possível arquivar: '+e.message)}}));
  actions.append(btn('Excluir aviso',async()=>{if(!confirm('Excluir definitivamente este aviso e suas confirmações? Os encontros e as chamadas já registradas serão preservados, mas o aviso não poderá ser recuperado.'))return;try{const {error}=await db.from('announcements').delete().eq('id',a.id);if(error)throw error;await loadAnnouncements();await loadSessions()}catch(e){alert('Não foi possível excluir o aviso: '+e.message)}}));
@@ -1133,22 +1133,6 @@ async function attachVideoProgress(frame,content,card){
   }}});
  }catch(e){status.textContent='Não foi possível acompanhar a reprodução deste vídeo neste dispositivo.'}
 }
-async function shareAnnouncementWhatsApp(a){
- const lines=['*'+(a.title||'Convite da IPR SOIFORTES')+'*'];
- if(a.event_starts_at){
-  const date=new Date(a.event_starts_at);
-  if(!Number.isNaN(date.getTime())){
-   lines.push('📅 '+new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date));
-   lines.push('🕒 '+new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(date));
-  }
- }
- if(a.event_location)lines.push('📍 '+a.event_location);
- if(a.body)lines.push('',String(a.body).trim());
- if(a.media_url)lines.push('',a.media_type==='video'?'🎬 Veja o vídeo:':'🖼️ Veja a imagem do convite:',a.media_url);
- lines.push('','Será muito bom ter você com a gente! ❤️','IPR SOIFORTES • JUVENTUDE',location.origin+location.pathname);
- const url='https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
- window.open(url,'_blank','noopener,noreferrer');
-}
 async function shareAnnouncement(a){
  const url=location.origin+location.pathname,text=[a.title,a.body].filter(Boolean).join('\n\n');
  try{if(navigator.share){await navigator.share({title:a.title||'Comunicação IPR SOIFORTES',text,url});return}
@@ -1248,7 +1232,7 @@ function openAnnouncementDetails(a,statusNode){
   },'primary small-button');
   if(a.acknowledged_at)acknowledge.disabled=true;confirmation.append(acknowledge);content.append(confirmation);
  }
- const whatsappInvite=btn('✆ Convidar pelo WhatsApp',()=>shareAnnouncementWhatsApp(a),'whatsapp-share-button');whatsappInvite.classList.add('announcement-whatsapp-invite');content.append(whatsappInvite);\n content.append(close);dialog.append(content);document.body.append(dialog);
+ content.append(close);dialog.append(content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
  youthCall('view_announcement',{announcement_id:a.id}).then(()=>{if(!a.acknowledged_at&&statusNode&&!isEvent)statusNode.textContent='Visualizado'}).catch(e=>console.warn('Não foi possível registrar a visualização do comunicado:',e));
 }
