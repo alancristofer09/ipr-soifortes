@@ -1532,3 +1532,89 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .brand-name strong{font:800 13px Manrope,sans-serif;letter-spacing:1.1px;color:#fff}
 .brand-name small{font:700 9px 'DM Sans',sans-serif;letter-spacing:2.6px;color:#f6d98f}
 @media(max-width:640px){.topbar .brand{gap:8px;padding:5px 9px!important}.topbar .brand-logo{width:36px;height:36px;max-width:36px}.brand-name strong{font-size:11px;letter-spacing:.8px}.brand-name small{font-size:8px;letter-spacing:2px}}
+
+
+/* Experiência do participante: navegação completa, visual e sem menu "Mais" */
+#youth-view .youth-nav{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;
+ margin:18px 0 22px;padding:0;border:0;overflow:visible;
+}
+#youth-view .youth-nav .nav-tab{
+ display:flex;min-width:0;min-height:76px;flex-direction:column;align-items:center;justify-content:center;
+ gap:7px;padding:10px 7px!important;border:1px solid #e9e1f0!important;border-radius:17px!important;
+ background:linear-gradient(160deg,#fff 0%,#faf7fd 100%)!important;color:#59466e!important;
+ box-shadow:0 5px 15px rgba(63,35,91,.055);font-size:11px!important;font-weight:750!important;
+ white-space:normal;line-height:1.2;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#youth-view .youth-nav .nav-tab:active{transform:scale(.97)}
+#youth-view .youth-nav .nav-tab.active{
+ background:linear-gradient(145deg,#4b2372,#351078)!important;border-color:#4b2372!important;
+ color:#fff!important;box-shadow:0 7px 18px rgba(53,16,120,.2);
+}
+#youth-view .youth-nav .nav-tab.youth-nav-notices:not(.active){
+ background:linear-gradient(145deg,#fff9f0,#f8edf8)!important;border-color:#ead7e9!important;color:#633879!important;
+}
+#youth-view .youth-nav .nav-icon{
+ display:grid;place-items:center;width:34px;height:34px;border-radius:12px;
+ background:#f0e8f8;color:#74459b;flex:0 0 auto;
+}
+#youth-view .youth-nav .nav-tab.active .nav-icon{background:rgba(255,255,255,.16);color:#fff}
+#youth-view .youth-nav .nav-tab.youth-nav-notices .nav-icon{background:#f6e4f1;color:#8d4b82}
+#youth-view .youth-nav .nav-icon svg{display:block}
+#youth-view .youth-section .panel{
+ border-radius:20px;border:1px solid #e9e2ef;box-shadow:0 8px 24px rgba(53,16,120,.055);
+}
+#youth-home .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#youth-home .panel{padding:20px;min-width:0}
+#youth-home .youth-home-notices,#youth-home .youth-home-next-event{grid-column:1/-1}
+#youth-home .youth-home-notices{border-top:3px solid #9a75c4;background:linear-gradient(145deg,#fff 65%,#faf6ff)}
+#youth-home .youth-home-next-event{border-top:3px solid #d5aa58;background:linear-gradient(145deg,#fff 65%,#fffaf0)}
+#youth-home .verse-of-day{background:linear-gradient(145deg,#f2eafb,#fff)!important;color:#38244e!important;border-color:#e5d8f0!important}
+#youth-home .verse-of-day *{color:inherit}
+#youth-home .youth-home-devotional{background:linear-gradient(145deg,#fff8ed,#fff)!important;border-color:#f0e2cb!important}
+#youth-home .youth-home-devotional .eyebrow{color:#9b7135}
+#youth-home .content-grid>article:not(.youth-home-notices):not(.youth-home-next-event){
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;
+}
+#youth-home .content-grid>article:not(.youth-home-notices):not(.youth-home-next-event) h2{margin:5px 0;color:#39234f}
+#youth-home .content-grid>article:not(.youth-home-notices):not(.youth-home-next-event) .primary,
+#youth-home .content-grid>article:not(.youth-home-notices):not(.youth-home-next-event) .secondary{margin-top:auto}
+#youth-home .youth-support-panel{
+ grid-column:1/-1;padding:0!important;overflow:hidden;
+ background:linear-gradient(120deg,#351078,#56317a)!important;border:0!important;color:#fff;
+}
+#youth-home .youth-support-details>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 21px;
+ list-style:none;cursor:pointer;color:#fff;
+}
+#youth-home .youth-support-details>summary::-webkit-details-marker{display:none}
+#youth-home .youth-support-details>summary strong{display:block;font:800 18px Manrope;color:#fff;margin:4px 0}
+#youth-home .youth-support-details>summary small{display:block;color:#e9dff3;font-size:12px;line-height:1.5}
+#youth-home .youth-support-details>summary .eyebrow{color:#e9c879}
+#youth-home .support-chevron{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.13);color:#fff;font-size:22px}
+#youth-home .youth-support-details[open] .support-chevron{transform:rotate(180deg)}
+#youth-home .youth-support-content{padding:0 20px 18px;color:#fff}
+#youth-home .youth-support-content .secondary{background:#fff!important;color:#4a2670!important;border:0!important}
+#youth-view button.primary,#youth-view button.secondary{
+ border-radius:13px;min-height:43px;padding:11px 16px;font-weight:800;
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+#youth-view button.primary{background:linear-gradient(135deg,#70439b,#4c2377);border:1px solid #61358b;box-shadow:0 5px 13px rgba(76,35,119,.16)}
+#youth-view button.secondary{background:#f2eafa;border:1px solid #e1d3ef;color:#553278}
+#youth-view button.primary:active,#youth-view button.secondary:active{transform:scale(.98)}
+#youth-view .youth-home-section-heading{align-items:center}
+#youth-view .youth-home-section-heading h2{color:#39234f}
+@media(max-width:760px){
+ #youth-view .youth-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+ #youth-view .youth-nav .nav-tab{min-height:72px;padding:8px 4px!important;font-size:10px!important}
+ #youth-home .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #youth-home .panel{padding:15px}
+ #youth-home .youth-home-notices,#youth-home .youth-home-next-event,#youth-home .youth-support-panel{grid-column:1/-1}
+ #youth-home .youth-home-section-heading{align-items:flex-start}
+ #youth-home .youth-home-section-heading button{width:auto;flex:0 0 auto}
+}
+@media(max-width:390px){
+ #youth-view .youth-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #youth-home .content-grid{grid-template-columns:1fr}
+ #youth-home .youth-home-notices,#youth-home .youth-home-next-event,#youth-home .youth-support-panel{grid-column:auto}
+}
