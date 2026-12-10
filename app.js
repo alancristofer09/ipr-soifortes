@@ -1551,7 +1551,15 @@ async function youthSection(name){
 document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',()=>{const more=b.closest('.youth-more-nav');if(more)more.open=false;youthSection(b.dataset.youth).catch(e=>alert(e.message))}));
  function updateYouthNotificationToggle(){
   const b=$('youth-notifications-toggle'),on=state.pushRegistered===true;
-  if(b){b.hidden=false;b.textContent=on?'♧ Avisos ativados':'♧ Ativar avisos';b.classList.toggle('is-off',!on);b.setAttribute('aria-pressed',String(on))}
+  if(b){
+   b.hidden=!on;
+   b.textContent='♧';
+   b.classList.toggle('is-off',false);
+   b.classList.toggle('is-on',on);
+   b.setAttribute('aria-label','Avisos ativados. Toque para desativar');
+   b.setAttribute('title','Avisos ativados');
+   b.setAttribute('aria-pressed',String(on));
+  }
   const intro=$('youth-notification-onboarding');if(intro)intro.hidden=on;
  }
  function urlBase64ToUint8Array(value){
@@ -1608,20 +1616,30 @@ const {data:{session}}=await db.auth.getSession();if(session?.user){try{await sh
 
 let deferredInstallPrompt=null;
 const installButton=$('install-app-button');
+const appIsStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(installButton){
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.textContent='＋ Instalar app'});
- window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.hidden=true});
+ installButton.hidden=true;
+ if(appIsStandalone())installButton.hidden=true;
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  if(appIsStandalone())return;
+  deferredInstallPrompt=event;
+  installButton.hidden=false;
+  installButton.textContent='＋ Instalar app';
+ });
+ window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  installButton.hidden=true;
+ });
  installButton.addEventListener('click',async()=>{
-  if(deferredInstallPrompt){
-   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
-   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')installButton.hidden=true}catch(error){console.warn('Não foi possível abrir a instalação',error)}
-   return;
-  }
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(standalone){alert('O IPR SOIFORTES já está instalado neste dispositivo.');return}
-  if(ios){alert('Para instalar no iPhone: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Depois confirme em Adicionar.')}
-  else{alert('Para instalar: abra o menu do navegador (⋮ no Chrome ou Edge) e escolha “Instalar app” ou “Adicionar à tela inicial”.')}
+  if(appIsStandalone()){installButton.hidden=true;return}
+  if(!deferredInstallPrompt)return;
+  const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice?.outcome==='accepted')installButton.hidden=true;
+  }catch(error){console.warn('Não foi possível abrir a instalação',error)}
  });
 }
 
