@@ -222,6 +222,25 @@ async function loadCommunityAdmin(){
   const save=btn('Salvar resposta',async()=>{save.disabled=true;try{const user=await currentUser(),text=response.value.trim();const patch={response:text||null,status:text?'answered':status.value,replied_by:text?user.id:null,replied_at:text?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await db.from('youth_questions').update(patch).eq('id',q.id);if(error)throw error;await loadCommunityAdmin()}catch(e){alert('Não foi possível salvar: '+e.message);save.disabled=false}},'primary small-button');
   const controls=el('div','community-question-controls');controls.append(status,save);card.append(response,controls);questionsBox.append(card);
  }
+ const muralBox=$('youth-mural-admin-list');
+ if(muralBox){
+  const [{data:posts,error:postsError},{data:reports,error:reportsError}]=await Promise.all([
+   db.from('youth_community_posts').select('id,participant_id,caption,image_path,created_at,hidden_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100),
+   db.from('youth_community_reports').select('id,post_id,reason,details,status,created_at').order('created_at',{ascending:false}).limit(200)
+  ]);
+  muralBox.replaceChildren();
+  if(postsError||reportsError)muralBox.append(el('p','message','Não foi possível carregar a moderação do mural: '+(postsError||reportsError).message));
+  else if(!posts?.length)muralBox.append(el('p','empty-state','Ainda não há publicações no mural.'));
+  else for(const post of posts||[]){
+   const row=el('article','community-admin-post'),{data:image}=await db.storage.from('youth-community-media').createSignedUrl(post.image_path,3600);
+   if(image?.signedUrl){const img=el('img');img.src=image.signedUrl;img.alt='Foto publicada no mural';row.append(img)}
+   const info=el('div');info.append(el('strong','',post.participants?.display_name||'Participante'),el('p','',post.caption||'Foto sem legenda'),el('small','',new Date(post.created_at).toLocaleString('pt-BR')));
+   const postReports=(reports||[]).filter(x=>x.post_id===post.id);
+   if(postReports.length){const reasons=postReports.map(x=>({inappropriate:'Conteúdo inadequado',bullying:'Ofensa ou intimidação',privacy:'Privacidade',spam:'Spam',other:'Outro'})[x.reason]||'Denúncia');info.append(el('p','message',postReports.length+' denúncia(s): '+[...new Set(reasons)].join(', ')))}
+   const toggle=btn(post.hidden_at?'Restaurar publicação':'Ocultar publicação',async()=>{toggle.disabled=true;try{const user=await currentUser(),patch=post.hidden_at?{hidden_at:null,hidden_by:null}:{hidden_at:new Date().toISOString(),hidden_by:user.id};const {error}=await db.from('youth_community_posts').update(patch).eq('id',post.id);if(error)throw error;await loadCommunityAdmin()}catch(e){alert('Não foi possível atualizar: '+e.message);toggle.disabled=false}},post.hidden_at?'primary small-button':'secondary small-button');
+   const actions=el('div','session-actions');actions.append(toggle);row.append(info,actions);if(post.hidden_at)row.classList.add('is-hidden');muralBox.append(row);
+  }
+ }
 }
 $('youth-poll-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),options=[...form.querySelectorAll('.youth-poll-option-input')].map(x=>x.value.trim()).filter(Boolean);
