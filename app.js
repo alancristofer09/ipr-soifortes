@@ -176,7 +176,7 @@ function startMovementTimer(exercise,timeLabel,startButton,finishButton,done,cha
   if(paused)return;
   const total=elapsed+Math.floor((Date.now()-started)/1000),remaining=Math.max(0,exercise.minimum_seconds-total);
   timeLabel.textContent=remaining>0?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):'Tempo concluído';
-  if(remaining<=0){clearInterval(movementTimer);movementTimer=null;movementTimerContext=null;document.removeEventListener('visibilitychange',movementVisibilityHandler);finishButton.disabled=false;startButton.disabled=true;startButton.textContent='Tempo cumprido';}
+  if(remaining<=0){clearInterval(movementTimer);movementTimer=null;movementTimerContext=null;document.removeEventListener('visibilitychange',movementVisibilityHandler);finishButton.disabled=false;finishButton.textContent='✓ Marcar como feito';startButton.disabled=true;startButton.textContent='Tempo cumprido';}
  };
  const pause=()=>{if(!paused){elapsed+=Math.floor((Date.now()-started)/1000);paused=true;try{sessionStorage.setItem(key,String(elapsed))}catch{}if(movementTimer)clearInterval(movementTimer);movementTimer=null}};
  const resume=()=>{if(paused){paused=false;started=Date.now();movementTimer=setInterval(tick,500);tick()}};
@@ -1352,7 +1352,13 @@ function renderDevotionalDice(host){
 
 async function renderYouthCommunity(){
  const box=$('youth-community-content');box.replaceChildren();
- const data=await youthCall('community');
+ let data;
+ try{data=await youthCall('community')}catch(error){
+  const failed=el('section','panel community-empty');
+  failed.append(el('h3','','A comunidade não carregou'),el('p','muted',error?.message||'Não foi possível buscar as publicações agora.'));
+  const retry=btn('Tentar novamente',()=>renderYouthCommunity().catch(e=>console.warn('Falha ao recarregar comunidade',e)),'primary');
+  failed.append(retry);box.append(failed);return;
+ }
  const heading=el('div','page-section-heading');
  heading.append(el('span','eyebrow','CAMINHANDO JUNTOS'),el('h2','','Comunidade'),el('p','muted','Compartilhe um momento da sua leitura, incentive alguém e participe das conversas da juventude.'));
  box.append(heading);
