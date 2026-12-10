@@ -1679,3 +1679,53 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 }
 
 .community-safety-note{display:block;color:#80738c;font-size:10px;line-height:1.5}
+
+
+/* Navegação inferior em uma única faixa, preservando os ícones escolhidos */
+@media(max-width:760px){
+ #youth-view{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ #youth-view .youth-nav{
+  position:fixed!important;z-index:100!important;left:0!important;right:0!important;bottom:0!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;
+  align-items:stretch!important;gap:2px!important;margin:0!important;
+  padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.98)!important;border-top:1px solid #e8deef!important;
+  box-shadow:0 -7px 24px rgba(44,25,68,.12)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;
+ }
+ #youth-view .youth-nav::-webkit-scrollbar{display:none}
+ #youth-view .youth-nav .nav-tab{
+  display:flex!important;flex:0 0 68px!important;min-width:68px!important;max-width:68px!important;
+  min-height:63px!important;height:63px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;padding:4px 2px!important;border:0!important;border-radius:11px!important;
+  background:transparent!important;box-shadow:none!important;color:#6e6279!important;
+  font-size:9px!important;font-weight:750!important;line-height:1.1!important;white-space:normal!important;
+ }
+ #youth-view .youth-nav .nav-tab.active{background:#f0e8fa!important;color:#57317d!important}
+ #youth-view .youth-nav .nav-icon{display:grid!important;width:27px!important;height:27px!important;min-height:27px!important;border-radius:9px!important;background:#f0e8f8!important;color:#74459b!important}
+ #youth-view .youth-nav .nav-icon svg{width:21px!important;height:21px!important}
+ #youth-view .youth-nav .nav-tab.active .nav-icon{background:#e4d5f2!important;color:#57317d!important}
+ #youth-view .youth-nav .nav-tab.youth-nav-notices:not(.active){background:#fbf5fa!important}
+}
+
+/* Movimento reunido em uma lista compacta */
+#youth-movement .movement-exercise-list{display:grid;grid-template-columns:1fr;gap:9px}
+#youth-movement .movement-exercise-card{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;
+ padding:13px 15px!important;border-radius:15px!important;
+}
+#youth-movement .movement-exercise-number{grid-column:1/-1;font-size:9px}
+#youth-movement .movement-exercise-card h3{grid-column:1;margin:0;font-size:15px}
+#youth-movement .movement-exercise-card>p{grid-column:1;margin:0;font-size:12px;line-height:1.45}
+#youth-movement .movement-scripture-reference,#youth-movement .movement-scripture-reader{grid-column:1/-1}
+#youth-movement .movement-exercise-actions{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:0}
+#youth-movement .movement-timer{font-size:13px}
+#youth-movement .movement-exercise-actions button{min-height:35px!important;padding:8px 10px!important;font-size:10px!important}
+#youth-movement .movement-completed{font-size:11px;white-space:nowrap}
+#youth-movement .movement-hero{margin-bottom:10px;padding:17px}
+#youth-movement .movement-progress{margin-top:12px}
+#youth-movement .movement-feed{margin-top:10px}
+@media(max-width:420px){
+ #youth-movement .movement-exercise-card{grid-template-columns:minmax(0,1fr) auto;padding:12px!important}
+ #youth-movement .movement-exercise-actions{max-width:112px}
+}
