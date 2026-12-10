@@ -148,9 +148,9 @@ async function renderMovement(){
  const header=el('section','panel movement-hero');header.append(el('span','eyebrow','DESAFIO DA SEMANA'),el('h2','',challenge.title),el('p','',challenge.theme||challenge.description||'Um passo de cada vez.'));if(challenge.description)header.append(el('p','muted',challenge.description));
  const total=data.exercises?.length||0,completed=data.exercises.filter(x=>done.has(x.id)).length;
  const progress=el('div','movement-progress'),progressTop=el('div','movement-progress-top');progressTop.append(el('strong','',completed+' de '+total+' exercícios concluídos'),el('span','',completed===total?'Treino completo!':'Em andamento'));const bar=el('div','movement-progress-bar'),fill=el('span');fill.style.width=(total?completed/total*100:0)+'%';bar.append(fill);progress.append(progressTop,bar);header.append(progress);box.append(header);
- const list=el('div','movement-exercise-list');
+ const list=el('section','panel movement-exercise-list movement-task-list');list.append(el('div','movement-task-heading','Sua lista de hoje'));
  data.exercises.forEach(exercise=>{
-  const card=el('article','panel movement-exercise-card'),isDone=done.has(exercise.id);
+  const card=el('article','movement-exercise-card movement-task-row'),isDone=done.has(exercise.id);
   card.append(el('div','movement-exercise-number','EXERCÍCIO '+exercise.position),el('h3','',exercise.title),el('p','',exercise.instruction));
   if(exercise.scripture_reference)card.append(el('strong','movement-scripture-reference','📖 '+exercise.scripture_reference));
   if(exercise.scripture_text){const details=el('details','movement-scripture-reader'),summary=el('summary','','Abrir leitura bíblica dentro do app'),text=el('div','movement-scripture-text',exercise.scripture_text);details.append(summary,text);card.append(details)}
@@ -1492,22 +1492,7 @@ async function youthSection(name){
    nextBox.append(card);
   }else nextBox.append(el('p','muted','Nenhum encontro programado no momento.'));
 
-  const journey=await youthCall('journey').catch(()=>({steps:[]})),journeyBox=$('youth-journey-card');
-  if(journeyBox){
-   journeyBox.replaceChildren();
-   const steps=journey.steps||[],done=steps.filter(x=>x.done).length;
-   journeyBox.hidden=!steps.length;
-   journeyBox.append(el('span','eyebrow','SUA CAMINHADA'),el('h2','','Seu próximo passo'),el('p','muted',done===steps.length?'Você já deu passos importantes. Continue caminhando!':done+' de '+steps.length+' etapas da sua jornada concluídas.'));
-   const progress=el('div','journey-progress'),fill=el('span');fill.style.width=(steps.length?done/steps.length*100:0)+'%';progress.append(fill);journeyBox.append(progress);
-   const list=el('div','journey-steps');
-   steps.forEach(step=>{
-    const row=el('div','journey-step'+(step.done?' is-done':'')),copy=el('div');
-    copy.append(el('strong','',(step.done?'✓ ':'')+step.title),el('small','',step.description));
-    const go=btn(step.done?'Rever':'Começar',()=>youthSection(step.section).catch(e=>alert(e.message)),step.done?'secondary small-button':'primary small-button');
-    row.append(copy,go);list.append(row);
-   });
-   journeyBox.append(list);
-  }
+  const journeyBox=$('youth-journey-card');if(journeyBox)journeyBox.hidden=true;
   return;
  }
  if(!arr.length){box.textContent='Nenhum conteúdo disponível por enquanto.';if(name==='announcements')await appendMovementFeed(box);return}
