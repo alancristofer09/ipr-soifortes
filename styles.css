@@ -1661,3 +1661,19 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .community-admin-post small{font-size:10px;color:var(--muted)}
 .community-admin-post .session-actions{grid-column:2}
 @media(max-width:520px){.community-admin-post{grid-template-columns:82px minmax(0,1fr)}.community-admin-post img{width:82px;height:82px}.community-admin-post .session-actions{grid-column:1/-1}.community-post{padding:13px!important}}
+
+
+/* Ilustrações autorais integradas aos cards existentes */
+#youth-home .content-grid>article{position:relative;overflow:hidden}
+#youth-home .home-art{position:absolute;right:14px;bottom:12px;width:112px;height:88px;display:grid;place-items:center;opacity:.76;pointer-events:none;z-index:0}
+#youth-home .home-art svg{width:100%;height:100%;filter:drop-shadow(0 5px 8px rgba(69,35,91,.08))}
+#youth-home .content-grid>article>*:not(.home-art){position:relative;z-index:1}
+#youth-home .verse-of-day{padding-right:104px!important}
+#youth-home .youth-home-devotional{padding-right:100px!important}
+#youth-home .youth-home-study{padding-right:100px!important}
+#youth-home .youth-home-next-event .home-art{width:84px;height:76px;right:18px;top:18px;bottom:auto;opacity:.45}
+@media(max-width:520px){
+ #youth-home .home-art{width:76px;height:62px;right:8px;bottom:9px}
+ #youth-home .verse-of-day,#youth-home .youth-home-devotional,#youth-home .youth-home-study{padding-right:76px!important}
+ #youth-home .youth-home-next-event .home-art{width:64px;height:58px;right:8px;top:10px}
+}
