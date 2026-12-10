@@ -1846,3 +1846,38 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .topbar .youth-notification-toggle.is-on{background:rgba(220,202,255,.22)!important;border-color:rgba(230,214,255,.55)!important}
 .topbar .install-app-button{font-size:10px;min-height:30px;padding:6px 10px}
 @media(max-width:640px){.topbar-right{gap:5px}.topbar .youth-notification-toggle{width:28px;height:28px;min-width:28px}}
+
+
+/* Avisos da igreja: cartões editoriais com faixa de foto quando houver mídia */
+#youth-home .youth-home-notice{
+ overflow:hidden;padding:0!important;background:#fff!important;border:1px solid #ebe3f1!important;
+ box-shadow:0 5px 16px rgba(57,35,79,.055)!important;
+}
+#youth-home .youth-home-notice-media{
+ position:relative;width:100%;height:112px;overflow:hidden;background:linear-gradient(120deg,#eee5f5,#f8f4fb);
+}
+#youth-home .youth-home-notice-image{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;
+}
+#youth-home .youth-home-notice-media:after{
+ content:"";position:absolute;inset:45% 0 0;pointer-events:none;
+ background:linear-gradient(transparent,rgba(35,20,48,.16));
+}
+#youth-home .youth-home-notice-video-label{
+ position:absolute;z-index:1;left:11px;bottom:9px;padding:5px 8px;border-radius:7px;
+ color:#fff;background:rgba(38,24,49,.72);font-size:9px;font-weight:850;letter-spacing:.6px;
+}
+#youth-home .youth-home-notice-meta,
+#youth-home .youth-home-notice>strong,
+#youth-home .youth-home-notice>p,
+#youth-home .youth-home-notice-footer{margin-left:13px;margin-right:13px}
+#youth-home .youth-home-notice-meta{margin-top:12px}
+#youth-home .youth-home-notice>strong{display:block;margin-top:8px;font-size:14px;line-height:1.35}
+#youth-home .youth-home-notice>p{margin-top:6px;margin-bottom:11px}
+#youth-home .youth-home-notice-footer{padding:9px 0 12px}
+#youth-home .youth-home-notice.is-unread{border-left:3px solid #986bbd!important}
+@media(max-width:520px){
+ #youth-home .youth-home-notice-media{height:104px}
+ #youth-home .youth-home-notice-meta,#youth-home .youth-home-notice>strong,
+ #youth-home .youth-home-notice>p,#youth-home .youth-home-notice-footer{margin-left:11px;margin-right:11px}
+}
