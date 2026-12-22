@@ -2158,3 +2158,28 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .community-mural-heading h3{font-size:22px}
 .community-mural-view>.community-feed{gap:15px}
 @media(max-width:560px){.community-create-trigger{right:15px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:48px;padding:0 16px!important;font-size:12px!important}.community-mural-view{padding-bottom:76px}}
+
+
+/* Prévia contextual dos indicadores do painel */
+.admin-stat-preview{margin:-5px 0 20px;padding:18px 20px;border:1px solid #e5dced;border-radius:18px;background:linear-gradient(125deg,#fff 0%,#f8f5fc 65%,#fff9f0 100%);box-shadow:0 8px 22px rgba(48,35,68,.06)}
+.admin-stat-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.admin-stat-preview-heading .eyebrow{font-size:9px;letter-spacing:1.5px;color:#9270b7}
+.admin-stat-preview-heading h3{margin:3px 0 0;font-size:17px;color:#342744}
+.admin-stat-preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 13px}
+.admin-stat-preview-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid #eee8f3;border-radius:11px;background:#fff}
+.admin-stat-preview-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3d3150;font-size:12px}
+.admin-stat-preview-row small{flex-shrink:0;color:#82768e;font-size:10px}
+@media(max-width:560px){.admin-stat-preview{padding:14px}.admin-stat-preview-list{grid-template-columns:1fr}.admin-stat-preview-row{padding:9px 10px}}
+
+/* Ação flutuante da comunidade: botão compacto e secundário */
+.community-create-trigger{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;overflow:hidden!important;justify-content:center!important;gap:0!important;border-radius:50%!important;font-size:0!important;box-shadow:0 5px 14px rgba(43,38,91,.18)!important}
+.community-create-trigger:before{width:22px;height:22px;background:transparent;font-size:21px}
+.community-create-trigger:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 18px rgba(43,38,91,.23)!important}
+@media(max-width:560px){.community-create-trigger{right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important}}
+
+/* Navegação do participante: comunidade como ponto de encontro */
+.youth-nav [data-youth="community"]{position:relative;color:#fff!important;background:linear-gradient(135deg,#5e4b8f,#9270c2)!important;border:1px solid #8065ae!important;box-shadow:0 5px 15px rgba(94,75,143,.22)!important;transform:translateY(-2px)}
+.youth-nav [data-youth="community"] .nav-icon{color:#fff!important}
+.youth-nav [data-youth="community"] span:last-child{font-weight:850}
+.youth-nav [data-youth="community"].active{background:linear-gradient(135deg,#49366f,#7955a8)!important;box-shadow:0 7px 18px rgba(76,53,117,.28)!important}
+.youth-nav [data-youth="videos"],.youth-nav [data-youth="verses"]{background:#f5f1fa;border-color:#ebe3f3}
