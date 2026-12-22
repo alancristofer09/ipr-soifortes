@@ -1962,3 +1962,7 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .study-reflection-card textarea,.youth-devotional-form textarea,.youth-devotional-form input{width:100%;border:1px solid #e5dce9;border-radius:12px;padding:12px;background:#fff;color:#43364d;font:500 13px Manrope;resize:vertical}
 .study-reflection-card>strong{color:#4c385d}.study-reflection-card>small{font-size:10px}
 .youth-devotional-form>p{margin:0}
+
+.youth-leaderboard-card{margin:12px 0;padding:18px!important;border:1px solid #eadff0!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#faf6fc)!important}
+.leaderboard-heading h3{margin:4px 0;color:#443052;font:850 19px Manrope}.leaderboard-heading .eyebrow{font-size:9px;letter-spacing:1.4px;color:#9a7540;font-weight:850}.leaderboard-heading p{margin:4px 0 12px;font-size:11px}
+.youth-leaderboard-list{display:grid;gap:0}.youth-leaderboard-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px 3px;border-top:1px solid #eee8f2}.youth-leaderboard-row strong{font-size:12px;color:#51435e;overflow:hidden;text-overflow:ellipsis}.youth-leaderboard-row b{font-size:11px;color:#795d90;font-variant-numeric:tabular-nums}.leaderboard-place{font-size:17px;text-align:center}.youth-leaderboard-row.is-me{background:#f3edf8;border-radius:10px;padding-left:8px;padding-right:8px}.youth-leaderboard-card>small{display:block;margin-top:12px;line-height:1.5;font-size:10px}
