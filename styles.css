@@ -2296,3 +2296,15 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #dashboard-view .admin-section button:not(:disabled):hover{filter:brightness(.98);transform:translateY(-1px);box-shadow:0 4px 12px rgba(70,50,100,.09)}
 #dashboard-view .admin-section .management-form,#dashboard-view .admin-section .management-list{border-radius:16px}
 @media(max-width:760px){#dashboard-view .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dashboard-view .admin-nav .nav-tab{min-height:54px;padding:9px!important;font-size:11px!important}#dashboard-view #participants-list{grid-template-columns:1fr}#dashboard-view .admin-workspace-card>summary{padding:12px}#dashboard-view .admin-workspace-content{padding:0 10px 12px}#dashboard-view .participant-list-heading{align-items:flex-start}}
+
+/* Refinos de orientação e recolhimento das áreas de trabalho */
+#dashboard-view .admin-form-collapsible{margin:0 0 14px}
+#dashboard-view .admin-form-collapsible .management-form{padding:8px 4px 14px;border:0;box-shadow:none;background:transparent}
+#dashboard-view .admin-form-collapsible .management-form h3{margin-top:4px}
+#dashboard-view #growth-library>.management-grid{align-items:start}
+#dashboard-view .growth-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:7px;margin:0 0 16px;border:1px solid #e9e1f0;border-radius:15px;background:linear-gradient(120deg,#f8f5fb,#f0eafa)}
+#dashboard-view .growth-tab{display:flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#70627f;font-size:11px;font-weight:800}
+#dashboard-view .growth-tab.active{background:#fff;border-color:#e7deef;color:#704f9a;box-shadow:0 3px 9px rgba(66,47,91,.08)}
+#dashboard-view .daily-content-admin{margin-bottom:14px;padding:17px;border:1px solid #e9e1f0;border-radius:16px;background:linear-gradient(130deg,#fff,#f7f2fc)}
+#dashboard-view .content-analytics,#dashboard-view .sources-panel>.management-list{border-radius:16px}
+@media(max-width:560px){#dashboard-view .growth-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard-view .growth-tab{padding:9px 7px;font-size:10px}}
