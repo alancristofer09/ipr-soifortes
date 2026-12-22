@@ -117,6 +117,7 @@ async function loadMovementAdmin(){
   row.append(info,actions);box.append(row);
  }
 }
+$('participant-add-shortcut')?.addEventListener('click',()=>{const form=$('participant-form')?.closest('details');if(form){form.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});$('participant-name')?.focus()}});
 $('participant-search')?.addEventListener('input',event=>{participantSearchTerm=event.target.value.trim();clearTimeout(participantSearchTimer);participantSearchTimer=setTimeout(()=>loadParticipants().catch(error=>console.error('Falha na busca de participantes',error)),220)});
 $('movement-add-exercise')?.addEventListener('click',addMovementExerciseRow);
 if($('movement-exercise-editor')&&!$('movement-exercise-editor').children.length)addMovementExerciseRow();
@@ -215,7 +216,7 @@ async function appendMovementFeed(box){
 
 
 async function loadCommunityAdmin(){
- const pollsBox=$('youth-polls-admin-list'),questionsBox=$('youth-questions-admin-list');if(!pollsBox||!questionsBox)return;
+ const pollsBox=$('youth-polls-admin-list'),questionsBox=$('youth-questions-admin-list');if(!pollsBox||!questionsBox)return;let reviewPending=0;
  const [{data:polls,error:pollError},{data:questions,error:questionError},{data:votes,error:voteError}]=await Promise.all([
   db.from('youth_polls').select('id,question,description,active,closes_at,created_at,youth_poll_options(id,label,position)').order('created_at',{ascending:false}).limit(40),
   db.from('youth_questions').select('id,category,message,status,response,created_at,replied_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100),
@@ -267,6 +268,7 @@ async function loadCommunityAdmin(){
  if(reflectionsBox){
   const {data:reflections,error}=await db.from('study_reflections').select('id,reflection,status,awarded_points,created_at,participants!inner(display_name),study_sessions!inner(title,starts_at)').order('created_at',{ascending:false}).limit(100);
   reflectionsBox.replaceChildren();
+  if(!error)reviewPending+=(reflections||[]).filter(x=>x.status==='pending'||x.status==='needs_revision').length;
   if(error)reflectionsBox.append(el('p','message','Não foi possível carregar reflexões: '+error.message));
   else if(!reflections?.length)reflectionsBox.append(el('p','empty-state','Nenhuma reflexão enviada ainda.'));
   else for(const item of reflections){
@@ -284,6 +286,7 @@ async function loadCommunityAdmin(){
  if(devotionalsBox){
   const {data:devos,error}=await db.from('youth_devotionals').select('id,title,scripture_reference,body,status,created_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100);
   devotionalsBox.replaceChildren();
+  if(!error)reviewPending+=(devos||[]).filter(x=>x.status==='pending'||x.status==='needs_revision').length;
   if(error)devotionalsBox.append(el('p','message','Não foi possível carregar devocionais: '+error.message));
   else if(!devos?.length)devotionalsBox.append(el('p','empty-state','Ainda não há devocionais enviados.'));
   else for(const item of devos){
@@ -300,6 +303,7 @@ async function loadCommunityAdmin(){
    devotionalsBox.append(card);
   }
  }
+ const badge=$('admin-community-pending-count'),reviewLabel=$('admin-review-pending-count');if(badge){badge.textContent=String(reviewPending);badge.hidden=reviewPending===0}if(reviewLabel)reviewLabel.textContent=reviewPending?reviewPending+' aguardando revisão':'Nenhuma pendência agora';
 }
 $('youth-poll-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),options=[...form.querySelectorAll('.youth-poll-option-input')].map(x=>x.value.trim()).filter(Boolean);
@@ -340,11 +344,11 @@ async function showAdminStatPreview(kind,card){
  try{
   let rows=[];
   if(kind==='sessions'){
-   const {data,error}=await db.from('study_sessions').select('id,title,starts_at,location').eq('status','scheduled').gte('starts_at',new Date().toISOString()).order('starts_at').limit(6);
+   const {data,error}=await db.from('study_sessions').select('id,title,starts_at,location').eq('status','scheduled').gte('starts_at',new Date().toISOString()).order('starts_at');
    if(error)throw error;
    rows=(data||[]).map(x=>({name:x.title,detail:fmt(x.starts_at)+(x.location?' · '+x.location:'')}));
   }else{
-   let query=db.from('participants').select('id,display_name,participant_type').eq('active',true).order('display_name').limit(8);
+   let query=db.from('participants').select('id,display_name,participant_type').eq('active',true).order('display_name');
    if(kind==='children')query=query.eq('participant_type','child');
    if(kind==='youth')query=query.eq('participant_type','youth');
    const {data,error}=await query;if(error)throw error;
@@ -353,7 +357,7 @@ async function showAdminStatPreview(kind,card){
   list.replaceChildren();
   if(!rows.length){list.append(el('p','muted',kind==='sessions'?'Nenhum encontro futuro agendado.':'Nenhum cadastro encontrado.'))}
   rows.forEach(row=>{const itemRow=el('div','admin-stat-preview-row');itemRow.append(el('strong','',row.name||'Sem título'),el('small','',row.detail));list.append(itemRow)});
-  if(rows.length===8&&kind!=='sessions')list.append(el('small','muted','Mostrando os primeiros 8 nomes. Abra a lista completa para ver todos.'));
+  
  }catch(error){list.replaceChildren(el('p','message','Não foi possível carregar: '+error.message))}
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -395,7 +399,7 @@ birthdayInput.type='date';birthdayInput.value=p.birth_date||'';birthdayLabel.app
 const saveBirthday=btn('Salvar aniversário',async()=>{saveBirthday.disabled=true;try{const {error}=await db.from('participants').update({birth_date:birthdayInput.value||null,birth_date_self_reported:false}).eq('id',p.id);if(error)throw error;await loadParticipants()}catch(e){alert('Não foi possível salvar o aniversário: '+e.message);saveBirthday.disabled=false}},'secondary small-button');
 birthdayWrap.append(birthdayLabel,saveBirthday,el('p','helper-note','A data também pode ser atualizada pelo próprio jovem no perfil dele.'));
 panel.append(birthdayWrap,el('strong','','Funções da igreja'),checks,save);
-const codePanel=el('div','participant-code-inline');codePanel.hidden=true;const codeValue=el('strong','participant-code-value',''),codeText=el('span','muted','Código de acesso: ');codeText.append(codeValue);codePanel.append(codeText,btn('Copiar código',()=>navigator.clipboard.writeText(codeValue.textContent).then(()=>msg('participant-message','Código copiado.')),'secondary small-button'));panel.append(btn('Gerar novo código',async()=>{if(codeIds.has(p.id)&&!confirm('Gerar outro código? O código anterior deixará de funcionar.'))return;try{const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível gerar o código.');codeIds.add(p.id);codeValue.textContent=data.code;codePanel.hidden=false;msg('participant-message','Novo código gerado. Entregue-o diretamente ao participante.')}catch(e){alert('Falha ao gerar código: '+e.message)}},'secondary small-button'));const shareBtn=btn('Compartilhar acesso ↗',async()=>{shareBtn.disabled=true;try{await shareParticipantInvite(p,codeIds.has(p.id));if(!codeIds.has(p.id))codeIds.add(p.id)}catch(e){alert('Não foi possível preparar o convite: '+e.message)}finally{shareBtn.disabled=false}},'secondary small-button participant-share-action');actions.push(btn('Funções / perfil',()=>panel.hidden=!panel.hidden,'secondary small-button'),shareBtn,btn(codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso',async()=>{const cb=actions[1];if(cb?.textContent==='Ocultar código'){codePanel.hidden=true;cb.textContent=codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso';return}if(cb){cb.disabled=true;cb.textContent='Consultando…'}try{let res;if(codeIds.has(p.id)){const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id,action:'view'}});if(error)throw error;if(data?.needs_reset){if(!confirm('Código antigo irrecuperável. Gerar outro?')){if(cb)cb.textContent='Ver código de acesso';return}res=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}})}else res={data,error:null}}else res=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});if(res.error)throw res.error;if(!res.data?.success)throw new Error(res.data?.error||'Não foi possível gerar o código.');codeIds.add(p.id);codeValue.textContent=res.data.code;codePanel.hidden=false;if(cb)cb.textContent='Ocultar código'}catch(e){let detail=e.message;try{const payload=await e.context?.json();if(payload?.missing?.length)detail+=' Configuração ausente: '+payload.missing.join(', ');else if(payload?.error)detail=payload.error}catch{}alert('Não foi possível consultar o código: '+detail);if(cb)cb.textContent=codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso'}finally{if(cb)cb.disabled=false}},'primary small-button access-code-action'));const row=item(box,p.display_name,meta,actions);row.firstElementChild.append(panel,codePanel);row.classList.add('participant-card')})}
+const codePanel=el('div','participant-code-inline');codePanel.hidden=true;const codeValue=el('strong','participant-code-value',''),codeText=el('span','muted','Código de acesso: ');codeText.append(codeValue);codePanel.append(codeText,btn('Copiar código',()=>navigator.clipboard.writeText(codeValue.textContent).then(()=>msg('participant-message','Código copiado.')),'secondary small-button'));panel.append(btn('Gerar novo código',async()=>{if(codeIds.has(p.id)&&!confirm('Gerar outro código? O código anterior deixará de funcionar.'))return;try{const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível gerar o código.');codeIds.add(p.id);codeValue.textContent=data.code;codePanel.hidden=false;msg('participant-message','Novo código gerado. Entregue-o diretamente ao participante.')}catch(e){alert('Falha ao gerar código: '+e.message)}},'secondary small-button'));const shareBtn=btn('Compartilhar acesso ↗',async()=>{shareBtn.disabled=true;try{await shareParticipantInvite(p,codeIds.has(p.id));if(!codeIds.has(p.id))codeIds.add(p.id)}catch(e){alert('Não foi possível preparar o convite: '+e.message)}finally{shareBtn.disabled=false}},'secondary small-button participant-share-action');actions.push(btn('Funções / perfil',()=>panel.hidden=!panel.hidden,'secondary small-button'),shareBtn,btn(codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso',async()=>{const cb=actions[1];if(cb?.textContent==='Ocultar código'){codePanel.hidden=true;cb.textContent=codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso';return}if(cb){cb.disabled=true;cb.textContent='Consultando…'}try{let res;if(codeIds.has(p.id)){const {data,error}=await db.functions.invoke('manage-participants',{body:{participant_id:p.id,action:'view'}});if(error)throw error;if(data?.needs_reset){if(!confirm('Código antigo irrecuperável. Gerar outro?')){if(cb)cb.textContent='Ver código de acesso';return}res=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}})}else res={data,error:null}}else res=await db.functions.invoke('manage-participants',{body:{participant_id:p.id}});if(res.error)throw res.error;if(!res.data?.success)throw new Error(res.data?.error||'Não foi possível gerar o código.');codeIds.add(p.id);codeValue.textContent=res.data.code;codePanel.hidden=false;if(cb)cb.textContent='Ocultar código'}catch(e){let detail=e.message;try{const payload=await e.context?.json();if(payload?.missing?.length)detail+=' Configuração ausente: '+payload.missing.join(', ');else if(payload?.error)detail=payload.error}catch{}alert('Não foi possível consultar o código: '+detail);if(cb)cb.textContent=codeIds.has(p.id)?'Ver código de acesso':'Gerar código de acesso'}finally{if(cb)cb.disabled=false}},'primary small-button access-code-action'));const row=el('details','participant-card participant-compact-row'),summary=el('summary','participant-compact-summary'),person=el('span','participant-compact-person'),name=el('strong','',p.display_name),metaText=el('small','',meta),actionArea=el('div','participant-card-actions');person.append(name,metaText);summary.append(person,el('span','participant-expand-mark','＋'));row.append(summary);actions.forEach(button=>actionArea.append(button));row.append(actionArea,panel,codePanel);box.append(row)})}
 function calendarDateKey(date){const d=new Date(date);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderCalendarGrid(){
  const grid=$('youth-calendar-grid');if(!grid)return;grid.replaceChildren();
