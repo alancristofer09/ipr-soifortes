@@ -1649,17 +1649,17 @@ async function renderYouthCommunity(){
   card.append(options);if(poll.my_vote)card.append(el('small','community-voted-note','Seu voto foi registrado. Você pode alterá-lo enquanto a enquete estiver aberta.'));
   pollSection.append(card);
  });
- box.append(pollSection);
+ extrasView.append(pollSection);
  const form=el('form','panel community-question-form');form.append(el('h3','','Falar em particular com a liderança'),el('p','muted','Envie uma pergunta, sugestão ou pedido de oração. Sua mensagem será identificada e ficará visível somente à liderança autorizada.'));
  const category=el('select');[['question','Tenho uma pergunta'],['prayer','Pedido de oração'],['suggestion','Quero dar uma sugestão'],['other','Outro assunto']].forEach(([v,l])=>category.add(new Option(l,v)));
  const message=el('textarea');message.rows=4;message.maxLength=2000;message.required=true;message.placeholder='Escreva aqui. Compartilhe somente o que se sentir confortável em dividir.';
  const send=btn('Enviar para a liderança',null,'primary');send.type='submit';const status=el('p','message','');form.append(category,message,send,status);
  form.addEventListener('submit',async e=>{e.preventDefault();if(message.value.trim().length<3){status.textContent='Escreva um pouco mais para enviar.';return}send.disabled=true;try{await youthCall('send_question',{category:category.value,message:message.value.trim()});message.value='';status.textContent='Mensagem enviada. A liderança poderá responder por aqui.';await renderYouthCommunity()}catch(error){status.textContent=error.message;send.disabled=false}});
- box.append(form);
+ extrasView.append(form);
  const history=el('section','panel community-my-questions');history.append(el('h3','','Minhas mensagens à liderança'));
  if(!data.questions?.length)history.append(el('p','empty-state','Você ainda não enviou mensagens.'));
  (data.questions||[]).forEach(q=>{const card=el('article','community-my-question');card.append(el('strong','',({question:'Pergunta',prayer:'Pedido de oração',suggestion:'Sugestão',other:'Mensagem'})[q.category]||'Mensagem'),el('p','',q.message),el('small','',q.status==='answered'?'Respondida':q.status==='in_progress'?'Em acompanhamento':q.status==='closed'?'Encerrada':'Aguardando a liderança'));if(q.response){const answer=el('div','community-leader-response');answer.append(el('strong','','Resposta da liderança'),el('p','',q.response));card.append(answer)}history.append(card)});
- box.append(history);
+ extrasView.append(history);
 }
 
 async function youthSection(name){
