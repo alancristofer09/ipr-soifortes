@@ -1580,15 +1580,15 @@ async function renderYouthCommunity(){
    await renderYouthCommunity();
   }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
  });
- const createPublication=btn('＋  Criar publicação',()=>{createPanel.hidden=false;createPublication.hidden=true;caption.focus() },'primary community-create-trigger');
- const createPanel=el('section','community-create-panel');createPanel.hidden=true;
- const createPanelHead=el('div','community-create-panel-heading');const createPanelTitle=el('div');createPanelTitle.append(el('span','eyebrow','NOVO MOMENTO'),el('h3','','Compartilhe com a juventude'));createPanelHead.append(createPanelTitle);const closeCreate=btn('Fechar',()=>{createPanel.hidden=true;createPublication.hidden=false},'secondary small-button');createPanelHead.append(closeCreate);createPanel.append(createPanelHead,composer);
+ const createPublication=btn('＋ Criar publicação',()=>showCommunityView('create'),'primary community-create-trigger');
+ const createPanel=el('section','community-create-panel');
+ const createPanelHead=el('div','community-create-panel-heading');const createPanelTitle=el('div');createPanelTitle.append(el('span','eyebrow','NOVA PUBLICAÇÃO'),el('h3','','Compartilhe com a juventude'));createPanelHead.append(createPanelTitle);const closeCreate=btn('← Voltar ao mural',()=>showCommunityView('mural'),'secondary small-button');createPanelHead.append(closeCreate);createPanel.append(createPanelHead,composer);
  const weekly=data.weekly_devotional;
  const communityGroup=el('section','community-main-group');const communityGroupHeading=el('div','community-group-heading');communityGroupHeading.append(el('span','eyebrow','VIDA EM COMUNIDADE'),el('h3','','Compartilhar, aprender e crescer'));communityGroup.append(communityGroupHeading);const weeklyCard=el('section','panel weekly-devotional-feature');
  weeklyCard.append(el('span','eyebrow','DESTAQUE DA SEMANA'),el('h3','',weekly?.title||'Devocional da semana'),el('small','',weekly?((weekly.participants?.display_name||'Juventude')+' • '+weekly.scripture_reference):'Aguardando o primeiro devocional aprovado'));
  weeklyCard.append(el('p','',weekly?.body||'Quando um devocional for aprovado pela liderança, ele será sorteado para inspirar toda a juventude durante a semana.'));
  if(weekly?.participants?.display_name)weeklyCard.append(el('small','muted','Compartilhado por '+weekly.participants.display_name));
- box.insertBefore(weeklyCard,box.querySelector('.community-feed'));
+
  const studySection=el('section','panel study-reflection-section');
  studySection.append(el('span','eyebrow','ESTUDO DE SEXTA'),el('h3','','O que ficou no seu coração?'),el('p','muted','Depois do estudo, registre o que você aprendeu. A liderança vai ler e aprovar sua participação para liberar XP.'));
  if(data.study_sessions?.length){
@@ -1608,7 +1608,7 @@ async function renderYouthCommunity(){
  const devotionalSend=btn('Enviar para revisão  →',null,'primary');devotionalSend.type='submit';const devotionalStatus=el('p','message','');
  devotionalForm.append(devotionalTitle,devotionalReference,devotionalBody,devotionalSend,devotionalStatus);
  devotionalForm.addEventListener('submit',async e=>{e.preventDefault();devotionalSend.disabled=true;try{const result=await youthCall('submit_devotional',{title:devotionalTitle.value,scripture_reference:devotionalReference.value,body:devotionalBody.value});devotionalForm.reset();devotionalStatus.textContent=result.message||'Enviado para revisão!'}catch(error){devotionalStatus.textContent=error.message}finally{devotionalSend.disabled=false}});
- communityGroup.append(weeklyCard,studySection,devotionalForm);
+
  const feedTitle=el('div','community-feed-heading');feedTitle.append(el('h3','','Momentos da juventude'),el('span','community-feed-count',String((data.posts||[]).length)+' publicações'));feed.append(feedTitle);
  if(!data.posts?.length)feed.append(el('div','panel community-empty', 'O mural está começando! Compartilhe uma foto da sua leitura e incentive a juventude.'));
  (data.posts||[]).forEach(post=>{
@@ -1629,7 +1629,13 @@ async function renderYouthCommunity(){
   commentForm.addEventListener('submit',async e=>{e.preventDefault();const message=commentInput.value.trim();if(message.length<2)return;sendComment.disabled=true;try{await youthCall('community_comment',{post_id:post.id,message});commentInput.value='';const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});conversation.hidden=false;commentsButton.textContent=(full.comments||[]).length+' comentários'}catch(e){alert(e.message)}finally{sendComment.disabled=false}});
   conversation.append(commentForm);card.append(conversation);feed.append(card);
  });
- const muralHeading=el('div','community-mural-heading');muralHeading.append(el('span','eyebrow','MURAL DA JUVENTUDE'),el('h3','','Momentos compartilhados'),el('p','muted','Aqui ficam somente as publicações da galera.'));const muralActions=el('div','community-mural-actions');muralActions.append(createPublication);communityGroup.append(muralHeading,muralActions,createPanel,feed);box.append(communityGroup);
+ const muralHeading=el('div','community-mural-heading');muralHeading.append(el('span','eyebrow','MURAL DA JUVENTUDE'),el('h3','','Momentos compartilhados'),el('p','muted','Aqui ficam somente as publicações já aprovadas e compartilhadas pela galera.'));const muralActions=el('div','community-mural-actions');muralActions.append(createPublication);
+ const muralView=el('section','community-view community-mural-view');muralView.append(muralHeading,muralActions,feed);
+ const createView=el('section','community-view community-create-view');createView.hidden=true;createView.append(createPanel);
+ const extrasView=el('section','community-view community-extras-view');extrasView.hidden=true;extrasView.append(weeklyCard,studySection,devotionalForm);
+ const communityTabs=el('nav','community-view-tabs');const muralTab=btn('▦  Mural',()=>showCommunityView('mural'),'primary small-button');const createTab=btn('＋  Criar publicação',()=>showCommunityView('create'),'secondary small-button');const extrasTab=btn('✦  Estudos e devocionais',()=>showCommunityView('extras'),'secondary small-button');communityTabs.append(muralTab,createTab,extrasTab);
+ function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';muralTab.className=view==='mural'?'primary small-button':'secondary small-button';createTab.className=view==='create'?'primary small-button':'secondary small-button';extrasTab.className=view==='extras'?'primary small-button':'secondary small-button';if(view==='create')caption.focus()}
+ communityGroup.append(communityTabs,muralView,createView,extrasView);box.append(communityGroup);
 
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
  if(!data.polls?.length)pollSection.append(el('p','empty-state','Não há enquetes abertas no momento.'));
