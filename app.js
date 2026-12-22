@@ -1116,7 +1116,7 @@ $('administrator-link-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),userId=$('administrator-link-user').value,participantId=$('administrator-link-participant').value;
  if(!userId||!participantId)return msg('administrator-link-message','Escolha o administrador e o participante.');
  button.disabled=true;msg('administrator-link-message','Salvando vínculo…');
- try{const result=await administratorAction({action:'link_participant',user_id:userId,participant_id:participantId});msg('administrator-link-message','Vínculo salvo: '+result.participant.display_name+' poderá ser acessado por essa conta administrativa.');form.reset();await loadAdministrators()}
+ try{const result=await administratorAction({action:'link_participant',user_id:userId,participant_id:participantId});msg('administrator-link-message','Vínculo salvo: '+result.participant.display_name+' poderá ser acessado por essa conta administrativa.');form.reset();await loadAdministrators();if(state.adminUser?.id===userId){const switchButton=$('admin-participant-open');if(switchButton){switchButton.hidden=false;switchButton.textContent='Área do participante ↗'}}}
  catch(error){msg('administrator-link-message',error.message)}
  finally{button.disabled=false}
 });
