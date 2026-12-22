@@ -1966,3 +1966,9 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .youth-leaderboard-card{margin:12px 0;padding:18px!important;border:1px solid #eadff0!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#faf6fc)!important}
 .leaderboard-heading h3{margin:4px 0;color:#443052;font:850 19px Manrope}.leaderboard-heading .eyebrow{font-size:9px;letter-spacing:1.4px;color:#9a7540;font-weight:850}.leaderboard-heading p{margin:4px 0 12px;font-size:11px}
 .youth-leaderboard-list{display:grid;gap:0}.youth-leaderboard-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px 3px;border-top:1px solid #eee8f2}.youth-leaderboard-row strong{font-size:12px;color:#51435e;overflow:hidden;text-overflow:ellipsis}.youth-leaderboard-row b{font-size:11px;color:#795d90;font-variant-numeric:tabular-nums}.leaderboard-place{font-size:17px;text-align:center}.youth-leaderboard-row.is-me{background:#f3edf8;border-radius:10px;padding-left:8px;padding-right:8px}.youth-leaderboard-card>small{display:block;margin-top:12px;line-height:1.5;font-size:10px}
+
+.journey-sticker-shelf{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:7px;padding-top:13px;border-top:1px solid #eee7f3}
+.journey-sticker-shelf>strong{grid-column:1/-1;color:#5b4968;font-size:12px}
+.journey-sticker{display:grid;justify-items:center;gap:5px;padding:9px 3px;border:1px solid #ece4f1;border-radius:12px;background:#fbf9fc}
+.journey-sticker span{font-size:22px;filter:grayscale(1);opacity:.35}.journey-sticker.unlocked{background:#f7f1fa;border-color:#e7d9ef}.journey-sticker.unlocked span{filter:none;opacity:1}.journey-sticker small{font-size:9px;color:#74647e;font-weight:750}
+@media(max-width:420px){.journey-sticker-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
