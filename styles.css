@@ -1941,3 +1941,13 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .administrator-details strong{overflow-wrap:anywhere}
 .administrator-details small{color:var(--muted,#777);font-size:12px}
 @media(max-width:520px){.administrator-row{align-items:flex-start;flex-direction:column}.administrator-row button{width:100%}}
+
+
+/* Jornada e conquistas — visual adulto-jovem, sem estética infantil */
+.journey-level-card{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 14px;align-items:center;padding:18px;border-radius:18px;background:linear-gradient(135deg,#39205e,#6b4b8c 68%,#9a7aaf);color:#fff;box-shadow:0 12px 26px rgba(56,31,84,.18)}
+.journey-level-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.15);font-size:31px}
+.journey-level-copy{display:grid;gap:3px}.journey-level-copy .eyebrow{color:#e9d7a5;font-size:9px;letter-spacing:1.4px}.journey-level-copy h3{margin:0;color:#fff;font:850 20px Manrope}.journey-level-copy p{margin:0;color:#eee5f4;font-size:11px}
+.journey-level-card>strong{grid-column:2;font-size:12px;color:#f4e4b5}
+.journey-level-track{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}.journey-level-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e8cf8b,#fff0c2);transition:width .35s}
+.engagement-review-card{padding:14px 0;border-bottom:1px solid #eee7f3;display:grid;gap:8px}.engagement-review-card:last-child{border-bottom:0}.engagement-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.engagement-status{font-size:10px;font-weight:800;padding:5px 9px;border-radius:99px;background:#f4eff8;color:#74538c}.engagement-status.status-approved,.engagement-status.status-published{background:#edf5ef;color:#477b5c}.engagement-status.status-needs_revision{background:#fff4e5;color:#93691f}.engagement-review-card>p{margin:0;line-height:1.6;color:#564b5f;white-space:pre-wrap}.engagement-review-card .session-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.journey-level-card{grid-template-columns:52px minmax(0,1fr);padding:15px}.journey-level-icon{width:50px;height:50px;font-size:26px}.journey-level-copy h3{font-size:18px}}
