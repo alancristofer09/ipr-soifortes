@@ -1996,3 +1996,33 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .admin-participant-action:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .admin-participant-action:disabled{opacity:.65;cursor:wait;transform:none}
 @media(max-width:640px){.admin-participant-card{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:16px}.admin-participant-mark{width:42px;height:42px;flex-basis:42px}.admin-participant-copy{flex:1 1 calc(100% - 58px)}.admin-participant-action{width:100%;margin-top:2px}}
+
+/* Ajustes de hierarquia: jornada e ranking no início, comunidade agrupada */
+.home-journey-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:18px 0 24px}
+.home-journey-level{grid-column:auto;grid-template-columns:56px minmax(0,1fr);background:linear-gradient(125deg,#172d50 0%,#34336d 54%,#76539a 100%);box-shadow:0 12px 28px rgba(28,38,82,.18)}
+.home-journey-level .journey-level-icon{background:rgba(255,255,255,.14);color:#fff}
+.home-journey-level .journey-level-copy .eyebrow{color:#e8cf91}
+.home-journey-level .journey-level-copy h3{color:#fff}
+.home-journey-level .journey-level-copy p{color:#e3e7f4}
+.home-journey-level>strong{color:#f1d994}
+.home-journey-level .journey-level-track{grid-column:1/-1}
+.home-profile-link{grid-column:1/-1;justify-self:start;border:1px solid rgba(255,255,255,.32)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;min-height:35px!important;padding:8px 13px!important}
+.home-leaderboard-card{margin:0!important;min-width:0}
+.home-leaderboard-card .leaderboard-heading .eyebrow{color:#72539b}
+.home-leaderboard-card .youth-leaderboard-row{padding:8px 3px}
+.home-leaderboard-card .youth-leaderboard-row.is-me{background:#e9e7f8}
+.home-leaderboard-card .leaderboard-my-rank{background:#e8eafa;color:#344779}
+.community-main-group{display:grid;gap:15px;margin:8px 0 20px;padding:16px;border:1px solid #e9e2f0;border-radius:20px;background:linear-gradient(180deg,#fbf9fd,#fff 35%)}
+.community-group-heading{display:grid;gap:4px;padding:2px 2px 10px;border-bottom:1px solid #eee7f3}
+.community-group-heading .eyebrow{font-size:9px;letter-spacing:1.4px;color:#8965a8;font-weight:850}
+.community-group-heading h3{margin:0;color:#443052;font:850 19px Manrope}
+.community-main-group>.weekly-devotional-feature,.community-main-group>.study-reflection-section,.community-main-group>.youth-devotional-form,.community-main-group>.community-feed{margin:0}
+.community-main-group>.weekly-devotional-feature,.community-main-group>.study-reflection-section,.community-main-group>.youth-devotional-form{border:1px solid #ece5f2!important;border-radius:15px!important;padding:16px!important;background:#fff!important}
+.admin-participant-card{border:1px solid rgba(137,117,214,.42)!important;background:linear-gradient(118deg,#172d50 0%,#34356f 52%,#72539b 100%)!important;box-shadow:0 14px 34px rgba(30,37,87,.22)!important}
+.admin-participant-mark{background:linear-gradient(145deg,#e8d8ff,#c7b4f1)!important;color:#30214f!important}
+.admin-participant-copy h2{color:#fff!important}
+.admin-participant-copy p{color:#e4e6f7!important}
+.admin-participant-copy small{color:#d7d1ed!important}
+.admin-participant-copy small strong{color:#fff!important}
+.admin-participant-action{background:linear-gradient(135deg,#e8d8ff,#c7b4f1)!important;color:#2d2450!important;box-shadow:0 7px 18px rgba(12,18,55,.2)!important}
+@media(max-width:720px){.home-journey-grid{grid-template-columns:1fr}.home-journey-level{grid-column:1}.community-main-group{padding:12px;gap:12px}}
