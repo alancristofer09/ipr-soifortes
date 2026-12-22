@@ -1933,3 +1933,11 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-movement .movement-task-details .movement-exercise-actions button{min-height:38px!important;padding:9px 13px!important;font-size:11px!important}
 #youth-movement .movement-task-details .movement-completed{padding:7px 10px;border-radius:999px;background:#edf5ef;color:#427c60;font-size:11px}
 @media(max-width:420px){#youth-movement .movement-task-toggle{grid-template-columns:30px minmax(0,1fr) 18px;gap:9px;padding:14px 0}#youth-movement .movement-task-check{width:27px;height:27px}#youth-movement .movement-task-details{padding-left:39px}}
+
+/* Administração exclusiva do aplicativo */
+.administrator-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line,#e9e3ef)}
+.administrator-row:last-child{border-bottom:0}
+.administrator-details{display:grid;gap:4px;min-width:0}
+.administrator-details strong{overflow-wrap:anywhere}
+.administrator-details small{color:var(--muted,#777);font-size:12px}
+@media(max-width:520px){.administrator-row{align-items:flex-start;flex-direction:column}.administrator-row button{width:100%}}
