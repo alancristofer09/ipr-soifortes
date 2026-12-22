@@ -1513,6 +1513,18 @@ async function renderYouthCommunity(){
   }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
  });
  feed.append(composer);
+ if(data.campaign){
+  const ranking=el('section','panel youth-leaderboard-card'),heading=el('div','leaderboard-heading');
+  heading.append(el('span','eyebrow','JORNADA DE 6 MESES'),el('h3','',data.campaign.name||'Desafio Soifortes'));
+  const endDate=new Date(data.campaign.end_date+'T12:00:00'),today=new Date();const daysLeft=Math.max(0,Math.ceil((endDate-today)/86400000));
+  heading.append(el('p','muted',daysLeft+' dias restantes • termina em '+endDate.toLocaleDateString('pt-BR')));
+  ranking.append(heading);
+  const list=el('div','youth-leaderboard-list');
+  (data.leaderboard||[]).forEach(person=>{const row=el('div','youth-leaderboard-row'),place=el('span','leaderboard-place',person.rank===1?'👑':person.rank===2?'🥈':person.rank===3?'🥉':String(person.rank).padStart(2,'0')),name=el('strong','',person.name),points=el('b','',person.points+' XP');row.append(place,name,points);if(person.participant_id===state.youth?.id)row.classList.add('is-me');list.append(row)});
+  if(!data.leaderboard?.length)list.append(el('p','empty-state','A classificação começa com suas próximas conquistas.'));
+  ranking.append(list,el('small','muted','A pontuação considera somente as atividades realizadas durante este ciclo. O reconhecimento valoriza participação e constância.'));
+  box.append(ranking);
+ }
  const weekly=data.weekly_devotional;
  const weeklyCard=el('section','panel weekly-devotional-feature');
  weeklyCard.append(el('span','eyebrow','DESTAQUE DA SEMANA'),el('h3','',weekly?.title||'Devocional da semana'),el('small','',weekly?((weekly.participants?.display_name||'Juventude')+' • '+weekly.scripture_reference):'Aguardando o primeiro devocional aprovado'));
