@@ -322,8 +322,10 @@ $('youth-poll-form')?.addEventListener('submit',async e=>{
 });
 
 async function showSection(name){
- const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=name==='overview';
- const topStats=$('admin-top-stats');if(topStats)topStats.hidden=name!=='overview';
+ const isOverview=name==='overview';
+ const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=isOverview;
+ const topStats=$('admin-top-stats');if(topStats)topStats.hidden=!isOverview;
+ document.querySelectorAll('.admin-quick-access,.admin-all-tools,#admin-participant-card').forEach(el=>el.hidden=!isOverview);
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
