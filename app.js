@@ -328,10 +328,39 @@ async function showSection(name){
  if(name==='contacts')await loadContacts();
  if(name==='administrators'){if(!state.isOwner)throw new Error('Acesso restrito ao administrador principal.');await loadAdministrators()}
 }
+async function showAdminStatPreview(kind,card){
+ const panel=$('admin-stat-preview'),title=$('admin-stat-preview-title'),list=$('admin-stat-preview-list'),action=$('admin-stat-preview-action');
+ if(!panel||!list||!title)return;
+ if(panel.dataset.kind===kind&&!panel.hidden){panel.hidden=true;panel.dataset.kind='';card?.setAttribute('aria-expanded','false');return}
+ document.querySelectorAll('[data-admin-stat]').forEach(c=>c.setAttribute('aria-expanded',String(c===card)));
+ panel.hidden=false;panel.dataset.kind=kind;list.replaceChildren();title.textContent=kind==='participants'?'Pessoas cadastradas':kind==='children'?'Crianças cadastradas':kind==='youth'?'Jovens cadastrados':'Próximos encontros';
+ list.append(el('p','muted','Carregando…'));
+ action.hidden=kind==='sessions';action.textContent='Abrir lista completa →';
+ try{
+  let rows=[];
+  if(kind==='sessions'){
+   const {data,error}=await db.from('study_sessions').select('id,title,starts_at,location').eq('status','scheduled').gte('starts_at',new Date().toISOString()).order('starts_at').limit(6);
+   if(error)throw error;
+   rows=(data||[]).map(x=>({name:x.title,detail:fmt(x.starts_at)+(x.location?' · '+x.location:'')}));
+  }else{
+   let query=db.from('participants').select('id,display_name,participant_type').eq('active',true).order('display_name').limit(8);
+   if(kind==='children')query=query.eq('participant_type','child');
+   if(kind==='youth')query=query.eq('participant_type','youth');
+   const {data,error}=await query;if(error)throw error;
+   rows=(data||[]).map(x=>({name:x.display_name,detail:x.participant_type==='child'?'Criança':'Jovem'}));
+  }
+  list.replaceChildren();
+  if(!rows.length){list.append(el('p','muted',kind==='sessions'?'Nenhum encontro futuro agendado.':'Nenhum cadastro encontrado.'))}
+  rows.forEach(row=>{const itemRow=el('div','admin-stat-preview-row');itemRow.append(el('strong','',row.name||'Sem título'),el('small','',row.detail));list.append(itemRow)});
+  if(rows.length===8&&kind!=='sessions')list.append(el('small','muted','Mostrando os primeiros 8 nomes. Abra a lista completa para ver todos.'));
+ }catch(error){list.replaceChildren(el('p','message','Não foi possível carregar: '+error.message))}
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 document.querySelectorAll('[data-admin-stat]').forEach(card=>{
- const open=()=>{const kind=card.dataset.adminStat;if(kind==='participants')participantListFilter='all';else if(kind==='children')participantListFilter='child';else if(kind==='youth')participantListFilter='youth';showSection(kind==='sessions'?'communication':'participants').catch(error=>console.error('Não foi possível abrir o indicador',error))};
+ const open=()=>showAdminStatPreview(card.dataset.adminStat,card).catch(error=>console.error('Não foi possível abrir a prévia',error));
  card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
 });
+$('admin-stat-preview-action')?.addEventListener('click',()=>{participantListFilter='all';showSection('participants').catch(console.error)});
 async function loadGamificationSettings(){
  const box=$('gamification-settings-list');if(!box)return;
  const {data,error}=await db.from('gamification_settings').select('activity_key,label,points,minimum_seconds,enabled').order('activity_key');
