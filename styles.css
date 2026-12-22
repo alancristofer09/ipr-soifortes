@@ -2308,3 +2308,35 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #dashboard-view .daily-content-admin{margin-bottom:14px;padding:17px;border:1px solid #e9e1f0;border-radius:16px;background:linear-gradient(130deg,#fff,#f7f2fc)}
 #dashboard-view .content-analytics,#dashboard-view .sources-panel>.management-list{border-radius:16px}
 @media(max-width:560px){#dashboard-view .growth-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard-view .growth-tab{padding:9px 7px;font-size:10px}}
+
+/* Painel administrativo v171 — menos ruído, mais hierarquia */
+#dashboard-view .admin-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:0;padding:10px 0 20px}
+#dashboard-view .admin-nav .nav-tab{min-height:66px;padding:12px 15px!important;border-radius:16px!important;box-shadow:0 5px 14px rgba(52,37,75,.055);font-size:12px!important}
+#dashboard-view .admin-nav .nav-tab[data-view="overview"],
+#dashboard-view .admin-nav .nav-tab[data-view="community"],
+#dashboard-view .admin-nav .nav-tab[data-view="communication"],
+#dashboard-view .admin-nav .nav-tab[data-view="pastoral"]{grid-column:span 2;min-height:74px;background:linear-gradient(135deg,#fff 0%,#f3edf9 100%)!important;border-color:#dfd2ec!important}
+#dashboard-view .admin-nav .nav-tab[data-view="overview"]:before,
+#dashboard-view .admin-nav .nav-tab[data-view="community"]:before,
+#dashboard-view .admin-nav .nav-tab[data-view="communication"]:before,
+#dashboard-view .admin-nav .nav-tab[data-view="pastoral"]:before{flex-basis:40px;width:40px;height:40px;border-radius:13px;font-size:19px;background:linear-gradient(145deg,#eee5f8,#e1d4f0)}
+#dashboard-view .admin-nav .nav-tab.active{background:linear-gradient(125deg,#70509b,#9270bb)!important;border-color:#70509b!important}
+#dashboard-view .admin-nav .nav-tab[data-view="participants"],
+#dashboard-view .admin-nav .nav-tab[data-view="spiritual"],
+#dashboard-view .admin-nav .nav-tab[data-view="movement"],
+#dashboard-view .admin-nav .nav-tab[data-view="contacts"],
+#dashboard-view .admin-nav .nav-tab[data-view="administrators"]{min-height:58px;background:linear-gradient(145deg,#fff,#faf8fc)!important}
+#dashboard-view .pastoral-overview-collapsible{margin-top:4px}
+#dashboard-view .pastoral-overview-collapsible>summary{min-height:72px}
+#dashboard-view .pastoral-overview-collapsible .pastoral-monthly-report{margin-top:0}
+#dashboard-view .participant-list-collapsible{margin-top:0}
+#dashboard-view .participant-list-collapsible>summary{min-height:72px}
+#dashboard-view .participant-list-collapsible .management-list{border:0;background:transparent;box-shadow:none;padding:0 16px 16px}
+#dashboard-view .daily-content-collapsible{margin:0 0 14px}
+#dashboard-view .daily-content-collapsible>summary{min-height:68px}
+#dashboard-view .daily-content-collapsible .daily-content-admin{margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;padding:0 17px 17px}
+#dashboard-view .movement-schedule-collapsible{align-self:start}
+#dashboard-view .movement-schedule-collapsible .management-list{border:0;background:transparent;box-shadow:none;padding:0 16px 16px}
+#dashboard-view .movement-admin-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:14px}
+@media(max-width:850px){#dashboard-view .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard-view .movement-admin-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#dashboard-view .admin-nav{gap:8px}#dashboard-view .admin-nav .nav-tab[data-view="overview"],#dashboard-view .admin-nav .nav-tab[data-view="community"],#dashboard-view .admin-nav .nav-tab[data-view="communication"],#dashboard-view .admin-nav .nav-tab[data-view="pastoral"]{min-height:66px;padding:10px!important}#dashboard-view .pastoral-overview-collapsible>summary,#dashboard-view .participant-list-collapsible>summary{min-height:64px}}
