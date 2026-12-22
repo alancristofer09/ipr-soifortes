@@ -322,6 +322,7 @@ $('youth-poll-form')?.addEventListener('submit',async e=>{
 });
 
 async function showSection(name){
+ const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=name==='overview';
  document.querySelectorAll('.admin-section').forEach(s=>s.hidden=s.id!==name+'-section');
  document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='overview')await dashboard();
@@ -1164,6 +1165,7 @@ $('administrator-link-form')?.addEventListener('submit',async e=>{
 
 
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
+$('admin-back-overview')?.addEventListener('click',()=>showSection('overview').then(()=>window.scrollTo({top:0,behavior:'smooth'})).catch(e=>alert(e.message)));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 $('pastoral-report-month')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar o relatório: '+e.message)));
 $('pastoral-report-export')?.addEventListener('click',exportPastoralMonthlyReport);
