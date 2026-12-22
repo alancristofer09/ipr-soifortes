@@ -56,7 +56,7 @@ async function currentUser(){const {data:{user},error}=await db.auth.getUser();i
 async function showAdmin(user){
  const {data:staff,error}=await db.from('staff_members').select('role,active').eq('user_id',user.id).maybeSingle();
  if(error||!staff?.active){await db.auth.signOut();throw new Error('Usuário sem permissão ativa na liderança.')}
- state.staff=staff;const isOwner=user.id==='6b2d79d6-dec9-4aa5-821a-47007111dc29';const ownerTab=$('administrators-nav-tab');if(ownerTab)ownerTab.hidden=!isOwner;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
+ state.staff=staff;state.isOwner=user.id==='6b2d79d6-dec9-4aa5-821a-47007111dc29';const isOwner=state.isOwner;const ownerTab=$('administrators-nav-tab');if(ownerTab)ownerTab.hidden=!isOwner;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
  $('staff-name').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'liderança';
  await showSection('overview');
 }
@@ -287,7 +287,7 @@ async function showSection(name){
  if(name==='movement')await loadMovementAdmin();
  if(name==='community')await loadCommunityAdmin();
  if(name==='contacts')await loadContacts();
- if(name==='administrators'){if(state.staff?.role!=='admin')throw new Error('Acesso restrito ao administrador principal.');await loadAdministrators()}
+ if(name==='administrators'){if(!state.isOwner)throw new Error('Acesso restrito ao administrador principal.');await loadAdministrators()}
 }
 async function loadGamificationSettings(){
  const box=$('gamification-settings-list');if(!box)return;
