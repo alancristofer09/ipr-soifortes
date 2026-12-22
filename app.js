@@ -223,6 +223,7 @@ async function loadCommunityAdmin(){
   db.from('youth_poll_votes').select('poll_id,option_id')
  ]);
  if(pollError||questionError||voteError){pollsBox.textContent='Não foi possível carregar a comunidade: '+(pollError||questionError||voteError).message;return}
+ reviewPending+=(questions||[]).filter(q=>q.status==='open'||q.status==='in_progress').length;
  pollsBox.replaceChildren();
  if(!polls?.length)pollsBox.append(el('p','empty-state','Nenhuma enquete cadastrada.'));
  for(const poll of polls||[]){
