@@ -1980,3 +1980,19 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .share-app-button:hover{background:#eee3f5;transform:translateY(-1px)}
 .participant-share-action{background:#f5eff9!important;color:#674a7e!important;border-color:#e8dced!important}
 @media(max-width:560px){.topbar-right{gap:6px}.share-app-button{font-size:10px;padding:6px 8px}.top-label{display:none}}
+
+
+/* Acesso integrado do administrador ao perfil de participante */
+.admin-participant-card{display:flex;align-items:center;gap:18px;margin:0 0 26px;padding:20px 22px;border:1px solid rgba(182,154,232,.28);border-radius:20px;background:linear-gradient(112deg,rgba(75,52,103,.48),rgba(39,31,52,.82) 58%,rgba(154,124,190,.16));box-shadow:0 14px 38px rgba(0,0,0,.16)}
+.admin-participant-card[hidden]{display:none!important}
+.admin-participant-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#d8c3f4,#b99bdc);color:#30213f;font-size:25px;box-shadow:0 7px 18px rgba(185,155,220,.2)}
+.admin-participant-copy{min-width:0;flex:1}
+.admin-participant-copy .eyebrow{font-size:9px;letter-spacing:1.8px}
+.admin-participant-copy h2{margin:5px 0 4px;font:750 19px/1.25 Manrope,sans-serif;color:var(--text)}
+.admin-participant-copy p{margin:0 0 7px;max-width:620px;color:var(--muted);font-size:12px;line-height:1.55}
+.admin-participant-copy small{color:#c9bbd8;font-size:11px}
+.admin-participant-copy small strong{color:#f0e6ff;font-weight:700}
+.admin-participant-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;min-height:44px;padding:0 18px;border:0;border-radius:13px;background:linear-gradient(135deg,#d9c4f4,#b99bdd);color:#2e2040;font-size:13px;font-weight:800;box-shadow:0 7px 18px rgba(185,155,220,.18);cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.admin-participant-action:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.admin-participant-action:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:640px){.admin-participant-card{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:16px}.admin-participant-mark{width:42px;height:42px;flex-basis:42px}.admin-participant-copy{flex:1 1 calc(100% - 58px)}.admin-participant-action{width:100%;margin-top:2px}}
