@@ -1974,3 +1974,9 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 @media(max-width:420px){.journey-sticker-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .leaderboard-my-rank{margin:10px 0;padding:10px 12px;border-radius:10px;background:#f1eaf7;color:#5e4375;font-size:12px;font-weight:800}
+
+/* Compartilhamento do app e convite individual */
+.share-app-button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4d8eb;border-radius:999px;padding:7px 11px;background:#f7f1fa;color:#604579;font:800 11px Manrope;cursor:pointer;white-space:nowrap;transition:background .18s,transform .18s}
+.share-app-button:hover{background:#eee3f5;transform:translateY(-1px)}
+.participant-share-action{background:#f5eff9!important;color:#674a7e!important;border-color:#e8dced!important}
+@media(max-width:560px){.topbar-right{gap:6px}.share-app-button{font-size:10px;padding:6px 8px}.top-label{display:none}}
