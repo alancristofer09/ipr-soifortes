@@ -1522,6 +1522,7 @@ async function renderYouthCommunity(){
   const list=el('div','youth-leaderboard-list');
   (data.leaderboard||[]).forEach(person=>{const row=el('div','youth-leaderboard-row'),place=el('span','leaderboard-place',person.rank===1?'👑':person.rank===2?'🥈':person.rank===3?'🥉':String(person.rank).padStart(2,'0')),name=el('strong','',person.name),points=el('b','',person.points+' XP');row.append(place,name,points);if(person.participant_id===state.youth?.id)row.classList.add('is-me');list.append(row)});
   if(!data.leaderboard?.length)list.append(el('p','empty-state','A classificação começa com suas próximas conquistas.'));
+  if(data.my_rank&&data.my_rank.rank>10)ranking.append(el('p','leaderboard-my-rank','Sua posição: '+data.my_rank.rank+'º lugar • '+data.my_rank.points+' XP'));
   ranking.append(list,el('small','muted','A pontuação considera somente as atividades realizadas durante este ciclo. O reconhecimento valoriza participação e constância.'));
   box.append(ranking);
  }
