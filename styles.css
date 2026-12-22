@@ -2227,3 +2227,72 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #dashboard-view #pastoral-section #pastoral-participants-list>*{padding:12px 14px;border:1px solid #eee7f2;border-radius:12px;background:#fff}
 @media(max-width:900px){#dashboard-view .participants-management-grid{grid-template-columns:1fr}#dashboard-view .gamification-settings-list{grid-template-columns:1fr}}
 @media(max-width:560px){#dashboard-view .admin-collapsible>summary{min-height:62px;padding:13px}#dashboard-view .admin-collapsible-content{padding:0 12px 13px}#dashboard-view .participant-create-collapsible>form{padding:0 13px 13px}#dashboard-view .pastoral-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Hierarquia visual do administrador v170 */
+#dashboard-view .admin-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;padding:8px 0 18px;overflow:visible}
+#dashboard-view .admin-nav .nav-tab{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:58px;padding:12px 14px!important;border:1px solid #e8e1ef!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f8f5fc)!important;color:#554766!important;box-shadow:0 4px 12px rgba(52,37,75,.045);font-size:12px!important;font-weight:750!important;text-align:left;white-space:normal}
+#dashboard-view .admin-nav .nav-tab:before{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#eee8f7;color:#7656a2;font-size:16px}
+#dashboard-view .admin-nav .nav-tab[data-view="overview"]:before{content:"⌂"}
+#dashboard-view .admin-nav .nav-tab[data-view="participants"]:before{content:"♙"}
+#dashboard-view .admin-nav .nav-tab[data-view="pastoral"]:before{content:"♡"}
+#dashboard-view .admin-nav .nav-tab[data-view="communication"]:before{content:"◉"}
+#dashboard-view .admin-nav .nav-tab[data-view="spiritual"]:before{content:"▤"}
+#dashboard-view .admin-nav .nav-tab[data-view="movement"]:before{content:"✦"}
+#dashboard-view .admin-nav .nav-tab[data-view="community"]:before{content:"☷"}
+#dashboard-view .admin-nav .nav-tab[data-view="contacts"]:before{content:"♧"}
+#dashboard-view .admin-nav .nav-tab[data-view="administrators"]:before{content:"⚙"}
+#dashboard-view .admin-nav .nav-tab.active{background:linear-gradient(120deg,#7654a5,#9270c2)!important;border-color:#7654a5!important;color:#fff!important;box-shadow:0 7px 18px rgba(94,64,140,.2)}
+#dashboard-view .admin-nav .nav-tab.active:before{background:#ffffff25;color:#fff}
+#dashboard-view .admin-nav .admin-community-tab:not(.active){border-color:#d9c9ec!important;background:linear-gradient(140deg,#fbf8ff,#f0e8fa)!important}
+#dashboard-view .admin-nav-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#bd4d64;color:white;font-size:10px;font-weight:850}
+#dashboard-view .admin-workspace-card{display:block;margin:0 0 13px;overflow:hidden;border:1px solid #e8e0ef;border-radius:17px;background:linear-gradient(145deg,#fff,#faf7fd);box-shadow:0 7px 20px rgba(48,35,68,.055)}
+#dashboard-view .admin-workspace-card>summary{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px 17px;cursor:pointer;list-style:none}
+#dashboard-view .admin-workspace-card>summary::-webkit-details-marker{display:none}
+#dashboard-view .admin-workspace-card>summary:after{content:"＋";display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#eee8f7;color:#7654a5;font-size:17px;font-weight:800}
+#dashboard-view .admin-workspace-card[open]>summary:after{content:"−"}
+#dashboard-view .admin-workspace-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f1eafa,#e5daf4);color:#75549e;font-size:18px}
+#dashboard-view .admin-workspace-title{display:grid;gap:4px;min-width:0;flex:1}
+#dashboard-view .admin-workspace-title strong{color:#3f3151;font-size:13px}
+#dashboard-view .admin-workspace-title small{color:#80758c;font-size:11px;line-height:1.45}
+#dashboard-view .admin-workspace-content{padding:0 16px 16px}
+#dashboard-view .admin-review-priority{border-color:#ddcceb;background:linear-gradient(145deg,#fff,#f8f1ff);box-shadow:0 8px 24px rgba(103,70,148,.09)}
+#dashboard-view .admin-review-priority>summary{min-height:86px}
+#dashboard-view .admin-pending-pill{flex:0 0 auto;padding:7px 10px;border-radius:999px;background:#f0e7f8;color:#704b9b;font-size:10px;font-weight:800}
+#dashboard-view .admin-review-priority .admin-workspace-content{display:grid;gap:12px}
+#dashboard-view .admin-review-priority .management-list{padding:15px;border:1px solid #eee6f3;border-radius:13px;background:#fff;box-shadow:none}
+#dashboard-view .admin-review-priority .management-list h3{margin:0 0 7px}
+#dashboard-view .admin-review-priority .engagement-review-card{padding:14px;margin:9px 0;border:1px solid #ece4f2;border-radius:13px;background:#fcfbfe}
+#dashboard-view .community-inbox-admin,#dashboard-view .community-moderation-admin{padding:15px;border:1px solid #eee6f3;border-radius:13px;background:#fff}
+#dashboard-view .community-inbox-admin .community-question-item{padding:14px;margin:9px 0;border:1px solid #ece5f2;border-radius:12px;background:#fbf9fd}
+#dashboard-view .participant-create-collapsible,#dashboard-view .gamification-settings-panel,#dashboard-view .group-manager{margin:0 0 13px}
+#dashboard-view .participants-management-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#dashboard-view .participants-management-grid>.management-list{padding:16px}
+#dashboard-view .participant-list-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#dashboard-view .participant-list-actions{display:flex;align-items:center;gap:7px}
+#dashboard-view .admin-add-action{min-height:34px;padding:7px 12px;border:1px solid #d9c8ec;border-radius:10px;background:linear-gradient(120deg,#7654a5,#9876c6);color:#fff;font-size:11px;font-weight:800}
+#dashboard-view .admin-quiet-action{width:34px;height:34px;min-height:34px;padding:0;border:1px solid #e9e2f0;border-radius:10px;background:#f8f5fb;color:#70578f;font-size:17px}
+#dashboard-view .participants-filter-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#dashboard-view .participants-filter-toolbar button{min-height:32px;padding:6px 12px;border:1px solid #e8e0ef;border-radius:999px;background:#f7f4fa;color:#70637f;font-size:11px;font-weight:750}
+#dashboard-view .participants-filter-toolbar button.active{border-color:#8d6ab7;background:#8d6ab7;color:#fff;box-shadow:0 3px 9px #8d6ab733}
+#dashboard-view #participants-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+#dashboard-view .participant-compact-row{min-width:0;align-self:start;border:1px solid #ebe5f1;border-radius:13px;background:linear-gradient(145deg,#fff,#fcfaff);overflow:hidden}
+#dashboard-view .participant-compact-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:11px 13px;cursor:pointer;list-style:none}
+#dashboard-view .participant-compact-summary::-webkit-details-marker{display:none}
+#dashboard-view .participant-compact-person{display:grid;gap:4px;min-width:0}
+#dashboard-view .participant-compact-person strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#40334f;font-size:12px}
+#dashboard-view .participant-compact-person small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8a8094;font-size:10px;line-height:1.4}
+#dashboard-view .participant-expand-mark{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:8px;background:#f0eafa;color:#7959a1;font-size:15px}
+#dashboard-view .participant-compact-row[open] .participant-expand-mark{transform:rotate(45deg)}
+#dashboard-view .participant-card-actions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+#dashboard-view .participant-card-actions button{min-height:29px;padding:5px 9px;border:1px solid #e8e1ef;border-radius:9px;background:#f7f4fa;color:#66547b;font-size:10px;font-weight:700}
+#dashboard-view .participant-card-actions .access-code-action{background:#f0e9fa!important;color:#6c4b98!important;border-color:#d9c9ec!important;box-shadow:none!important}
+#dashboard-view .participant-inline-panel,#dashboard-view .participant-code-inline{margin:0 12px 12px}
+#dashboard-view .group-manager>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#dashboard-view .participant-create-collapsible>form{padding:0 16px 16px;border:0;box-shadow:none}
+#dashboard-view .admin-section .panel{border-radius:17px}
+#dashboard-view .admin-section button.primary{background:linear-gradient(120deg,#7956aa,#9877c7);color:#fff;box-shadow:0 4px 10px rgba(95,68,139,.14)}
+#dashboard-view .admin-section button.secondary{background:#f3eef8;color:#67517f;border:1px solid #e5daef}
+#dashboard-view .admin-section button:not(.nav-tab):not(.admin-add-action):not(.admin-quiet-action){transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+#dashboard-view .admin-section button:not(:disabled):hover{filter:brightness(.98);transform:translateY(-1px);box-shadow:0 4px 12px rgba(70,50,100,.09)}
+#dashboard-view .admin-section .management-form,#dashboard-view .admin-section .management-list{border-radius:16px}
+@media(max-width:760px){#dashboard-view .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dashboard-view .admin-nav .nav-tab{min-height:54px;padding:9px!important;font-size:11px!important}#dashboard-view #participants-list{grid-template-columns:1fr}#dashboard-view .admin-workspace-card>summary{padding:12px}#dashboard-view .admin-workspace-content{padding:0 10px 12px}#dashboard-view .participant-list-heading{align-items:flex-start}}
