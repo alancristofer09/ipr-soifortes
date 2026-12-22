@@ -26,7 +26,7 @@ function updateDetectedSourceType(){
 }
 const APP_VERSION='0.3.00';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
-const state={staff:null,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
+const state={staff:null,adminUser:null,adminParticipantMode:false,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
 let calendarMonth=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'),calendarSessions=[],calendarAttendance=new Map();
 let editingDailyVerseId=null;
@@ -56,8 +56,9 @@ async function currentUser(){const {data:{user},error}=await db.auth.getUser();i
 async function showAdmin(user){
  const {data:staff,error}=await db.from('staff_members').select('role,active').eq('user_id',user.id).maybeSingle();
  if(error||!staff?.active){await db.auth.signOut();throw new Error('Usuário sem permissão ativa na liderança.')}
- state.staff=staff;state.isOwner=user.id==='6b2d79d6-dec9-4aa5-821a-47007111dc29';const isOwner=state.isOwner;const ownerTab=$('administrators-nav-tab');if(ownerTab)ownerTab.hidden=!isOwner;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
+ state.staff=staff;state.adminUser=user;state.adminParticipantMode=false;state.isOwner=user.id==='6b2d79d6-dec9-4aa5-821a-47007111dc29';const isOwner=state.isOwner;const ownerTab=$('administrators-nav-tab');if(ownerTab)ownerTab.hidden=!isOwner;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
  $('staff-name').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'liderança';
+ const switchButton=$('admin-participant-open');if(switchButton){switchButton.hidden=true;try{const {data,error}=await db.functions.invoke('participant-portal',{body:{action:'admin_linked_profile'}});if(!error&&data?.success&&data.linked){switchButton.hidden=false;switchButton.textContent='Área do participante ↗'}}catch(e){console.warn('Não foi possível verificar o vínculo de participante',e)}}
  await showSection('overview');
 }
 async function count(table){const {count,error}=await db.from(table).select('id',{count:'exact',head:true});if(error)throw error;return count||0}
@@ -1061,12 +1062,14 @@ async function loadAdministrators(){
  box.textContent='Carregando…';
  try{
   const data=await administratorAction({action:'list'});box.replaceChildren();
+  const adminSelect=$('administrator-link-user'),participantSelect=$('administrator-link-participant');
+  if(adminSelect){adminSelect.replaceChildren();const placeholder=el('option','','Selecione o administrador');placeholder.value='';adminSelect.append(placeholder)}
+  if(participantSelect){participantSelect.replaceChildren();const placeholder=el('option','','Selecione o participante');placeholder.value='';participantSelect.append(placeholder)}
   if(!data.members?.length){box.textContent='Nenhum administrador cadastrado.';return}
   data.members.forEach(member=>{
-   const row=el('article','administrator-row');
-   const details=el('div','administrator-details');
+   const row=el('article','administrator-row'),details=el('div','administrator-details');
    details.append(el('strong','',member.email));
-   details.append(el('small','',member.is_owner?'Administrador principal · controle exclusivo':member.active?'Administrador ativo':'Acesso administrativo removido'));
+   details.append(el('small','',member.is_owner?'Administrador principal · controle exclusivo': 'Administrador ativo'+(member.participant?' · vinculado a '+member.participant.display_name:'')));
    row.append(details);
    if(!member.is_owner&&member.active){
     const remove=btn('Remover acesso',async()=>{
@@ -1077,7 +1080,22 @@ async function loadAdministrators(){
     },'secondary small-button');
     row.append(remove);
    }
+   if(member.participant){
+    const unlink=btn('Desvincular participante',async()=>{
+     if(!confirm('Desvincular '+member.participant.display_name+' desta conta administrativa?'))return;
+     unlink.disabled=true;
+     try{await administratorAction({action:'unlink_participant',user_id:member.user_id});await loadAdministrators()}
+     catch(e){alert(e.message);unlink.disabled=false}
+    },'secondary small-button');
+    row.append(unlink);
+   }
    box.append(row);
+   if(adminSelect){const option=el('option','',member.email+(member.participant?' — '+member.participant.display_name:''));option.value=member.user_id;adminSelect.append(option)}
+  });
+  (data.participants||[]).forEach(person=>{
+   const option=el('option','',person.display_name+' · '+(person.participant_type==='child'?'Criança':'Jovem')+(person.auth_user_id?' (já vinculado)':''));option.value=person.id;
+   if(person.auth_user_id)option.disabled=true;
+   participantSelect?.append(option);
   });
  }catch(e){box.textContent='Não foi possível carregar: '+e.message}
 }
@@ -1094,6 +1112,15 @@ $('administrator-invite-form')?.addEventListener('submit',async e=>{
  finally{button.disabled=false}
 });
 $('administrators-refresh')?.addEventListener('click',()=>loadAdministrators());
+$('administrator-link-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),userId=$('administrator-link-user').value,participantId=$('administrator-link-participant').value;
+ if(!userId||!participantId)return msg('administrator-link-message','Escolha o administrador e o participante.');
+ button.disabled=true;msg('administrator-link-message','Salvando vínculo…');
+ try{const result=await administratorAction({action:'link_participant',user_id:userId,participant_id:participantId});msg('administrator-link-message','Vínculo salvo: '+result.participant.display_name+' poderá ser acessado por essa conta administrativa.');form.reset();await loadAdministrators()}
+ catch(error){msg('administrator-link-message',error.message)}
+ finally{button.disabled=false}
+});
+
 
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
@@ -1103,7 +1130,8 @@ $('pastoral-refresh')?.addEventListener('click',()=>loadPastoralDashboard().catc
 
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;msg('login-message','Entrando…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await showAdmin(data.user)}catch(err){msg('login-message',err.message)}finally{b.disabled=false}});
 $('share-app-button')?.addEventListener('click',shareSoifortesApp);
-$('logout').addEventListener('click',async()=>{await db.auth.signOut();state.staff=null;$('dashboard-view').hidden=true;$('login-view').hidden=false});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();state.staff=null;state.adminUser=null;state.adminParticipantMode=false;$('dashboard-view').hidden=true;$('login-view').hidden=false});
+$('admin-participant-open')?.addEventListener('click',async()=>{const button=$('admin-participant-open');button.disabled=true;try{const {data,error}=await db.functions.invoke('participant-portal',{body:{action:'admin_linked_profile'}});if(error)throw error;if(!data?.success||!data.linked||!data.participant)throw new Error(data?.error||'Nenhum participante está vinculado a esta conta.');state.adminParticipantMode=true;state.youthToken=null;state.youth=data.participant;await showYouth();$('youth-logout').textContent='Voltar à administração'}catch(e){alert(e.message)}finally{button.disabled=false}});
 $('participant-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type="submit"]');b.disabled=true;try{const {data,error}=await db.from('participants').insert({display_name:$('participant-name').value.trim(),participant_type:$('participant-type').value,guardian_name:$('participant-guardian').value.trim()||null,guardian_contact:$('participant-contact').value.trim()||null}).select('id').single();if(error)throw error;const groupIds=selectedGroupIds($('participant-groups-picker'));if(groupIds.length){const {error}=await db.from('participant_groups').insert(groupIds.map(group_id=>({participant_id:data.id,group_id})));if(error)throw error}$('new-code-box').hidden=true;if($('participant-create-access').checked){const {data:code,error:ce}=await db.functions.invoke('manage-participants',{body:{participant_id:data.id}});if(ce){let reason=ce.message;try{const payload=await ce.context?.json();if(payload?.error)reason=payload.error+(payload.missing?.length?' Faltando: '+payload.missing.join(', '):'')+(payload.detail?' ('+payload.detail+')':'')}catch{}throw new Error(reason)}if(!code?.success)throw new Error(code?.error||'Cadastro salvo, mas não foi possível gerar o código.');$('new-code-box').hidden=false;$('new-code').textContent=code.code;msg('participant-message','Cadastro salvo e código gerado. Entregue-o diretamente ao participante.')}else msg('participant-message','Cadastro salvo sem acesso ao app. Você poderá gerar o código depois.');form.reset();renderGroupPicker($('participant-groups-picker'),[]);await loadParticipants();await loadGroups();await dashboard()}catch(err){msg('participant-message',err.message)}finally{b.disabled=false}});
 $('copy-code').addEventListener('click',()=>navigator.clipboard.writeText($('new-code').textContent).then(()=>msg('participant-message','Código copiado.')));
 $('refresh-groups').addEventListener('click',()=>loadGroups().catch(e=>alert(e.message)));$('refresh-participants').addEventListener('click',()=>loadParticipants().catch(e=>alert(e.message)));
@@ -1175,7 +1203,7 @@ $('source-form').addEventListener('submit',async e=>{e.preventDefault();try{cons
 function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(digits.length<12||digits.length>13||!digits.startsWith('55'))throw new Error('Informe o WhatsApp com código do Brasil, DDD e número. Ex.: 5511999999999.');return digits}
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
-async function youthCall(action,payload={}){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action,...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
+async function youthCall(action,payload={}){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,admin_mode:state.adminParticipantMode,action,...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
 async function showYouth(){
  $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;
  const d=await youthCall('profile');state.youthProfile=d.profile;await syncYouthPushState();await youthSection('home');
@@ -1823,7 +1851,7 @@ document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',
  $('youth-notifications-toggle').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
  $('youth-enable-notifications').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
  $('youth-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const d=await youthCall('update_profile',{birth_date:$('youth-birth-date').value||null});state.youthProfile=d.profile;msg('youth-profile-message','Perfil atualizado.');updateYouthNotificationToggle()}catch(x){msg('youth-profile-message',x.message)}finally{b.disabled=false}});
-$('youth-logout').addEventListener('click',async()=>{try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
+$('youth-logout').addEventListener('click',async()=>{if(state.adminParticipantMode){state.adminParticipantMode=false;state.youthToken=null;state.youth=null;state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;await showSection('overview');return}try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
 const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
 
 let deferredInstallPrompt=null;
