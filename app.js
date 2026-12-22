@@ -1083,10 +1083,12 @@ async function loadAdministrators(){
 }
 $('administrator-invite-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
- button.disabled=true;msg('administrator-message','Adicionando administrador…');
+ const email=$('administrator-email').value.trim(),password=$('administrator-password').value;
+ if(password.length<8){msg('administrator-message','A senha precisa ter pelo menos 8 caracteres.');return}
+ button.disabled=true;msg('administrator-message','Criando acesso administrativo…');
  try{
-  const result=await administratorAction({action:'invite',email:$('administrator-email').value.trim()});
-  msg('administrator-message',result.invited?'Convite enviado para '+result.email+'. A pessoa deverá abrir o e-mail e criar a senha.':'Acesso administrativo liberado para '+result.email+'.');
+  const result=await administratorAction({action:'create',email,password});
+  msg('administrator-message',result.created?'Administrador criado! Compartilhe o e-mail e a senha diretamente com a pessoa.':result.existing?'A conta já existia; o acesso administrativo foi liberado e a senha atual foi mantida.':'Acesso administrativo liberado.');
   form.reset();await loadAdministrators();
  }catch(error){msg('administrator-message',error.message)}
  finally{button.disabled=false}
