@@ -2183,3 +2183,47 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .youth-nav [data-youth="community"] span:last-child{font-weight:850}
 .youth-nav [data-youth="community"].active{background:linear-gradient(135deg,#49366f,#7955a8)!important;box-shadow:0 7px 18px rgba(76,53,117,.28)!important}
 .youth-nav [data-youth="videos"],.youth-nav [data-youth="verses"]{background:#f5f1fa;border-color:#ebe3f3}
+
+/* Reorganização administrativa v169 */
+#dashboard-view .admin-overview-stats{margin:0 0 20px}
+#dashboard-view .admin-section[hidden]{display:none!important}
+#dashboard-view .admin-collapsible{min-width:0;margin:0 0 15px;padding:0;overflow:hidden;border:1px solid #e8e1ef;border-radius:17px;background:linear-gradient(145deg,#fff,#fbf9fd);box-shadow:0 6px 18px rgba(48,35,68,.045)}
+#dashboard-view .admin-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;padding:15px 18px;cursor:pointer;list-style:none}
+#dashboard-view .admin-collapsible>summary::-webkit-details-marker{display:none}
+#dashboard-view .admin-collapsible>summary:after{content:"＋";display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#f0eaf7;color:#76599b;font-size:18px;font-weight:700}
+#dashboard-view .admin-collapsible[open]>summary:after{content:"−"}
+#dashboard-view .admin-collapsible>summary>span:first-child{display:grid;gap:4px;min-width:0}
+#dashboard-view .admin-collapsible>summary strong{color:#392b4b;font-size:14px}
+#dashboard-view .admin-collapsible>summary small{color:#81768c;font-size:11px;line-height:1.45}
+#dashboard-view .admin-collapsible .collapse-hint{display:none}
+#dashboard-view .admin-collapsible-content{padding:0 18px 18px}
+#dashboard-view .participant-create-collapsible{align-self:start}
+#dashboard-view .participant-create-collapsible>form{padding:0 18px 18px;border:0;box-shadow:none}
+#dashboard-view .participants-management-grid{grid-template-columns:minmax(240px,.72fr) minmax(0,1.6fr);align-items:start}
+#dashboard-view .participant-search{display:grid;gap:6px;margin:0 0 10px;color:#71647f;font-size:11px;font-weight:800}
+#dashboard-view .participant-search input{width:100%;min-height:43px;padding:10px 13px;border:1px solid #e6deed;border-radius:11px;background:#fff;color:#392b4b;font:500 13px Manrope}
+#dashboard-view #participants-list{display:grid;gap:9px}
+#dashboard-view #participants-list>.management-item{align-items:center;padding:13px 14px;border:1px solid #eee8f3;border-radius:13px;background:#fff;box-shadow:0 3px 10px rgba(48,35,68,.035)}
+#dashboard-view #participants-list>.management-item strong{color:#392b4b;font-size:13px}
+#dashboard-view #participants-list>.management-item p{margin:5px 0 0;color:#81768b;font-size:10px;line-height:1.55}
+#dashboard-view .participant-inline-panel{grid-column:1/-1;margin-top:10px;padding:14px;border:1px solid #e7dcef;border-radius:12px;background:#faf7fd}
+#dashboard-view .gamification-settings-panel{margin-top:16px}
+#dashboard-view .gamification-settings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#dashboard-view .gamification-rule-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;padding:13px;border:1px solid #ece5f2;border-radius:13px;background:#fff}
+#dashboard-view .gamification-rule-row>strong{grid-column:1/-1;color:#443354;font-size:13px}
+#dashboard-view .gamification-rule-row label{display:grid;gap:5px;color:#756a82;font-size:10px;font-weight:750}
+#dashboard-view .gamification-rule-row input[type=number]{width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid #e8e0ee;border-radius:9px;background:#fff}
+#dashboard-view .gamification-rule-row button{grid-column:1/-1;justify-self:start}
+#dashboard-view .communication-group{margin-bottom:14px}
+#dashboard-view .communication-group .youth-calendar-panel{margin:0;box-shadow:none;border:0;padding:0}
+#dashboard-view .communication-group .attendance-history,#dashboard-view .communication-group #attendance-panel{margin-top:14px}
+#dashboard-view #pastoral-section .pastoral-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:13px 15px;margin:0 0 14px;border:1px solid #e9e2f0;border-radius:14px;background:#faf8fc}
+#dashboard-view #pastoral-section .pastoral-monthly-report{margin:0 0 15px;border:1px solid #e8e1ef;box-shadow:0 6px 18px rgba(48,35,68,.04)}
+#dashboard-view #pastoral-section .pastoral-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 15px}
+#dashboard-view #pastoral-section .pastoral-summary>*{min-width:0;padding:15px;border:1px solid #e9e2f0;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(48,35,68,.035)}
+#dashboard-view #pastoral-section .pastoral-attention{margin:0 0 15px;border-color:#eedfce;background:#fffaf3}
+#dashboard-view #pastoral-section .pastoral-list-panel{padding:18px}
+#dashboard-view #pastoral-section #pastoral-participants-list{display:grid;gap:9px}
+#dashboard-view #pastoral-section #pastoral-participants-list>*{padding:12px 14px;border:1px solid #eee7f2;border-radius:12px;background:#fff}
+@media(max-width:900px){#dashboard-view .participants-management-grid{grid-template-columns:1fr}#dashboard-view .gamification-settings-list{grid-template-columns:1fr}}
+@media(max-width:560px){#dashboard-view .admin-collapsible>summary{min-height:62px;padding:13px}#dashboard-view .admin-collapsible-content{padding:0 12px 13px}#dashboard-view .participant-create-collapsible>form{padding:0 13px 13px}#dashboard-view .pastoral-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
