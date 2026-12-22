@@ -335,7 +335,7 @@ async function showAdminStatPreview(kind,card){
  document.querySelectorAll('[data-admin-stat]').forEach(c=>c.setAttribute('aria-expanded',String(c===card)));
  panel.hidden=false;panel.dataset.kind=kind;list.replaceChildren();title.textContent=kind==='participants'?'Pessoas cadastradas':kind==='children'?'Crianças cadastradas':kind==='youth'?'Jovens cadastrados':'Próximos encontros';
  list.append(el('p','muted','Carregando…'));
- action.hidden=kind==='sessions';action.textContent='Abrir lista completa →';
+ action.hidden=false;action.textContent=kind==='sessions'?'Abrir agenda →':'Abrir lista completa →';
  try{
   let rows=[];
   if(kind==='sessions'){
@@ -360,7 +360,8 @@ document.querySelectorAll('[data-admin-stat]').forEach(card=>{
  const open=()=>showAdminStatPreview(card.dataset.adminStat,card).catch(error=>console.error('Não foi possível abrir a prévia',error));
  card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
 });
-$('admin-stat-preview-action')?.addEventListener('click',()=>{participantListFilter='all';showSection('participants').catch(console.error)});
+$('admin-stat-preview-close')?.addEventListener('click',()=>{$('admin-stat-preview').hidden=true;document.querySelectorAll('[data-admin-stat]').forEach(c=>c.setAttribute('aria-expanded','false'))});
+$('admin-stat-preview-action')?.addEventListener('click',()=>{const kind=$('admin-stat-preview')?.dataset.kind;if(kind==='sessions')showSection('communication').catch(console.error);else{participantListFilter=kind==='children'?'child':kind==='youth'?'youth':'all';showSection('participants').catch(console.error)}});
 async function loadGamificationSettings(){
  const box=$('gamification-settings-list');if(!box)return;
  const {data,error}=await db.from('gamification_settings').select('activity_key,label,points,minimum_seconds,enabled').order('activity_key');
