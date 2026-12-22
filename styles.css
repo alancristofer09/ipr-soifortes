@@ -1951,3 +1951,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .journey-level-track{grid-column:1/-1;height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}.journey-level-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e8cf8b,#fff0c2);transition:width .35s}
 .engagement-review-card{padding:14px 0;border-bottom:1px solid #eee7f3;display:grid;gap:8px}.engagement-review-card:last-child{border-bottom:0}.engagement-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.engagement-status{font-size:10px;font-weight:800;padding:5px 9px;border-radius:99px;background:#f4eff8;color:#74538c}.engagement-status.status-approved,.engagement-status.status-published{background:#edf5ef;color:#477b5c}.engagement-status.status-needs_revision{background:#fff4e5;color:#93691f}.engagement-review-card>p{margin:0;line-height:1.6;color:#564b5f;white-space:pre-wrap}.engagement-review-card .session-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:520px){.journey-level-card{grid-template-columns:52px minmax(0,1fr);padding:15px}.journey-level-icon{width:50px;height:50px;font-size:26px}.journey-level-copy h3{font-size:18px}}
+
+.weekly-devotional-feature{position:relative;overflow:hidden;margin:12px 0;padding:21px!important;border:1px solid #e8d9ef!important;border-radius:19px!important;background:linear-gradient(135deg,#fbf8ff,#f1e8f8 72%,#f9f2e4)!important}
+.weekly-devotional-feature:after{content:"✦";position:absolute;right:18px;top:12px;color:rgba(124,83,151,.12);font-size:76px;line-height:1}
+.weekly-devotional-feature h3,.study-reflection-section h3,.youth-devotional-form h3{margin:7px 0;color:#443052;font:850 19px Manrope}
+.weekly-devotional-feature>p{position:relative;z-index:1;color:#5d5066;font-size:13px;line-height:1.75;white-space:pre-wrap}
+.weekly-devotional-feature .eyebrow,.study-reflection-section .eyebrow,.youth-devotional-form .eyebrow{color:#9168ad;font-size:9px;letter-spacing:1.4px;font-weight:850}
+.study-reflection-section,.youth-devotional-form{display:grid;gap:11px;margin:12px 0;padding:19px!important;border-radius:18px!important}
+.study-reflection-card{display:grid;gap:8px;padding:13px 0;border-top:1px solid #eee7f3}
+.study-reflection-card textarea,.youth-devotional-form textarea,.youth-devotional-form input{width:100%;border:1px solid #e5dce9;border-radius:12px;padding:12px;background:#fff;color:#43364d;font:500 13px Manrope;resize:vertical}
+.study-reflection-card>strong{color:#4c385d}.study-reflection-card>small{font-size:10px}
+.youth-devotional-form>p{margin:0}
