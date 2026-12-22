@@ -56,7 +56,7 @@ async function currentUser(){const {data:{user},error}=await db.auth.getUser();i
 async function showAdmin(user){
  const {data:staff,error}=await db.from('staff_members').select('role,active').eq('user_id',user.id).maybeSingle();
  if(error||!staff?.active){await db.auth.signOut();throw new Error('Usuário sem permissão ativa na liderança.')}
- state.staff=staff;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
+ state.staff=staff;const isOwner=user.id==='6b2d79d6-dec9-4aa5-821a-47007111dc29';const ownerTab=$('administrators-nav-tab');if(ownerTab)ownerTab.hidden=!isOwner;const pastoralTab=$('pastoral-nav-tab');if(pastoralTab)pastoralTab.hidden=!['admin','leader'].includes(staff.role);const communityTab=document.querySelector('[data-view="community"]');if(communityTab)communityTab.hidden=!['admin','leader'].includes(staff.role);$('login-view').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;
  $('staff-name').textContent=user.user_metadata?.display_name||user.email?.split('@')[0]||'liderança';
  await showSection('overview');
 }
@@ -287,6 +287,7 @@ async function showSection(name){
  if(name==='movement')await loadMovementAdmin();
  if(name==='community')await loadCommunityAdmin();
  if(name==='contacts')await loadContacts();
+ if(name==='administrators'){if(state.staff?.role!=='admin')throw new Error('Acesso restrito ao administrador principal.');await loadAdministrators()}
 }
 async function loadGamificationSettings(){
  const box=$('gamification-settings-list');if(!box)return;
@@ -1011,6 +1012,50 @@ async function loadContacts(){
  const box=$('contacts-list');box.replaceChildren();if(!data.length)box.textContent='Nenhum contato cadastrado.';
  data.forEach(c=>item(box,c.name,(c.role_label||'Liderança')+' · '+(c.whatsapp||'Sem WhatsApp'),[btn(c.active?'Desativar':'Ativar',async()=>{const {error}=await db.from('leader_contacts').update({active:!c.active}).eq('id',c.id);if(error)return alert(error.message);await loadContacts()}),btn('Excluir',async()=>{if(!confirm('Excluir contato?'))return;const {error}=await db.from('leader_contacts').delete().eq('id',c.id);if(error)return alert(error.message);await loadContacts()})]));
 }
+
+async function administratorAction(payload){
+ const {data,error}=await db.functions.invoke('manage-administrators',{body:payload});
+ if(error)throw error;
+ if(!data?.success)throw new Error(data?.error||'Não foi possível concluir a ação.');
+ return data;
+}
+async function loadAdministrators(){
+ const box=$('administrators-list');if(!box)return;
+ box.textContent='Carregando…';
+ try{
+  const data=await administratorAction({action:'list'});box.replaceChildren();
+  if(!data.members?.length){box.textContent='Nenhum administrador cadastrado.';return}
+  data.members.forEach(member=>{
+   const row=el('article','administrator-row');
+   const details=el('div','administrator-details');
+   details.append(el('strong','',member.email));
+   details.append(el('small','',member.is_owner?'Administrador principal · controle exclusivo':member.active?'Administrador ativo':'Acesso administrativo removido'));
+   row.append(details);
+   if(!member.is_owner&&member.active){
+    const remove=btn('Remover acesso',async()=>{
+     if(!confirm('Remover o acesso administrativo de '+member.email+'? A conta pessoal não será apagada.'))return;
+     remove.disabled=true;
+     try{await administratorAction({action:'remove',user_id:member.user_id});await loadAdministrators()}
+     catch(e){alert(e.message);remove.disabled=false}
+    },'secondary small-button');
+    row.append(remove);
+   }
+   box.append(row);
+  });
+ }catch(e){box.textContent='Não foi possível carregar: '+e.message}
+}
+$('administrator-invite-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ button.disabled=true;msg('administrator-message','Adicionando administrador…');
+ try{
+  const result=await administratorAction({action:'invite',email:$('administrator-email').value.trim()});
+  msg('administrator-message',result.invited?'Convite enviado para '+result.email+'. A pessoa deverá abrir o e-mail e criar a senha.':'Acesso administrativo liberado para '+result.email+'.');
+  form.reset();await loadAdministrators();
+ }catch(error){msg('administrator-message',error.message)}
+ finally{button.disabled=false}
+});
+$('administrators-refresh')?.addEventListener('click',()=>loadAdministrators());
+
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 $('pastoral-report-month')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar o relatório: '+e.message)));
