@@ -304,7 +304,7 @@ async function loadCommunityAdmin(){
    devotionalsBox.append(card);
   }
  }
- const badge=$('admin-community-pending-count'),reviewLabel=$('admin-review-pending-count');if(badge){badge.textContent=String(reviewPending);badge.hidden=reviewPending===0}if(reviewLabel)reviewLabel.textContent=reviewPending?reviewPending+' aguardando revisão':'Nenhuma pendência agora';
+ const badge=$('admin-community-pending-count'),quickBadge=$('admin-quick-community-count'),reviewLabel=$('admin-review-pending-count');if(badge){badge.textContent=String(reviewPending);badge.hidden=reviewPending===0}if(quickBadge){quickBadge.textContent=String(reviewPending);quickBadge.hidden=reviewPending===0}if(reviewLabel)reviewLabel.textContent=reviewPending?reviewPending+' aguardando revisão':'Nenhuma pendência agora';
 }
 $('youth-poll-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),options=[...form.querySelectorAll('.youth-poll-option-input')].map(x=>x.value.trim()).filter(Boolean);
