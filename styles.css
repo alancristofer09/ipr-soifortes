@@ -1972,3 +1972,5 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .journey-sticker{display:grid;justify-items:center;gap:5px;padding:9px 3px;border:1px solid #ece4f1;border-radius:12px;background:#fbf9fc}
 .journey-sticker span{font-size:22px;filter:grayscale(1);opacity:.35}.journey-sticker.unlocked{background:#f7f1fa;border-color:#e7d9ef}.journey-sticker.unlocked span{filter:none;opacity:1}.journey-sticker small{font-size:9px;color:#74647e;font-weight:750}
 @media(max-width:420px){.journey-sticker-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.leaderboard-my-rank{margin:10px 0;padding:10px 12px;border-radius:10px;background:#f1eaf7;color:#5e4375;font-size:12px;font-weight:800}
