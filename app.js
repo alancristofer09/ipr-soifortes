@@ -260,6 +260,43 @@ async function loadCommunityAdmin(){
    const actions=el('div','session-actions');actions.append(toggle);row.append(info,actions);if(post.hidden_at)row.classList.add('is-hidden');muralBox.append(row);
   }
  }
+ const reflectionsBox=$('study-reflections-admin-list'),devotionalsBox=$('youth-devotionals-admin-list');
+ if(reflectionsBox){
+  const {data:reflections,error}=await db.from('study_reflections').select('id,reflection,status,awarded_points,created_at,participants!inner(display_name),study_sessions!inner(title,starts_at)').order('created_at',{ascending:false}).limit(100);
+  reflectionsBox.replaceChildren();
+  if(error)reflectionsBox.append(el('p','message','Não foi possível carregar reflexões: '+error.message));
+  else if(!reflections?.length)reflectionsBox.append(el('p','empty-state','Nenhuma reflexão enviada ainda.'));
+  else for(const item of reflections){
+   const card=el('article','engagement-review-card'),head=el('div','engagement-review-head');
+   head.append(el('strong','',item.participants?.display_name||'Participante'),el('span','engagement-status status-'+item.status,item.status==='approved'?'Aprovada':item.status==='needs_revision'?'Precisa ajustar':'Aguardando'));
+   card.append(head,el('small','muted',(item.study_sessions?.title||'Estudo')+' • '+new Date(item.study_sessions?.starts_at).toLocaleDateString('pt-BR')),el('p','',item.reflection));
+   if(item.status==='pending'||item.status==='needs_revision'){
+    const actions=el('div','session-actions');
+    actions.append(btn('Aprovar e dar '+(item.awarded_points||10)+' XP',async()=>{try{const user=await currentUser(),{error}=await db.from('study_reflections').update({status:'approved',reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',item.id);if(error)throw error;await loadCommunityAdmin()}catch(e){alert('Não foi possível aprovar: '+e.message)}},'primary small-button'));
+    actions.append(btn('Pedir ajuste',async()=>{const {error}=await db.from('study_reflections').update({status:'needs_revision'}).eq('id',item.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button'));card.append(actions);
+   }else card.append(el('small','muted','Pontuação registrada: '+item.awarded_points+' XP'));
+   reflectionsBox.append(card);
+  }
+ }
+ if(devotionalsBox){
+  const {data:devos,error}=await db.from('youth_devotionals').select('id,title,scripture_reference,body,status,created_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100);
+  devotionalsBox.replaceChildren();
+  if(error)devotionalsBox.append(el('p','message','Não foi possível carregar devocionais: '+error.message));
+  else if(!devos?.length)devotionalsBox.append(el('p','empty-state','Ainda não há devocionais enviados.'));
+  else for(const item of devos){
+   const card=el('article','engagement-review-card'),head=el('div','engagement-review-head');
+   head.append(el('strong','',item.title),el('span','engagement-status status-'+item.status,item.status==='published'?'Publicado':item.status==='needs_revision'?'Precisa ajustar':'Aguardando'));
+   card.append(head,el('small','muted',(item.participants?.display_name||'Jovem')+' • '+item.scripture_reference),el('p','',item.body));
+   if(item.status==='pending'||item.status==='needs_revision'){
+    const actions=el('div','session-actions');
+    actions.append(btn('Aprovar para o mural',async()=>{try{const user=await currentUser(),{error}=await db.from('youth_devotionals').update({status:'published',reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',item.id);if(error)throw error;await loadCommunityAdmin()}catch(e){alert('Não foi possível aprovar: '+e.message)}},'primary small-button'));
+    actions.append(btn('Pedir ajuste',async()=>{const {error}=await db.from('youth_devotionals').update({status:'needs_revision'}).eq('id',item.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button'));card.append(actions);
+   }else{
+    const feature=btn('Sortear para esta semana',async()=>{try{const user=await currentUser(),now=new Date(),day=(now.getDay()+6)%7;now.setDate(now.getDate()-day);const week=now.toLocaleDateString('en-CA');const {error}=await db.from('youth_weekly_devotional').upsert({week_start:week,devotional_id:item.id,picked_by:user.id},{onConflict:'week_start'});if(error)throw error;feature.textContent='Escolhido desta semana ✓';feature.disabled=true}catch(e){alert('Não foi possível escolher: '+e.message)}},'secondary small-button');card.append(feature);
+   }
+   devotionalsBox.append(card);
+  }
+ }
 }
 $('youth-poll-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),options=[...form.querySelectorAll('.youth-poll-option-input')].map(x=>x.value.trim()).filter(Boolean);
@@ -1530,7 +1567,7 @@ async function youthSection(name){
  document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));
  const data=await youthCall(name==='library'?'reading_library':name);
  const acknowledgementById=new Map((data.acknowledgements||[]).map(x=>[x.announcement_id,x]));
- if(name==='profile'){const p=data.profile||{},g=data.progress||{};state.youthProfile=p;$('youth-birth-date').value=p.birth_date_self_reported?p.birth_date||'':'';const progress=$('youth-progress-summary');progress.replaceChildren();const stats=[['Pontos',g.points||0],['Ofensiva diária',String(g.daily_access_streak||0)+' dias'],['Ofensiva de participação',String(g.participation_streak||0)+' dias'],['Ofensiva de presença',String(g.attendance_streak||0)+' dias'],['Conteúdos concluídos',g.completed_contents||0]];stats.forEach(([label,value])=>{const item=el('div','progress-stat'),strong=el('strong','',String(value)),small=el('small','',label);item.append(strong,small);progress.append(item)});updateYouthNotificationToggle();return}
+ if(name==='profile'){const p=data.profile||{},g=data.progress||{};state.youthProfile=p;$('youth-birth-date').value=p.birth_date_self_reported?p.birth_date||'':'';const progress=$('youth-progress-summary');progress.replaceChildren();const totalPoints=Number(g.points||0),levels=[{name:'Semente',icon:'🌱',min:0,next:100},{name:'Broto',icon:'🌿',min:100,next:250},{name:'Raiz',icon:'🌳',min:250,next:500},{name:'Luz',icon:'✨',min:500,next:800},{name:'Chama',icon:'🔥',min:800,next:1200},{name:'Farol',icon:'🏆',min:1200,next:1200}],level=[...levels].reverse().find(x=>totalPoints>=x.min)||levels[0],nextLevel=levels[levels.indexOf(level)+1],percent=nextLevel?Math.min(100,Math.round((totalPoints-level.min)/(nextLevel.min-level.min)*100)):100;const badge=el('section','journey-level-card');badge.append(el('span','journey-level-icon',level.icon),el('div','journey-level-copy'),el('strong','',level.name+' • '+totalPoints+' XP'));const levelCopy=badge.querySelector('.journey-level-copy');levelCopy.append(el('span','eyebrow','SUA JORNADA'),el('h3','',level.name),el('p','',nextLevel?(nextLevel.min-totalPoints)+' XP para '+nextLevel.name:'Você chegou ao nível máximo!'));const track=el('div','journey-level-track'),fill=el('span');fill.style.width=percent+'%';track.append(fill);badge.append(track);progress.append(badge);const stats=[['Pontos',totalPoints],['Ofensiva diária',String(g.daily_access_streak||0)+' dias'],['Ofensiva de participação',String(g.participation_streak||0)+' dias'],['Ofensiva de presença',String(g.attendance_streak||0)+' dias'],['Conteúdos concluídos',g.completed_contents||0]];stats.forEach(([label,value])=>{const item=el('div','progress-stat'),strong=el('strong','',String(value)),small=el('small','',label);item.append(strong,small);progress.append(item)});updateYouthNotificationToggle();return}
  const key=name==='home'?'youth-daily-word':name==='word'?'youth-devotionals':name==='study'?'youth-studies':name==='videos'?'youth-videos-list':name==='verses'?'youth-verses-list':name==='library'?'youth-reading-library':name==='announcements'?'youth-announcements-list':'youth-contacts-list';
  const box=$(key);box.replaceChildren();
  if(name==='word')renderDevotionalDice(box);
