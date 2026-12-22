@@ -2042,3 +2042,16 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .community-main-group>.community-feed{display:grid;gap:13px}
 .community-feed-heading{margin:4px 0 0}
 @media(max-width:600px){.community-create-panel{padding:11px}.community-create-panel-heading{align-items:flex-start}}
+
+
+/* Comunidade: áreas independentes */
+.community-view[hidden]{display:none!important}
+.community-view-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px;padding:6px;background:#f0edf7;border:1px solid #e3dced;border-radius:15px}
+.community-view-tabs button{flex:1 1 145px;min-height:42px;border-radius:11px!important}
+.community-mural-view>.community-feed{display:grid;gap:14px}
+.community-mural-view .community-mural-heading{margin:4px 0 10px}
+.community-create-view{max-width:760px;margin:0 auto}
+.community-create-panel{display:block}
+.community-create-panel .community-composer{padding:18px}
+.community-extras-view{display:grid;gap:16px}
+@media(max-width:600px){.community-view-tabs{display:grid;grid-template-columns:1fr 1fr}.community-view-tabs button:last-child{grid-column:1/-1}.community-create-view{width:100%}}
