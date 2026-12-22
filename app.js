@@ -1513,6 +1513,33 @@ async function renderYouthCommunity(){
   }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
  });
  feed.append(composer);
+ const weekly=data.weekly_devotional;
+ const weeklyCard=el('section','panel weekly-devotional-feature');
+ weeklyCard.append(el('span','eyebrow','DESTAQUE DA SEMANA'),el('h3','',weekly?.title||'Devocional da semana'),el('small','',weekly?((weekly.participants?.display_name||'Juventude')+' • '+weekly.scripture_reference):'Aguardando o primeiro devocional aprovado'));
+ weeklyCard.append(el('p','',weekly?.body||'Quando um devocional for aprovado pela liderança, ele será sorteado para inspirar toda a juventude durante a semana.'));
+ if(weekly?.participants?.display_name)weeklyCard.append(el('small','muted','Compartilhado por '+weekly.participants.display_name));
+ box.insertBefore(weeklyCard,box.querySelector('.community-feed'));
+ const studySection=el('section','panel study-reflection-section');
+ studySection.append(el('span','eyebrow','ESTUDO DE SEXTA'),el('h3','','O que ficou no seu coração?'),el('p','muted','Depois do estudo, registre o que você aprendeu. A liderança vai ler e aprovar sua participação para liberar XP.'));
+ if(data.study_sessions?.length){
+  data.study_sessions.forEach(study=>{
+   const existing=(data.study_reflections||[]).find(x=>x.session_id===study.id),card=el('div','study-reflection-card');
+   card.append(el('strong','',study.title||'Estudo da juventude'),el('small','muted',new Date(study.starts_at).toLocaleDateString('pt-BR')));
+   if(existing){const stateText=existing.status==='approved'?'Aprovada • +'+existing.awarded_points+' XP':existing.status==='needs_revision'?'A liderança pediu para você complementar sua reflexão.':'Enviada • aguardando leitura da liderança';card.append(el('p','engagement-status status-'+existing.status,stateText));if(existing.status==='needs_revision'){const edit=el('textarea','');edit.rows=4;edit.maxLength=1800;edit.value=existing.reflection;const save=btn('Enviar novamente',async()=>{save.disabled=true;try{await youthCall('submit_study_reflection',{session_id:study.id,reflection:edit.value.trim()});await renderYouthCommunity()}catch(e){alert(e.message);save.disabled=false}},'primary small-button');card.append(edit,save)}}
+   else{const reflection=el('textarea','');reflection.rows=4;reflection.maxLength=1800;reflection.placeholder='Escreva com suas palavras o que aprendeu, uma atitude que deseja praticar ou uma dúvida que ficou…';const send=btn('Enviar reflexão',async()=>{send.disabled=true;try{await youthCall('submit_study_reflection',{session_id:study.id,reflection:reflection.value.trim()});await renderYouthCommunity()}catch(e){alert(e.message);send.disabled=false}},'primary small-button');card.append(reflection,send)}
+   studySection.append(card);
+  });
+ }else studySection.append(el('p','empty-state','Quando um estudo recente for encerrado, a reflexão aparecerá aqui por até 14 dias.'));
+ const devotionalForm=el('form','panel youth-devotional-form');
+ devotionalForm.append(el('span','eyebrow','SUA VOZ TAMBÉM EDIFICA'),el('h3','','Compartilhe um devocional'),el('p','muted','Escreva uma reflexão bíblica sua. A liderança revisa antes de publicar e pode sortear um destaque por semana.'));
+ const devotionalTitle=el('input','');devotionalTitle.maxLength=120;devotionalTitle.placeholder='Título do devocional';devotionalTitle.required=true;
+ const devotionalReference=el('input','');devotionalReference.maxLength=120;devotionalReference.placeholder='Referência bíblica (ex.: Salmo 23:1)';devotionalReference.required=true;
+ const devotionalBody=el('textarea','');devotionalBody.rows=5;devotionalBody.maxLength=2200;devotionalBody.placeholder='O que esse texto ensina? Como podemos viver isso no dia a dia?';devotionalBody.required=true;
+ const devotionalSend=btn('Enviar para revisão  →',null,'primary');devotionalSend.type='submit';const devotionalStatus=el('p','message','');
+ devotionalForm.append(devotionalTitle,devotionalReference,devotionalBody,devotionalSend,devotionalStatus);
+ devotionalForm.addEventListener('submit',async e=>{e.preventDefault();devotionalSend.disabled=true;try{const result=await youthCall('submit_devotional',{title:devotionalTitle.value,scripture_reference:devotionalReference.value,body:devotionalBody.value});devotionalForm.reset();devotionalStatus.textContent=result.message||'Enviado para revisão!'}catch(error){devotionalStatus.textContent=error.message}finally{devotionalSend.disabled=false}});
+ box.insertBefore(studySection,box.querySelector('.community-feed'));
+ box.insertBefore(devotionalForm,box.querySelector('.community-feed'));
  const feedTitle=el('div','community-feed-heading');feedTitle.append(el('h3','','Momentos da juventude'),el('span','community-feed-count',String((data.posts||[]).length)+' publicações'));feed.append(feedTitle);
  if(!data.posts?.length)feed.append(el('div','panel community-empty', 'O mural está começando! Compartilhe uma foto da sua leitura e incentive a juventude.'));
  (data.posts||[]).forEach(post=>{
