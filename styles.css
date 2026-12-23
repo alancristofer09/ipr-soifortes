@@ -3225,3 +3225,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-notice-float.is-dragging{cursor:grabbing!important;transition:none!important;transform:scale(1.04)!important;opacity:.96}
 #youth-notice-float.is-pressed{outline:2px solid #f5c15e!important;outline-offset:3px}
 @media(max-width:560px){#youth-notice-float.youth-notice-float{right:9px!important;width:46px!important;min-width:46px!important;max-width:46px!important;height:64px!important;min-height:64px!important}#youth-notice-float.is-peeking{width:min(250px,calc(100vw - 18px))!important;min-width:min(250px,calc(100vw - 18px))!important;max-width:min(250px,calc(100vw - 18px))!important}}
+
+
+/* v227 — movimento livre em qualquer direção e abertura animada sem alça visual */
+#youth-notice-float.youth-notice-float{right:auto!important;cursor:grab!important;touch-action:none!important;}
+#youth-notice-float.is-peeking{width:min(258px,calc(100vw - 24px))!important;min-width:min(258px,calc(100vw - 24px))!important;max-width:min(258px,calc(100vw - 24px))!important;height:76px!important;min-height:76px!important;flex-direction:row!important;justify-content:flex-start!important;gap:11px!important;border-radius:18px!important;}
+#youth-notice-float.is-opening{animation:soifortes-notice-arrive .72s cubic-bezier(.18,.82,.25,1) both!important;}
+#youth-notice-float.is-peeking:not(.is-dragging){animation:soifortes-notice-expand .48s cubic-bezier(.16,.9,.24,1) both!important;}
+#youth-notice-float .youth-notice-float-grip{display:none!important;}
+@keyframes soifortes-notice-arrive{0%{opacity:0;transform:translate3d(28px,0,0) scale(.72)}65%{opacity:1;transform:translate3d(-5px,0,0) scale(1.06)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes soifortes-notice-expand{0%{opacity:.82;transform:scale(.86);filter:brightness(.88)}65%{transform:scale(1.035);filter:brightness(1.12)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@media(max-width:560px){#youth-notice-float.youth-notice-float{right:auto!important;width:46px!important;min-width:46px!important;max-width:46px!important;height:64px!important;min-height:64px!important}#youth-notice-float.is-peeking{width:min(250px,calc(100vw - 18px))!important;min-width:min(250px,calc(100vw - 18px))!important;max-width:min(250px,calc(100vw - 18px))!important}}
