@@ -1288,10 +1288,11 @@ function updateYouthCommunityBadge(data){
  const button=document.querySelector('#youth-view [data-youth="community"]');if(!button)return;
  let badge=button.querySelector('.youth-community-new-badge');
  if(!badge){badge=el('span','youth-community-new-badge');badge.setAttribute('aria-hidden','true');button.append(badge)}
- const pending=(data?.polls||[]).filter(poll=>!poll.my_vote).length;
- badge.hidden=!pending;badge.textContent=pending>9?'9+':String(pending);
- button.classList.toggle('has-community-pending',pending>0);
- button.setAttribute('aria-label',pending?'Comunidade. '+pending+' enquete(s) aguardando seu voto.':'Comunidade');
+ const pending=(data?.polls||[]).filter(poll=>poll.my_vote==null||poll.my_vote==='').length;
+ if(!pending){badge.remove();button.classList.remove('has-community-pending');button.setAttribute('aria-label','Comunidade');return}
+ badge.hidden=false;badge.textContent=pending>9?'9+':String(pending);
+ button.classList.add('has-community-pending');
+ button.setAttribute('aria-label','Comunidade. '+pending+' enquete(s) aguardando seu voto.');
 }
 function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=false){
  if(!state.youthToken||!$('youth-view'))return;
@@ -1299,7 +1300,7 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  if(!dock){
   dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
   dock.setAttribute('aria-label','Abrir página de avisos');dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
-  $('youth-view').append(dock);
+  document.body.append(dock);
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-float-position')||'null')}catch{return null}})();
   if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.left=Math.max(8,Math.min(innerWidth-70,saved.left))+'px';dock.style.top=Math.max(90,Math.min(innerHeight-150,saved.top))+'px';dock.style.right='auto'}
   let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false;
@@ -1800,7 +1801,8 @@ async function renderYouthCommunity(){
   card.append(options);if(poll.my_vote)card.append(el('small','community-voted-note','Seu voto foi registrado. Você pode alterá-lo enquanto a enquete estiver aberta.'));
   pollSection.append(card);
  });
- extrasView.append(pollSection);
+ muralView.insertBefore(pollSection,feed);
+  if(data.polls?.length){const pollsShortcut=btn('▤  Ver enquetes',()=>{showCommunityView('mural');pollSection.scrollIntoView({behavior:'smooth',block:'start'})},'community-tools-fab-item');communityToolsMenu.append(pollsShortcut);}
  const form=el('form','panel community-question-form');form.append(el('h3','','Falar em particular com a liderança'),el('p','muted','Envie uma pergunta, sugestão ou pedido de oração. Sua mensagem será identificada e ficará visível somente à liderança autorizada.'));
  const category=el('select');[['question','Tenho uma pergunta'],['prayer','Pedido de oração'],['suggestion','Quero dar uma sugestão'],['other','Outro assunto']].forEach(([v,l])=>category.add(new Option(l,v)));
  const message=el('textarea');message.rows=4;message.maxLength=2000;message.required=true;message.placeholder='Escreva aqui. Compartilhe somente o que se sentir confortável em dividir.';
@@ -2066,7 +2068,7 @@ document.querySelectorAll('[data-youth]').forEach(b=>b.addEventListener('click',
  $('youth-notifications-toggle').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
  $('youth-enable-notifications').addEventListener('click',()=>toggleYouthNotifications().catch(e=>alert(e.message)));
  $('youth-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{const d=await youthCall('update_profile',{birth_date:$('youth-birth-date').value||null});state.youthProfile=d.profile;msg('youth-profile-message','Perfil atualizado.');updateYouthNotificationToggle()}catch(x){msg('youth-profile-message',x.message)}finally{b.disabled=false}});
-$('youth-logout').addEventListener('click',async()=>{if(state.adminParticipantMode){state.adminParticipantMode=false;state.youthToken=null;state.youth=null;state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;$('admin-floating-nav').hidden=false;await showSection('overview');return}try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{if(youthNoticeMonitorTimer)window.clearInterval(youthNoticeMonitorTimer);youthNoticeMonitorTimer=null;youthKnownNoticeIds.clear();const liveToast=document.getElementById('youth-live-notice-toast');if(liveToast)liveToast.remove();state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
+$('youth-logout').addEventListener('click',async()=>{if(state.adminParticipantMode){const noticeFloat=document.getElementById('youth-notice-float');if(noticeFloat)noticeFloat.remove();state.adminParticipantMode=false;state.youthToken=null;state.youth=null;state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('dashboard-view').hidden=false;$('admin-floating-nav').hidden=false;await showSection('overview');return}try{if(state.youthToken)await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,action:'logout'}})}finally{if(youthNoticeMonitorTimer)window.clearInterval(youthNoticeMonitorTimer);youthNoticeMonitorTimer=null;youthKnownNoticeIds.clear();const liveToast=document.getElementById('youth-live-notice-toast');if(liveToast)liveToast.remove();const noticeFloat=document.getElementById('youth-notice-float');if(noticeFloat)noticeFloat.remove();state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile');state.youthProfile=null;$('youth-notifications-toggle').hidden=true;$('youth-view').hidden=true;$('login-view').hidden=false}});
 const {data:{session}}=await db.auth.getSession();if(session?.user){try{await showAdmin(session.user)}catch(e){msg('login-message',e.message)}}else{const savedToken=sessionStorage.getItem('ipr_youth_token'),savedProfile=sessionStorage.getItem('ipr_youth_profile');if(savedToken&&savedProfile){try{state.youthToken=savedToken;state.youth=JSON.parse(savedProfile);await youthCall('home');await showYouth()}catch{state.youthToken=null;state.youth=null;sessionStorage.removeItem('ipr_youth_token');sessionStorage.removeItem('ipr_youth_profile')}}}
 
 let deferredInstallPrompt=null;
