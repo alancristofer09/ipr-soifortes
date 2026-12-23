@@ -1314,9 +1314,12 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
   const initialSide=saved?.side==='left'?'left':'right';
   const initialTop=Number.isFinite(saved?.top)?saved.top:Math.round(innerHeight*.46);
   dock.dataset.dockSide=initialSide;
-  dock.style.setProperty('left',(initialSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+  const anchorDock=(side)=>{
+   dock.style.setProperty('left',side==='left'?'0px':'auto','important');
+   dock.style.setProperty('right',side==='right'?'0px':'auto','important');
+  };
+  anchorDock(initialSide);
   dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-156,initialTop))+'px','important');
-  dock.style.setProperty('right','auto','important');
   dock.classList.add('is-opening');requestAnimationFrame(()=>{dock.classList.add('is-ready');window.setTimeout(()=>dock.classList.remove('is-opening'),900)});
   document.body.append(dock);
   const dockToSide=(persist=true)=>{
@@ -1324,8 +1327,8 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    const side=rect.left+rect.width/2<innerWidth/2?'left':'right';
    const top=Math.max(88,Math.min(innerHeight-height-88,rect.top));
    dock.dataset.dockSide=side;
-   dock.style.setProperty('left',(side==='left'?0:Math.max(0,innerWidth-width))+'px','important');
-   dock.style.setProperty('top',top+'px','important');dock.style.setProperty('right','auto','important');
+   anchorDock(side);
+   dock.style.setProperty('top',top+'px','important');
    if(persist)try{localStorage.setItem('ipr-youth-notice-position',JSON.stringify({side,top}))}catch{}
   };
   let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false,suppressClickUntil=0,pointerId=null;
@@ -1358,12 +1361,12 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    window.clearTimeout(dock._peekTimer);
    const side=dock.dataset.dockSide||'right',baseTop=dock.getBoundingClientRect().top,wide=Math.min(258,innerWidth-24);
    dock.classList.toggle('opens-left',side==='right');dock.classList.toggle('opens-right',side==='left');
-   dock.style.setProperty('left',(side==='right'?Math.max(0,innerWidth-wide):0)+'px','important');
+   anchorDock(side);
    dock.classList.add('is-peeking');
    window.clearTimeout(dock._peekTimer);
    dock._peekTimer=window.setTimeout(()=>{
     dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open','is-details-open');
-    dock.style.setProperty('left',(dock.dataset.dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+    anchorDock(dock.dataset.dockSide||'right');
     dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,baseTop))+'px','important');
    },duration);
   };
@@ -1372,7 +1375,8 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    window.clearTimeout(dock._peekTimer);
    const side=dock.dataset.dockSide||'right',top=dock.getBoundingClientRect().top;
    dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open','is-details-open');
-   dock.style.setProperty('left',(side==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+   dock.style.setProperty('left',side==='left'?'0px':'auto','important');
+   dock.style.setProperty('right',side==='right'?'0px':'auto','important');
    dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,top))+'px','important');
   },true);
   dock.addEventListener('click',async event=>{
@@ -1385,7 +1389,8 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
     dock._peekTimer=window.setTimeout(()=>{
      const side=dock.dataset.dockSide||'right',top=dock.getBoundingClientRect().top;
      dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open','is-details-open');
-     dock.style.setProperty('left',(side==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+     dock.style.setProperty('left',side==='left'?'0px':'auto','important');
+     dock.style.setProperty('right',side==='right'?'0px':'auto','important');
      dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,top))+'px','important');
     },6500);
     return;
@@ -1393,16 +1398,17 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    window.clearTimeout(dock._peekTimer);
    const dockSide=dock.dataset.dockSide||'right',dockTop=dock.getBoundingClientRect().top;
    dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open','is-details-open');
-   dock.style.setProperty('left',(dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+   dock.style.setProperty('left',dockSide==='left'?'0px':'auto','important');
+   dock.style.setProperty('right',dockSide==='right'?'0px':'auto','important');
    dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,dockTop))+'px','important');
    try{await youthSection('announcements')}catch(error){console.warn('Não foi possível abrir os avisos',error)}
   });
   window.addEventListener('resize',()=>{
    if(!dock.isConnected)return;
    const side=dock.dataset.dockSide||'right',r=dock.getBoundingClientRect();
-   dock.style.setProperty('left',(side==='left'?0:Math.max(0,innerWidth-dock.offsetWidth))+'px','important');
+   dock.style.setProperty('left',side==='left'?'0px':'auto','important');
+   dock.style.setProperty('right',side==='right'?'0px':'auto','important');
    dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,r.top))+'px','important');
-   dock.style.setProperty('right','auto','important');
   });
   dock._showAutoPeek=showAutoPeek;
  }
@@ -1925,7 +1931,7 @@ async function renderYouthCommunity(){
  if(!data.polls?.length)pollSection.append(el('p','empty-state','Não há enquetes abertas no momento.'));
  (data.polls||[]).forEach(poll=>{
   const card=el('article','community-poll-card');
-  card.append(el('span','community-poll-kicker','✦  ENQUETE'),el('strong','',poll.question));
+  card.append(el('strong','',poll.question));
   if(poll.description)card.append(el('p','muted community-poll-description',poll.description));
   const options=el('div','community-poll-options');
   (poll.options||[]).forEach(option=>{
