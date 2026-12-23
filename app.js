@@ -1300,10 +1300,11 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  if(!dock){
   dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
   dock.setAttribute('aria-label','Abrir avisos');dock.setAttribute('title','Arraste para mudar de lugar • Toque para abrir os avisos');
-  dock.innerHTML='<span class="youth-notice-float-grip" aria-hidden="true">⠿</span><span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
+  dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-position')||'null')}catch{return null}})();
-  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.left=Math.max(8,Math.min(innerWidth-58,saved.left))+'px';dock.style.top=Math.max(88,Math.min(innerHeight-100,saved.top))+'px';dock.style.right='auto'}
-  else{dock.style.right='12px';dock.style.top='46%'}
+  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-58,saved.left))+'px','important');dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-100,saved.top))+'px','important');dock.style.setProperty('right','auto','important')}
+  else{dock.style.setProperty('left',Math.max(8,innerWidth-60)+'px','important');dock.style.setProperty('top',Math.round(innerHeight*.46)+'px','important');dock.style.setProperty('right','auto','important')}
+  dock.classList.add('is-opening');requestAnimationFrame(()=>{dock.classList.add('is-ready');window.setTimeout(()=>dock.classList.remove('is-opening'),900)});
   document.body.append(dock);
   let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false,suppressClickUntil=0,pointerId=null;
   const finish=event=>{
@@ -1325,18 +1326,19 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    event.preventDefault();
    const left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,originX+dx));
    const top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,originY+dy));
-   dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';
+   dock.style.setProperty('left',left+'px','important');dock.style.setProperty('top',top+'px','important');dock.style.setProperty('right','auto','important');
    dock.classList.add('is-dragging');
   },{passive:false});
   window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
   dock.addEventListener('click',event=>{
    if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
-   youthSection('announcements').catch(error=>alert(error.message));
+   dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');
+   window.clearTimeout(dock._openTimer);dock._openTimer=window.setTimeout(()=>youthSection('announcements').catch(error=>alert(error.message)),380);
   });
   window.addEventListener('resize',()=>{
    if(!dock.isConnected)return;const r=dock.getBoundingClientRect();
-   dock.style.left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px';
-   dock.style.top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,r.top))+'px';dock.style.right='auto';
+   dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px','important');
+   dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,r.top))+'px','important');dock.style.setProperty('right','auto','important');
   });
  }
  const active=(announcements||[]).filter(item=>(!['rehearsal','event'].includes(item.communication_type)||!item.event_starts_at||new Date(item.event_starts_at)>new Date())&&(!item.expires_at||new Date(item.expires_at)>new Date()));
