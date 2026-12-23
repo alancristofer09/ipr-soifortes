@@ -3080,3 +3080,8 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 }
 @media(prefers-reduced-motion:reduce){#youth-home .church-notice-dot{transition:none!important}}
 \n\n/* v212 — navegação natural por rolagem horizontal, gesto e avanço automático */\n#youth-home .church-notice-carousel{overflow:hidden}\n#youth-home .church-notice-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-ms-overflow-style:none}\n#youth-home .church-notice-track::-webkit-scrollbar{display:none}\n#youth-home .church-notice-slide{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always}\n
+
+/* v213 — garante que todos os cartões participem da faixa rolável no celular */
+#youth-home .church-notice-track{width:100%;min-width:0;max-width:100%;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-x!important;}
+#youth-home .church-notice-slide{display:grid!important;visibility:visible!important;position:relative;flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;}
+#youth-home .church-notice-slide[hidden]{display:grid!important}
