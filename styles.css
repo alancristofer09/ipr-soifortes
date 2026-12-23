@@ -2906,7 +2906,7 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-home .youth-home-notice.is-unread{
  animation:soifortes-notice-arrive .42s ease both;
 }
-#youth-home .youth-home-notice.is-unread.priority-urgent{
+#youth-home .youth-home-notice.is-unread:has(.priority-urgent){
  border:1px solid #f0c9c7!important;
  border-left:4px solid #c95b5b!important;
  background:linear-gradient(112deg,#fff5f3 0%,#fff 58%,#fffafa 100%)!important;
@@ -2931,7 +2931,7 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-home .youth-home-notice.is-unread .youth-home-unread{
  background:#eee5f8;color:#704b91;font-weight:900;letter-spacing:.35px;
 }
-#youth-home .youth-home-notice.is-unread.priority-urgent .youth-home-unread{
+#youth-home .youth-home-notice.is-unread:has(.priority-urgent) .youth-home-unread{
  background:#f8dfdc;color:#a83d42;
 }
 #youth-home .youth-home-notice.is-unread.priority-important .youth-home-unread{
