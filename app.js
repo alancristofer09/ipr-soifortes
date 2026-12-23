@@ -1688,7 +1688,6 @@ async function renderYouthCommunity(){
    await renderYouthCommunity();
   }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
  });
- const createPublication=btn('＋ Publicar',()=>showCommunityView('create'),'primary community-create-trigger');createPublication.setAttribute('aria-label','Criar publicação no mural');
  const createPanel=el('section','community-create-panel');
  const createPanelHead=el('div','community-create-panel-heading');const createPanelTitle=el('div');createPanelTitle.append(el('span','eyebrow','NOVA PUBLICAÇÃO'),el('h3','','Compartilhe com a juventude'));createPanelHead.append(createPanelTitle);const closeCreate=btn('← Voltar ao mural',()=>showCommunityView('mural'),'secondary small-button');createPanelHead.append(closeCreate);createPanel.append(createPanelHead,composer);
  const weekly=data.weekly_devotional;
@@ -1738,7 +1737,7 @@ async function renderYouthCommunity(){
   commentForm.addEventListener('submit',async e=>{e.preventDefault();const message=commentInput.value.trim();if(message.length<2)return;sendComment.disabled=true;try{await youthCall('community_comment',{post_id:post.id,message});commentInput.value='';const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});conversation.append(commentForm);conversation.hidden=false;post.comments_count=(full.comments||[]).length;commentsButton.textContent='Fechar comentários'}catch(e){alert(e.message)}finally{sendComment.disabled=false}});
   conversation.append(commentForm);card.append(conversation);feed.append(card);
  });
- const muralView=el('section','community-view community-mural-view');muralView.append(feed,createPublication);
+ const muralView=el('section','community-view community-mural-view');muralView.append(feed);
  const createView=el('section','community-view community-create-view');createView.hidden=true;createView.append(createPanel);
  const extrasView=el('section','community-view community-extras-view');extrasView.hidden=true;extrasView.append(weeklyCard,studySection,devotionalForm);
  function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded','false');if(view==='create')caption.focus()}
