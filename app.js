@@ -1343,8 +1343,9 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    dock.classList.add('is-dragging');
   },{passive:false});
   window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
-  const showAutoPeek=()=>{
-   if(dock.classList.contains('is-manually-open')||dock.classList.contains('is-dragging'))return;
+  const showAutoPeek=(duration=3800,manual=false)=>{
+   if(dock.classList.contains('is-manually-open')&&!manual||dock.classList.contains('is-dragging'))return;
+   if(manual)dock.classList.add('is-manually-open');
    window.clearTimeout(dock._peekTimer);
    const side=dock.dataset.dockSide||'right',baseTop=dock.getBoundingClientRect().top,wide=Math.min(258,innerWidth-24);
    dock.classList.toggle('opens-left',side==='right');dock.classList.toggle('opens-right',side==='left');
@@ -1355,13 +1356,14 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
     dock.classList.remove('is-peeking','opens-left','opens-right');
     dock.style.setProperty('left',(dock.dataset.dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
     dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,baseTop))+'px','important');
-   },3800);
+   },duration);
   };
   dock.addEventListener('click',async event=>{
    if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
    event.preventDefault();
+   if(!dock.classList.contains('is-peeking')){showAutoPeek(6500,true);return;}
    window.clearTimeout(dock._peekTimer);
-   dock.classList.remove('is-peeking','opens-left','opens-right');
+   dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open');
    try{await youthSection('announcements')}catch(error){console.warn('Não foi possível abrir os avisos',error)}
   });
   window.addEventListener('resize',()=>{
@@ -1382,11 +1384,12 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);
  heading.textContent=urgent?'Aviso importante':unread.length?unread.length+' aviso(s) novo(s)':'Avisos da igreja';
  preview.textContent=latest?(latest.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
+ dock.dataset.hasActive=active.length?'1':'0';
  dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
  dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos. Arraste para mover.':'Abrir avisos. Arraste para mover.');
  if(animate&&active.length)dock._showAutoPeek?.();
  if(!dock._idlePeekTimer){dock._idlePeekTimer=window.setInterval(()=>{
-  if(!dock.isConnected||!active.length||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden||dock.classList.contains('is-dragging'))return;
+  if(!dock.isConnected||dock.dataset.hasActive!=='1'||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden||dock.classList.contains('is-dragging')||dock.classList.contains('is-manually-open'))return;
   dock._showAutoPeek?.();
  },19000)}
 }
