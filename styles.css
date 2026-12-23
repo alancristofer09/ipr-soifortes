@@ -3247,3 +3247,8 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-notice-float.is-peeking .youth-notice-float-hint{display:block!important;}
 #youth-notice-float.is-peeking .youth-notice-float-close{display:block!important;}
 #youth-notice-float.is-manually-open{z-index:2147483001!important;box-shadow:0 14px 38px #21133366,0 0 0 3px #f5c15e55!important;}
+
+
+/* v230 — o atalho de avisos sempre repousa em um dos quatro cantos */
+#youth-notice-float.youth-notice-float{transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1),width .35s ease,min-width .35s ease,max-width .35s ease,height .35s ease,box-shadow .3s ease,transform .25s ease!important;}
+#youth-notice-float.is-dragging{transition:none!important;}
