@@ -3516,3 +3516,28 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
   #youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-card-title{font-size:8px!important}
   #youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-card-body{font-size:7px!important}
 }
+
+
+/* v2.42 — prévia automática do aviso: somente a foto, sem texto */
+#youth-notice-float.is-peeking:not(.is-details-open){
+  padding:0!important;gap:0!important;overflow:hidden!important;
+}
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-icon,
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-copy,
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-card-copy{
+  display:none!important;
+}
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-card{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+  border-radius:inherit!important;background:transparent!important;
+}
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-thumb{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
+  border:0!important;border-radius:inherit!important;background:transparent!important;
+}
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-thumb[hidden]{display:none!important}
+#youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-count{z-index:3!important}
