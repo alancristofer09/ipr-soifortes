@@ -1284,6 +1284,33 @@ function normalizeWhatsApp(value){let digits=String(value||'').replace(/\D/g,'')
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const phone=normalizeWhatsApp($('contact-whatsapp').value);const {error}=await db.from('leader_contacts').insert({name:$('contact-name').value.trim(),role_label:$('contact-role').value.trim()||null,whatsapp:phone});if(error)throw error;e.currentTarget.reset();msg('contact-message','Contato salvo! O jovem poderá abrir uma conversa diretamente pelo WhatsApp.');await loadContacts()}catch(x){msg('contact-message',x.message)}finally{button.disabled=false}});
 $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault();try{const code=$('participant-code').value.trim(),{data,error}=await db.functions.invoke('participant-login',{body:{code}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Código inválido.');state.youthToken=data.session_token;state.youth=data.participant;sessionStorage.setItem('ipr_youth_token',state.youthToken);sessionStorage.setItem('ipr_youth_profile',JSON.stringify(state.youth));await showYouth()}catch(x){msg('participant-login-message',x.message)}});
 async function youthCall(action,payload={}){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,admin_mode:state.adminParticipantMode,action,...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
+function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=false){
+ if(!state.youthToken||!$('youth-view'))return;
+ let dock=document.getElementById('youth-notice-float');
+ if(!dock){
+  dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
+  dock.setAttribute('aria-label','Abrir página de avisos');dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
+  $('youth-view').append(dock);
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-float-position')||'null')}catch{return null}})();
+  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.left=Math.max(8,Math.min(innerWidth-70,saved.left))+'px';dock.style.top=Math.max(90,Math.min(innerHeight-150,saved.top))+'px';dock.style.right='auto'}
+  let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false;
+  dock.addEventListener('pointerdown',event=>{if(event.button!==0&&event.pointerType==='mouse')return;startX=event.clientX;startY=event.clientY;const rect=dock.getBoundingClientRect();originX=rect.left;originY=rect.top;moved=false;dragging=true;try{dock.setPointerCapture(event.pointerId)}catch{}});
+  dock.addEventListener('pointermove',event=>{if(!dragging)return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(!moved)return;const left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,originX+dx)),top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-100,originY+dy));dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';dock.classList.add('is-dragging')});
+  const finish=()=>{if(!dragging)return;dragging=false;dock.classList.remove('is-dragging');if(moved){const r=dock.getBoundingClientRect();try{localStorage.setItem('ipr-youth-notice-float-position',JSON.stringify({left:r.left,top:r.top}))}catch{}window.setTimeout(()=>{moved=false},80)}};
+  dock.addEventListener('pointerup',finish);dock.addEventListener('pointercancel',finish);
+  dock.addEventListener('click',event=>{if(moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}youthSection('announcements').catch(error=>alert(error.message))});
+  window.addEventListener('resize',()=>{if(!dock.isConnected||!dock.style.left)return;const r=dock.getBoundingClientRect();dock.style.left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px';dock.style.top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-100,r.top))+'px'});
+ }
+ const active=(announcements||[]).filter(item=>(!['rehearsal','event'].includes(item.communication_type)||!item.event_starts_at||new Date(item.event_starts_at)>new Date())&&(!item.expires_at||new Date(item.expires_at)>new Date()));
+ const ackMap=new Map((acknowledgements||[]).map(item=>[item.announcement_id,item]));
+ const unread=active.filter(item=>!ackMap.get(item.id)?.viewed_at),urgent=unread.some(item=>item.priority==='urgent'),latest=unread[0]||active[0];
+ const count=dock.querySelector('.youth-notice-float-count'),preview=dock.querySelector('.youth-notice-float-preview'),heading=dock.querySelector('.youth-notice-float-copy strong');
+ count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);heading.textContent=urgent?'Aviso importante':'Avisos';
+ preview.textContent=latest?(unread.length?(latest.title||'Você tem um aviso não lido'):(latest.title||'Ver comunicados')):'Nenhum aviso novo';
+ dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
+ dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos.':'Abrir página de avisos');
+ if(animate&&unread.length){dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),5200)}
+}
 function showYouthNoticeToast(notice){
  const old=document.getElementById('youth-live-notice-toast');if(old)old.remove();
  const toast=el('section','youth-live-notice-toast'+(notice.priority==='urgent'?' is-urgent':notice.priority==='important'?' is-important':''));toast.id='youth-live-notice-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
@@ -1299,6 +1326,7 @@ async function pollYouthAnnouncements(){
  try{
   const data=await youthCall('announcements');
   const fresh=(data.announcements||[]).filter(item=>!youthKnownNoticeIds.has(item.id));
+  renderYouthNoticeFloat(data.announcements||[],data.acknowledgements||[],fresh.length>0);
   (data.announcements||[]).forEach(item=>youthKnownNoticeIds.add(item.id));
   if(fresh.length){
    fresh.sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
@@ -1828,6 +1856,7 @@ async function youthSection(name){
   (noticeData.announcements||[]).forEach(item=>youthKnownNoticeIds.add(item.id));
   const notices=(noticeData.announcements||[]).filter(a=>(!['rehearsal','event'].includes(a.communication_type)||!a.event_starts_at||new Date(a.event_starts_at)>new Date())&&(!a.expires_at||new Date(a.expires_at)>new Date())).sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
   const unreadNotices=notices.filter(item=>!homeAcks.get(item.id)?.viewed_at);
+  renderYouthNoticeFloat(notices,noticeData.acknowledgements||[]);
   const urgentUnread=unreadNotices.some(item=>item.priority==='urgent');
   if(unreadNotices.length){
    const hub=el('button','youth-notice-hub'+(urgentUnread?' is-urgent':''));hub.type='button';hub.dataset.unread=String(unreadNotices.length);
