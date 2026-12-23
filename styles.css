@@ -2683,3 +2683,9 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .admin-fab-main-icon{width:20px;height:20px;font-size:11px}
 .admin-fab-chevron{font-size:10px}
 @media(max-width:600px){.admin-fab-menu{width:min(188px,calc(100vw - 20px));max-height:52vh;padding:5px}.admin-fab-item{min-height:29px;font-size:9.5px}.admin-fab-item-icon{flex-basis:21px;width:21px;height:21px}.admin-floating-nav{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}.admin-back-overview{min-height:33px;padding:0 8px}}
+
+/* Botão flutuante apenas com ícone; retorno permanece explícito no menu */
+.admin-back-overview{width:38px;min-width:38px;height:38px;min-height:38px;justify-content:center;gap:0;padding:0;border-radius:50%}
+.admin-back-overview .admin-fab-chevron{display:none}
+.admin-fab-main-icon{width:23px;height:23px;font-size:13px}
+@media(max-width:600px){.admin-back-overview{width:35px;min-width:35px;height:35px;min-height:35px;padding:0}}
