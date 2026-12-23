@@ -1839,9 +1839,8 @@ async function youthSection(name){
   if(!notices.length)homeNotices.append(el('p','empty-state','Nenhum aviso novo por enquanto. Quando a liderança publicar um comunicado, ele aparecerá aqui.'));
   else{
    const carousel=el('section','church-notice-carousel');carousel.setAttribute('aria-label','Destaques e avisos da igreja');
-   const track=el('div','church-notice-track');track.setAttribute('aria-live','polite');
-   const controls=el('div','church-notice-controls'),dots=el('div','church-notice-dots');
-   let activeSlide=0,paused=false,touchStartX=null;
+   const track=el('div','church-notice-track');track.setAttribute('aria-label','Role para o lado para ver outros avisos');
+   let activeSlide=0,paused=false,resumeTimer=null;
    const slides=[];
    notices.forEach((notice,index)=>{
     const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
@@ -1864,21 +1863,30 @@ async function youthSection(name){
     const date=notice.created_at?new Date(notice.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
     const footer=el('div','church-notice-footer');footer.append(el('small','',date),btn('Ver comunicado',()=>openAnnouncementDetails(notice),'church-notice-open'));
     slide.append(visual,content,footer);track.append(slide);slides.push(slide);
-    const dot=btn(String(index+1),()=>showSlide(index),'church-notice-dot');dot.setAttribute('aria-label','Mostrar aviso '+(index+1));dot.setAttribute('aria-current',index===0?'true':'false');dots.append(dot);
    });
    function showSlide(next){
-    if(!slides.length)return;activeSlide=(next+slides.length)%slides.length;
-    slides.forEach((slide,i)=>{slide.hidden=i!==activeSlide});
-    [...dots.children].forEach((dot,i)=>{dot.setAttribute('aria-current',i===activeSlide?'true':'false')});
+    if(!slides.length)return;
+    activeSlide=(next+slides.length)%slides.length;
+    track.scrollTo({left:activeSlide*track.clientWidth,behavior:'smooth'});
    }
-   const previous=btn('‹',()=>showSlide(activeSlide-1),'church-notice-arrow');previous.setAttribute('aria-label','Aviso anterior');
-   const next=btn('›',()=>showSlide(activeSlide+1),'church-notice-arrow');next.setAttribute('aria-label','Próximo aviso');
-   controls.append(previous,dots,next);carousel.append(track,controls);
-   if(notices.length<2)controls.hidden=true;
+   function pauseBriefly(){
+    paused=true;window.clearTimeout(resumeTimer);
+    resumeTimer=window.setTimeout(()=>{paused=false},4500);
+   }
+   track.addEventListener('scroll',()=>{
+    const width=track.clientWidth||1;
+    activeSlide=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/width)));
+    pauseBriefly();
+   },{passive:true});
+   track.addEventListener('wheel',event=>{
+    if(Math.abs(event.deltaY)>Math.abs(event.deltaX)&&track.scrollWidth>track.clientWidth){
+     event.preventDefault();track.scrollLeft+=event.deltaY;
+    }
+   },{passive:false});
+   carousel.append(track);
    carousel.addEventListener('mouseenter',()=>paused=true);carousel.addEventListener('mouseleave',()=>paused=false);
    carousel.addEventListener('focusin',()=>paused=true);carousel.addEventListener('focusout',e=>{if(!carousel.contains(e.relatedTarget))paused=false});
-   carousel.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0]?.clientX??null},{passive:true});
-   carousel.addEventListener('touchend',e=>{if(touchStartX===null)return;const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)showSlide(activeSlide+(delta<0?1:-1));touchStartX=null},{passive:true});
+   carousel.addEventListener('pointerdown',pauseBriefly,{passive:true});
    if(notices.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     youthHomeCarouselTimer=window.setInterval(()=>{if(!paused&&!document.hidden)showSlide(activeSlide+1)},6500);
    }
