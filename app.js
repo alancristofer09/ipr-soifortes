@@ -1934,7 +1934,7 @@ async function renderYouthCommunity(){
   card.append(el('strong','',poll.question));
   if(poll.description)card.append(el('p','muted community-poll-description',poll.description));
   const options=el('div','community-poll-options');
-  (poll.options||[]).forEach(option=>{
+  (poll.options||[]).slice().sort((a,b)=>Number(b.votes||0)-Number(a.votes||0)).forEach(option=>{
    const line=el('div','community-poll-option-row'),vote=btn((poll.my_vote===option.id?'✓ ':'')+option.label,async()=>{vote.disabled=true;try{await youthCall('vote_poll',{poll_id:poll.id,option_id:option.id});await renderYouthCommunity()}catch(e){alert(e.message);vote.disabled=false}},poll.my_vote===option.id?'primary small-button':'secondary small-button');
    line.append(vote);
    const count=el('span','community-poll-vote-count',String(Number(option.votes||0)));
