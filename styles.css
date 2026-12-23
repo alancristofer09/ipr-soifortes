@@ -3158,3 +3158,9 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .youth-community-new-badge{position:absolute;top:5px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--nav-bg,#fff);border-radius:99px;background:#e6ad4e;color:#34204e;font-size:9px;font-weight:900;line-height:1;box-shadow:0 2px 7px rgba(42,28,75,.22)}
 .youth-community-new-badge[hidden]{display:none}
 #youth-view [data-youth="community"].has-community-pending .nav-icon{filter:drop-shadow(0 0 4px rgba(230,173,78,.55))}
+
+/* v220 — badge só enquanto há voto pendente; atalho de avisos sempre acima da interface */
+.youth-community-new-badge[hidden]{display:none!important}
+.youth-notice-float{position:fixed!important;z-index:9999!important}
+.community-polls-section{scroll-margin-top:22px}
+.community-polls-section:has(.community-poll-card){margin:0 0 18px}
