@@ -4254,3 +4254,90 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 #youth-notice-float.is-peeking:not(.is-dragging){
  transition:width .32s ease,min-width .32s ease,max-width .32s ease,height .32s ease,min-height .32s ease,opacity .2s ease,box-shadow .25s ease!important;
 }
+
+
+/* v258 — dock ancorado pela borda, sem animação de translação */
+#youth-notice-float{
+ left:auto!important;
+ right:0!important;
+ transform:none!important;
+ animation:none!important;
+ transition:width .26s ease,min-width .26s ease,max-width .26s ease,box-shadow .22s ease!important;
+}
+#youth-notice-float[data-dock-side="left"]{left:0!important;right:auto!important}
+#youth-notice-float.is-peeking,
+#youth-notice-float.is-opening,
+#youth-notice-float.is-dragging{
+ transform:none!important;
+ animation:none!important;
+}
+#youth-notice-float.is-peeking{
+ right:0!important;
+ left:auto!important;
+ width:min(258px,calc(100vw - 24px))!important;
+}
+#youth-notice-float[data-dock-side="left"].is-peeking{left:0!important;right:auto!important}
+
+/* Enquetes: linguagem visual limpa, hierarquia editorial e seleção evidente */
+#youth-view .community-polls-section{
+ margin:20px 0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#youth-view .community-polls-section>h3{
+ margin:0 0 4px!important;color:#382747!important;font-size:16px!important;font-weight:850!important;
+}
+#youth-view .community-polls-section>h3:before{content:none!important}
+#youth-view .community-polls-section>p.muted{
+ margin:0 0 13px!important;color:#8b8291!important;font-size:11px!important;
+}
+#youth-view .community-poll-card{
+ margin:0 0 12px!important;padding:17px!important;
+ border:1px solid #e9e4eb!important;border-radius:17px!important;
+ background:#fff!important;box-shadow:0 5px 18px rgba(44,30,55,.055)!important;
+}
+#youth-view .community-poll-card>strong{
+ display:block;margin:0!important;color:#30223a!important;
+ font:800 14px/1.5 Manrope,sans-serif!important;letter-spacing:-.12px!important;
+}
+#youth-view .community-poll-description{
+ margin:5px 0 0!important;color:#817987!important;font-size:11px!important;line-height:1.5!important;
+}
+#youth-view .community-poll-options{
+ display:grid!important;gap:7px!important;margin-top:14px!important;
+}
+#youth-view .community-poll-option-row{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ min-height:47px!important;padding:5px 7px 5px 12px!important;
+ border:1px solid #e9e5ec!important;border-radius:12px!important;
+ background:#fff!important;transition:border-color .18s ease,background .18s ease!important;
+}
+#youth-view .community-poll-option-row:has(button.primary){
+ border-color:#c9b5d9!important;background:#f8f4fb!important;
+}
+#youth-view .community-poll-option-row button{
+ flex:1 1 auto!important;min-width:0!important;min-height:35px!important;
+ padding:7px 2px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#51465a!important;
+ text-align:left!important;font:650 12px/1.4 Manrope,sans-serif!important;
+ box-shadow:none!important;
+}
+#youth-view .community-poll-option-row button.primary{
+ background:transparent!important;color:#593779!important;font-weight:850!important;
+}
+#youth-view .community-poll-vote-count{
+ display:grid!important;place-items:center!important;flex:0 0 29px!important;
+ width:29px!important;height:29px!important;border-radius:9px!important;
+ background:#f0edf2!important;color:#665b6c!important;
+ font:800 11px/1 Manrope,sans-serif!important;
+}
+#youth-view .community-poll-option-row:has(button.primary) .community-poll-vote-count{
+ background:#e8ddf0!important;color:#593779!important;
+}
+#youth-view .community-voted-note{
+ display:block!important;margin:11px 0 0!important;padding:0!important;
+ background:transparent!important;color:#687e69!important;font-size:10px!important;
+}
+@media(max-width:520px){
+ #youth-view .community-poll-card{padding:14px!important;border-radius:15px!important}
+ #youth-view .community-poll-option-row{min-height:44px!important}
+}
