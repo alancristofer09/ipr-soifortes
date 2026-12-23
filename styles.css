@@ -3657,3 +3657,105 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-view .youth-explore-card{min-height:82px;padding:13px}
  #youth-view .youth-explore-icon{width:44px;height:44px;flex-basis:44px;border-radius:13px}
 }
+
+
+/* v247 — navegação inferior alinhada e identidade visual da página Explorar */
+#youth-view .youth-nav{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  justify-content:stretch;gap:8px;width:min(100%,820px);margin:22px auto 24px;
+  padding:8px;background:linear-gradient(135deg,#fff 0%,#fbf9fd 100%);
+  border:1px solid #ebe5f0;border-radius:18px;box-shadow:0 7px 24px rgba(48,31,69,.055);
+  overflow:visible;
+}
+#youth-view .youth-nav>.nav-tab{
+  width:100%;min-width:0;min-height:68px;flex:none;margin:0;padding:8px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;border-radius:13px;background:transparent;color:#777184;
+  transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease;
+}
+#youth-view .youth-nav>.nav-tab .nav-icon{
+  width:32px;height:30px;display:grid;place-items:center;border-radius:10px;
+  color:#8970a7;background:#f4f0f8;transition:all .18s ease;
+}
+#youth-view .youth-nav>.nav-tab .nav-icon svg{width:20px;height:20px}
+#youth-view .youth-nav>.nav-tab>span:last-child{font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap}
+#youth-view .youth-nav>.nav-tab:hover{background:#f8f5fb;color:#604582;transform:translateY(-1px)}
+#youth-view .youth-nav>.nav-tab.active{
+  background:linear-gradient(145deg,#f3edf9,#eee7f6);border-color:#e5d9ef;color:#604582;
+  box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(83,54,112,.07);
+}
+#youth-view .youth-nav>.nav-tab.active .nav-icon{background:#e4d8f1;color:#684994}
+#youth-view .youth-explore-page{max-width:1040px;margin:0 auto;padding:4px 0 28px}
+#youth-view .youth-explore-hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:224px;margin:0 0 27px;padding:24px 30px 22px;
+  border:1px solid #594274;border-radius:23px;color:#fff;
+  background:radial-gradient(ellipse at 86% 10%,rgba(204,171,111,.28),transparent 33%),
+    radial-gradient(ellipse at 10% 100%,rgba(132,103,171,.48),transparent 42%),
+    linear-gradient(118deg,#30213f 0%,#49335f 54%,#315c60 120%);
+  box-shadow:0 14px 34px rgba(47,31,65,.16);
+}
+#youth-view .youth-explore-hero-orbit{position:absolute;z-index:-1;width:260px;height:260px;right:-42px;top:-105px;border:1px solid rgba(255,255,255,.15);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.025)}
+#youth-view .youth-explore-brand{display:flex;align-items:center;gap:9px;margin-bottom:21px;color:#f3eafa;font-size:11px;letter-spacing:1.7px;font-weight:700}
+#youth-view .youth-explore-brand b{color:#e7c98c}
+#youth-view .youth-explore-brand-mark{width:27px;height:27px;display:grid;place-items:center;border:1px solid rgba(231,201,140,.55);border-radius:9px;color:#e7c98c;font-size:16px}
+#youth-view .youth-explore-kicker{color:#e7c98c;font-size:9px;letter-spacing:2.2px;font-weight:900}
+#youth-view .youth-explore-hero h2{margin:7px 0 7px;color:#fff;font:800 clamp(24px,4vw,34px)/1.12 Manrope,sans-serif;letter-spacing:-.7px}
+#youth-view .youth-explore-hero p{max-width:510px;margin:0;color:#e7deed;font-size:12px;line-height:1.65}
+#youth-view .youth-explore-hero-foot{display:block;margin-top:20px;color:#d6c39d;font-size:8px;font-weight:800;letter-spacing:2px}
+#youth-view .youth-explore-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 13px}
+#youth-view .youth-explore-section-title h3{margin:5px 0 0;color:#352647;font:800 19px Manrope,sans-serif}
+#youth-view .youth-explore-count{padding:6px 10px;border:1px solid #ebe4f1;border-radius:999px;background:#fff;color:#887b94;font-size:9px;font-weight:800;white-space:nowrap}
+#youth-view .youth-explore-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#youth-view .youth-explore-card{
+  position:relative;display:flex;align-items:center;gap:14px;min-width:0;min-height:112px;padding:17px;
+  border:1px solid #ebe5ef;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#fcfafd 100%);
+  box-shadow:0 5px 18px rgba(48,31,69,.045);text-align:left;color:#443451;cursor:pointer;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#youth-view .youth-explore-card:hover{transform:translateY(-3px);border-color:#d9c8e8;box-shadow:0 12px 25px rgba(48,31,69,.10)}
+#youth-view .youth-explore-card:focus-visible{outline:3px solid #c6a9e0;outline-offset:3px}
+#youth-view .youth-explore-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:16px;background:#f0eafa;color:#76549a;box-shadow:inset 0 1px 0 #fff}
+#youth-view .youth-explore-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#youth-view .explore-studies .youth-explore-icon{background:#eaf4f1;color:#367d79}
+#youth-view .explore-videos .youth-explore-icon{background:#fff0e8;color:#b66d48}
+#youth-view .explore-verses .youth-explore-icon{background:#fbf3df;color:#a47d32}
+#youth-view .explore-library .youth-explore-icon{background:#edf1fb;color:#6377a8}
+#youth-view .explore-contacts .youth-explore-icon{background:#f9edf2;color:#a65e7b}
+#youth-view .youth-explore-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+#youth-view .youth-explore-copy strong{font-size:14px;font-weight:850;color:#3e304b}
+#youth-view .youth-explore-copy small{font-size:11px;line-height:1.4;color:#777184}
+#youth-view .youth-explore-copy em{margin-top:3px;color:#9a83ad;font-size:8px;font-style:normal;font-weight:900;letter-spacing:1.15px}
+#youth-view .youth-explore-arrow{align-self:center;width:27px;height:27px;display:grid;place-items:center;border:1px solid #eee8f2;border-radius:50%;background:#fff;color:#9279a9;font-size:14px}
+#youth-view .youth-explore-note{display:flex;align-items:center;gap:12px;margin-top:18px;padding:13px 16px;border:1px solid #eee6f1;border-radius:15px;background:linear-gradient(100deg,#f7f2fa,#fffaf0)}
+#youth-view .youth-explore-note>span{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#eee4f5;color:#8665a5}
+#youth-view .youth-explore-note p{margin:0;color:#777184;font-size:10px;line-height:1.5}
+#youth-view .youth-explore-note strong{color:#514060;font-size:11px}
+@media(max-width:760px){
+ #youth-view{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ #youth-view .youth-nav{
+  position:fixed!important;z-index:100;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+  width:auto;max-width:none;margin:0!important;padding:7px 6px!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+  border:1px solid #e9e2ee;border-radius:19px;background:rgba(255,255,255,.96);
+  box-shadow:0 8px 30px rgba(37,25,52,.14);backdrop-filter:blur(18px);
+ }
+ #youth-view .youth-nav>.nav-tab{min-width:0;max-width:none;min-height:61px;height:61px;padding:5px 1px!important;gap:4px;border-radius:13px}
+ #youth-view .youth-nav>.nav-tab .nav-icon{width:29px;height:27px;border-radius:9px}
+ #youth-view .youth-nav>.nav-tab .nav-icon svg{width:19px;height:19px}
+ #youth-view .youth-nav>.nav-tab>span:last-child{font-size:9px!important;letter-spacing:-.15px}
+ #youth-view .youth-explore-page{padding-top:0}
+ #youth-view .youth-explore-hero{min-height:205px;margin-bottom:22px;padding:20px 19px 18px;border-radius:19px}
+ #youth-view .youth-explore-brand{margin-bottom:17px}
+ #youth-view .youth-explore-hero h2{font-size:26px}
+ #youth-view .youth-explore-hero p{font-size:11px;max-width:290px}
+ #youth-view .youth-explore-grid{grid-template-columns:1fr;gap:10px}
+ #youth-view .youth-explore-card{min-height:91px;padding:13px 14px;gap:12px;border-radius:16px}
+ #youth-view .youth-explore-icon{width:46px;height:46px;flex-basis:46px;border-radius:14px}
+ #youth-view .youth-explore-copy strong{font-size:13px}
+ #youth-view .youth-explore-copy small{font-size:10px}
+ #youth-view .youth-explore-copy em{font-size:7px}
+}
+@media(max-width:360px){
+ #youth-view .youth-nav{left:6px;right:6px;padding-left:3px!important;padding-right:3px!important}
+ #youth-view .youth-nav>.nav-tab>span:last-child{font-size:8px!important}
+}
