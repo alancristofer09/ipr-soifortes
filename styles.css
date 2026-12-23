@@ -2705,9 +2705,8 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 @media(max-width:600px){.admin-return-overview{top:12px;right:12px;min-width:106px;height:40px;padding:0 12px;border-radius:12px;font-size:12px}}
 
 
-/* Retorno à visão geral integrado ao cabeçalho do painel, não fixo na tela */
-.admin-return-overview{position:static;flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:122px;height:42px;margin-left:12px;padding:0 14px;border:1px solid #d9c4eb;border-radius:13px;background:linear-gradient(135deg,#fff 0%,#f0e5fa 100%);color:#573779;box-shadow:0 3px 0 rgba(69,43,97,.10),0 6px 16px rgba(45,30,67,.12);font:800 12px 'DM Sans',sans-serif;cursor:pointer}
-.admin-return-overview::before{content:'↩';font-size:20px;line-height:1}
-.admin-return-overview::after{content:'Visão geral';white-space:nowrap}
-.admin-return-overview:hover{transform:translateY(-1px)}
-@media(max-width:600px){.admin-return-overview{min-width:105px;height:38px;margin-left:6px;padding:0 10px;border-radius:11px;font-size:11px}}
+/* Retorno compacto à visão geral, à esquerda do cabeçalho e separado do botão Sair */
+.admin-return-overview{position:static;flex:0 0 34px;align-self:flex-start;display:flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;margin:4px 12px 0 0;padding:0;border:1px solid #d9c4eb;border-radius:11px;background:linear-gradient(135deg,#fff 0%,#f0e5fa 100%);color:#573779;box-shadow:0 2px 7px rgba(45,30,67,.10);font:800 21px/1 'DM Sans',sans-serif;cursor:pointer}
+.admin-return-overview::before,.admin-return-overview::after{content:none}
+.admin-return-overview:hover{transform:translateX(-2px);background:#f0e5fa}
+@media(max-width:600px){.admin-return-overview{flex-basis:31px;width:31px;min-width:31px;height:31px;margin:3px 8px 0 0;border-radius:10px;font-size:19px}}
