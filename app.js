@@ -378,13 +378,40 @@ async function loadGamificationSettings(){
  const {data,error}=await db.from('gamification_settings').select('activity_key,label,points,minimum_seconds,enabled').order('activity_key');
  if(error){box.textContent='Não foi possível carregar as regras: '+error.message;return}
  box.replaceChildren();
- (data||[]).forEach(rule=>{
-  const row=el('article','gamification-rule-row'),name=el('strong','',rule.label),pointsLabel=el('label','','Pontos'),points=el('input');points.type='number';points.min='0';points.max='1000';points.value=rule.points;
-  const secondsLabel=el('label','','Tempo mínimo (segundos)'),seconds=el('input');seconds.type='number';seconds.min='0';seconds.max='86400';seconds.value=rule.minimum_seconds;
-  const enabledLabel=el('label','gamification-enabled','Ativa'),enabled=el('input');enabled.type='checkbox';enabled.checked=rule.enabled;enabledLabel.prepend(enabled);
-  pointsLabel.append(points);secondsLabel.append(seconds);
-  const save=btn('Salvar regra',async()=>{const p=Number(points.value),s=Number(seconds.value);if(!Number.isInteger(p)||p<0||p>1000||!Number.isInteger(s)||s<0||s>86400)return alert('Informe pontos de 0 a 1000 e tempo de 0 a 86400 segundos.');save.disabled=true;try{const {error}=await db.from('gamification_settings').update({points:p,minimum_seconds:s,enabled:enabled.checked,updated_at:new Date().toISOString()}).eq('activity_key',rule.activity_key);if(error)throw error;save.textContent='Salvo';setTimeout(()=>{save.textContent='Salvar regra';save.disabled=false},1200)}catch(e){alert('Não foi possível salvar: '+e.message);save.disabled=false}},'secondary small-button');
-  row.append(name,pointsLabel,secondsLabel,enabledLabel,save);box.append(row)
+ if(!data?.length){box.append(el('p','helper-note','Nenhuma regra de pontuação cadastrada ainda.'));return}
+ data.forEach(rule=>{
+  const key=(rule.activity_key+' '+rule.label).toLowerCase();
+  const symbol=/presen|encontro|chamada/.test(key)?'✦':/devoc|oração|oracao/.test(key)?'♡':/leitura|bíblia|biblia/.test(key)?'▤':/reflex|estudo/.test(key)?'✎':/comun|mural|coment/.test(key)?'☷':'★';
+  const row=el('article','gamification-rule-row');
+  const head=el('div','gamification-rule-head'),mark=el('span','gamification-rule-icon',symbol),copy=el('div','gamification-rule-title');
+  const name=el('strong','',rule.label),hint=el('small','','Defina quanto vale esta atividade');
+  copy.append(name,hint);head.append(mark,copy);
+  const pointsField=el('label','gamification-field gamification-points-field','Pontos por atividade');
+  const points=el('input');points.type='number';points.min='0';points.max='1000';points.value=rule.points;points.inputMode='numeric';
+  const pointsSuffix=el('span','gamification-input-suffix','XP');pointsField.append(points,pointsSuffix);
+  const secondsField=el('label','gamification-field','Tempo mínimo');
+  const seconds=el('input');seconds.type='number';seconds.min='0';seconds.max='86400';seconds.value=rule.minimum_seconds;seconds.inputMode='numeric';
+  const secondsHint=el('small','gamification-field-hint','0 = sem tempo mínimo');secondsField.append(seconds,secondsHint);
+  const controls=el('div','gamification-rule-controls');
+  const enabledLabel=el('label','gamification-enabled');const enabled=el('input');enabled.type='checkbox';enabled.checked=rule.enabled;
+  const stateText=el('span','',rule.enabled?'Atividade ativa':'Pontuação pausada');enabledLabel.append(enabled,stateText);
+  const save=btn('Salvar alterações',async()=>{
+   const p=Number(points.value),s=Number(seconds.value);
+   if(!Number.isInteger(p)||p<0||p>1000||!Number.isInteger(s)||s<0||s>86400)return alert('Informe pontos de 0 a 1000 e tempo de 0 a 86400 segundos.');
+   save.disabled=true;save.textContent='Salvando…';
+   try{
+    const {error}=await db.from('gamification_settings').update({points:p,minimum_seconds:s,enabled:enabled.checked,updated_at:new Date().toISOString()}).eq('activity_key',rule.activity_key);
+    if(error)throw error;
+    rule.points=p;rule.minimum_seconds=s;rule.enabled=enabled.checked;
+    row.classList.toggle('is-disabled',!enabled.checked);
+    stateText.textContent=enabled.checked?'Atividade ativa':'Pontuação pausada';
+    save.textContent='✓ Salvo';setTimeout(()=>{save.textContent='Salvar alterações';save.disabled=false},1400);
+   }catch(e){alert('Não foi possível salvar: '+e.message);save.textContent='Tentar novamente';save.disabled=false}
+  },'secondary small-button');
+  enabled.addEventListener('change',()=>{stateText.textContent=enabled.checked?'Atividade ativa':'Pontuação pausada';row.classList.toggle('is-disabled',!enabled.checked)});
+  controls.append(enabledLabel,save);
+  row.classList.toggle('is-disabled',!rule.enabled);
+  row.append(head,pointsField,secondsField,controls);box.append(row);
  });
 }
 async function loadDailyContentSettings(){
