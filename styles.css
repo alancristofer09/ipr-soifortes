@@ -3541,3 +3541,26 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 }
 #youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-thumb[hidden]{display:none!important}
 #youth-notice-float.is-peeking:not(.is-details-open) .youth-notice-float-count{z-index:3!important}
+
+
+/* v2.43 — estabiliza a posição do atalho flutuante durante abrir/fechar */
+#youth-notice-float.youth-notice-float{
+  position:fixed!important;
+  transition:width .35s ease,min-width .35s ease,max-width .35s ease,
+    height .35s ease,min-height .35s ease,box-shadow .3s ease,
+    border-radius .25s ease,background-color .25s ease!important;
+  will-change:width,height;
+}
+#youth-notice-float.is-peeking{
+  transform-origin:left center!important;
+}
+#youth-notice-float[data-dock-side="right"].is-peeking{
+  transform-origin:right center!important;
+}
+#youth-notice-float.is-dragging{
+  transition:none!important;
+  will-change:left,top,transform;
+}
+@media(prefers-reduced-motion:reduce){
+  #youth-notice-float.youth-notice-float{transition:none!important}
+}
