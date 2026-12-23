@@ -1845,7 +1845,6 @@ async function youthSection(name){
    notices.forEach((notice,index)=>{
     const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
     const slide=el('article','church-notice-slide'+(!ack.viewed_at?' is-unread':'')+(notice.priority==='urgent'?' is-urgent':''));
-    slide.hidden=index!==0;
     const visual=el('div','church-notice-visual'+(notice.media_url?' has-media':''));
     if(notice.media_url){
      if(notice.media_type==='video'){
