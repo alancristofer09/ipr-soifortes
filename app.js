@@ -1353,11 +1353,19 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    dock.classList.add('is-peeking');
    window.clearTimeout(dock._peekTimer);
    dock._peekTimer=window.setTimeout(()=>{
-    dock.classList.remove('is-peeking','opens-left','opens-right');
+    dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open');
     dock.style.setProperty('left',(dock.dataset.dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
     dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,baseTop))+'px','important');
    },duration);
   };
+  document.addEventListener('pointerdown',event=>{
+   if(!dock.isConnected||!dock.classList.contains('is-peeking')||dock.contains(event.target))return;
+   window.clearTimeout(dock._peekTimer);
+   const side=dock.dataset.dockSide||'right',top=dock.getBoundingClientRect().top;
+   dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open');
+   dock.style.setProperty('left',(side==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+   dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,top))+'px','important');
+  },true);
   dock.addEventListener('click',async event=>{
    if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
    event.preventDefault();
@@ -1428,7 +1436,7 @@ async function showYouth(){
  $('login-view').hidden=true;$('dashboard-view').hidden=true;$('youth-view').hidden=false;$('youth-name').textContent=state.youth.display_name;$('youth-logout').textContent=state.adminParticipantMode?'Voltar à administração':'Sair';
  // Cria o atalho imediatamente, antes de qualquer chamada de rede ou renderização da página inicial.
  renderYouthNoticeFloat([],[]);
- const d=await youthCall('profile');state.youthProfile=d.profile;await syncYouthPushState();await youthSection('home');try{const initialNotices=await youthCall('announcements');renderYouthNoticeFloat(initialNotices.announcements||[],initialNotices.acknowledgements||[])}catch(error){console.warn('Não foi possível carregar o atalho de avisos',error)}startYouthNoticeMonitor();
+ const d=await youthCall('profile');state.youthProfile=d.profile;await syncYouthPushState();await youthSection('home');try{const initialNotices=await youthCall('announcements');renderYouthNoticeFloat(initialNotices.announcements||[],initialNotices.acknowledgements||[],true)}catch(error){console.warn('Não foi possível carregar o atalho de avisos',error)}startYouthNoticeMonitor();
  const reminderId=new URLSearchParams(location.search).get('announcement_reminder');if(reminderId){history.replaceState(null,'',location.pathname);try{const announcementData=await youthCall('announcements'),reminder=(announcementData.announcements||[]).find(x=>x.id===reminderId);if(reminder){const ack=(announcementData.acknowledgements||[]).find(x=>x.announcement_id===reminder.id);if(ack){reminder.viewed_at=ack.viewed_at;reminder.acknowledged_at=ack.acknowledged_at;reminder.attendance_response=ack.attendance_response||null}await youthSection('announcements');openAnnouncementDetails(reminder)}}catch(e){console.warn('Não foi possível abrir o aviso do lembrete',e)}}
  const announcementId=new URLSearchParams(location.search).get('announcement');if(announcementId){history.replaceState(null,'',location.pathname);try{const announcementData=await youthCall('announcements'),announcement=(announcementData.announcements||[]).find(x=>x.id===announcementId);if(announcement){const ack=(announcementData.acknowledgements||[]).find(x=>x.announcement_id===announcement.id);if(ack){announcement.viewed_at=ack.viewed_at;announcement.acknowledged_at=ack.acknowledged_at;announcement.attendance_response=ack.attendance_response||null}await youthSection('announcements');openAnnouncementDetails(announcement)}}catch(e){console.warn('Não foi possível abrir o aviso da notificação',e)}}
  const dailyId=new URLSearchParams(location.search).get('daily_content');
