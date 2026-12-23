@@ -1803,6 +1803,7 @@ function renderDevotionalDice(host){
 }
 
 async function renderYouthCommunity(){
+ document.querySelectorAll('.community-tools-fab').forEach(node=>node.remove());
  const box=$('youth-community-content');box.replaceChildren();
  let data;
  try{data=await youthCall('community');updateYouthCommunityBadge(data)}catch(error){
@@ -1879,8 +1880,8 @@ async function renderYouthCommunity(){
   const report=btn('⋯',async()=>{if(!confirm('Deseja denunciar esta publicação à liderança?'))return;try{await youthCall('community_report',{post_id:post.id,reason:'other',details:'Denúncia enviada pelo mural.'});report.textContent='Enviado';report.disabled=true;alert('Obrigado. A liderança poderá revisar esta publicação.')}catch(e){alert(e.message)}},'secondary small-button community-report');
   report.setAttribute('aria-label','Mais opções da publicação');
   top.append(avatar,identity,report);card.append(top);
-  if(post.image_url){const media=el('div','community-post-media'),photo=el('img','community-post-image');photo.src=post.image_url;photo.alt='Foto compartilhada por '+(post.name||'participante');photo.loading='lazy';media.append(photo);card.append(media)}
   if(post.caption){const captionText=el('p','community-post-caption',post.caption);card.append(captionText)}
+  if(post.image_url){const media=el('div','community-post-media'),photo=el('img','community-post-image');photo.src=post.image_url;photo.alt='Foto compartilhada por '+(post.name||'participante');photo.loading='lazy';media.append(photo);card.append(media)}
   const actions=el('div','community-post-actions');
   const like=btn((post.liked_by_me?'♥':'♡')+' Curtir · '+(post.likes_count||0),async()=>{like.disabled=true;try{await youthCall('community_like',{post_id:post.id,liked:!post.liked_by_me});await renderYouthCommunity()}catch(e){alert(e.message);like.disabled=false}},post.liked_by_me?'community-action is-liked':'community-action');like.title=post.liked_by_me?'Descurtir':'Curtir';
   const commentsButton=btn('▤ Comentar · '+(post.comments_count||0),async()=>{commentsButton.disabled=true;try{if(!conversation.hidden){conversation.hidden=true;commentsButton.classList.remove('is-active');commentsButton.textContent='▤ Comentar · '+(post.comments_count||0);return}const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});if(!full.comments?.length)conversation.append(el('p','muted community-no-comments','Seja o primeiro a comentar este momento.'));conversation.append(commentTools,commentForm);conversation.hidden=false;commentsButton.classList.add('is-active');commentsButton.textContent='▤ Fechar comentários · '+(post.comments_count||0);commentInput.focus()}catch(e){alert(e.message)}finally{commentsButton.disabled=false}},'community-action community-comment-trigger');commentsButton.title='Comentar';
@@ -1907,7 +1908,8 @@ async function renderYouthCommunity(){
  const extrasShortcut=btn('✦  Estudos e devocionais',()=>showCommunityView('extras'),'community-tools-fab-item');communityToolsMenu.append(extrasShortcut);
  const communityToolsToggle=btn('＋',()=>{communityToolsMenu.hidden=!communityToolsMenu.hidden;communityToolsToggle.setAttribute('aria-expanded',String(!communityToolsMenu.hidden))},'community-tools-fab-toggle');communityToolsToggle.type='button';communityToolsToggle.setAttribute('aria-label','Abrir opções da comunidade');communityToolsToggle.setAttribute('aria-expanded','false');
  communityTools.append(communityToolsMenu,communityToolsToggle);
- box.append(muralView,createView,extrasView,communityTools);
+ box.append(muralView,createView,extrasView);
+ document.body.append(communityTools);
  
 
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
@@ -1950,6 +1952,7 @@ function renderReadingLibrary(box,arr){
  if(!arr.length)box.append(el('p','empty-state','Sua biblioteca está vazia. Abra um estudo ou devocional e use Favoritar ou Ler depois para guardá-lo aqui.'));
 }
 async function youthSection(name){
+ document.body.classList.toggle('community-tools-active',name==='community');
  if(name==='explore'){
   $('youth-view').classList.remove('youth-home-active');
   document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-explore');
