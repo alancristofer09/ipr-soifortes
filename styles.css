@@ -4115,3 +4115,88 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-view .community-polls-section{padding:16px!important}
  #youth-view .community-poll-option-row button{min-height:39px!important;padding:9px 11px!important}
 }
+
+
+/* v254 — publicações do mural com hierarquia de feed social */
+#youth-view .community-post{
+ overflow:hidden!important;
+ padding:0!important;
+ border:1px solid #e8e0ed!important;
+ border-radius:19px!important;
+ background:#fff!important;
+ box-shadow:0 8px 24px rgba(55,35,73,.065)!important;
+}
+#youth-view .community-post-top{
+ display:flex!important;
+ align-items:center!important;
+ gap:11px!important;
+ padding:15px 16px 12px!important;
+}
+#youth-view .community-post-avatar{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 42px!important;
+ width:42px!important;height:42px!important;
+ border:2px solid #fff!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#f4eafa,#ddc9ec)!important;
+ color:#593879!important;
+ font:850 16px Manrope,sans-serif!important;
+ box-shadow:0 0 0 1px #e9ddef,0 3px 9px rgba(63,39,83,.08)!important;
+}
+#youth-view .community-post-identity{
+ display:flex!important;flex:1 1 auto!important;min-width:0!important;
+ flex-direction:column!important;gap:3px!important;
+}
+#youth-view .community-post-identity strong{
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ color:#39234f!important;font:850 13px/1.25 Manrope,sans-serif!important;
+}
+#youth-view .community-post-identity .community-post-date{
+ color:#93879a!important;font:600 10px/1.35 Manrope,sans-serif!important;
+}
+#youth-view .community-report{
+ flex:0 0 34px!important;width:34px!important;min-width:34px!important;
+ height:34px!important;min-height:34px!important;padding:0!important;
+ border:0!important;border-radius:10px!important;background:#f8f5fa!important;
+ color:#82758c!important;font-size:19px!important;
+}
+#youth-view .community-post-media{
+ width:100%!important;margin:0!important;overflow:hidden!important;
+ background:#f5f1f7!important;
+}
+#youth-view .community-post-image{
+ display:block!important;width:100%!important;max-width:100%!important;
+ max-height:620px!important;height:auto!important;object-fit:contain!important;
+ margin:0!important;border-radius:0!important;background:#f5f1f7!important;
+}
+#youth-view .community-post-caption{
+ margin:0!important;padding:13px 17px 14px!important;
+ color:#51445d!important;font:500 13px/1.7 Manrope,sans-serif!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+#youth-view .community-post-caption:empty{display:none!important}
+#youth-view .community-post-actions{
+ margin:0!important;padding:10px 14px 11px!important;
+ border-top:1px solid #f0eaf3!important;
+ background:linear-gradient(180deg,#fff,#fdfbfe)!important;
+}
+#youth-view .community-post-actions .community-action{
+ min-height:36px!important;border-radius:11px!important;
+}
+#youth-view .community-post-actions .community-share{
+ margin-left:auto!important;
+}
+#youth-view .community-conversation{
+ margin:0 13px 13px!important;
+}
+@media(max-width:520px){
+ #youth-view .community-post{border-radius:16px!important}
+ #youth-view .community-post-top{padding:13px 13px 11px!important;gap:10px!important}
+ #youth-view .community-post-avatar{flex-basis:39px!important;width:39px!important;height:39px!important;border-radius:13px!important}
+ #youth-view .community-post-identity strong{font-size:12px!important}
+ #youth-view .community-post-identity .community-post-date{font-size:9px!important}
+ #youth-view .community-post-image{max-height:520px!important}
+ #youth-view .community-post-caption{padding:11px 14px 12px!important;font-size:12px!important}
+ #youth-view .community-post-actions{padding:9px 11px 10px!important}
+}
