@@ -1401,23 +1401,37 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  const ackMap=new Map((acknowledgements||[]).map(item=>[item.announcement_id,item]));
  const unread=active.filter(item=>!ackMap.get(item.id)?.viewed_at);
  const urgent=unread.some(item=>item.priority==='urgent');
- const latest=unread[0]||active[0];
+ const previewItems=unread.length?unread:active;
+ if(!Number.isInteger(dock._noticePreviewIndex))dock._noticePreviewIndex=0;
+ dock._noticePreviewIndex=previewItems.length?dock._noticePreviewIndex%previewItems.length:0;
  const count=dock.querySelector('.youth-notice-float-count'),preview=dock.querySelector('.youth-notice-float-preview'),heading=dock.querySelector('.youth-notice-float-copy strong');
  const card=dock.querySelector('.youth-notice-float-card'),thumb=dock.querySelector('.youth-notice-float-thumb'),cardTitle=dock.querySelector('.youth-notice-float-card-title'),cardBody=dock.querySelector('.youth-notice-float-card-body');
+ const paintPreview=item=>{
+  preview.textContent=item?(item.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
+  cardTitle.textContent=item?.title||'Avisos da igreja';
+  cardBody.textContent=item?cleanContentText(item.body||'Confira os detalhes deste comunicado.'):'Fique por dentro das novidades';
+  if(item?.media_url&&item.media_type==='image'){thumb.src=item.media_url;thumb.hidden=false;card.classList.add('has-image')}else{thumb.removeAttribute('src');thumb.hidden=true;card.classList.remove('has-image')}
+ };
+ paintPreview(previewItems[dock._noticePreviewIndex]);
+ dock._rotateNoticePreview=()=>{
+  const items=dock._noticePreviewItems||[];
+  if(items.length<2)return;
+  dock._noticePreviewIndex=((dock._noticePreviewIndex||0)+1)%items.length;
+  paintPreview(items[dock._noticePreviewIndex]);
+ };
+ dock._noticePreviewItems=previewItems;
  count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);
  heading.textContent=urgent?'Aviso importante':unread.length?unread.length+' aviso(s) novo(s)':'Avisos da igreja';
- preview.textContent=latest?(latest.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
- cardTitle.textContent=latest?.title||'Avisos da igreja';
- cardBody.textContent=latest?cleanContentText(latest.body||'Confira os detalhes deste comunicado.'):'Fique por dentro das novidades';
- if(latest?.media_url&&latest.media_type==='image'){thumb.src=latest.media_url;thumb.hidden=false;card.classList.add('has-image')}else{thumb.removeAttribute('src');thumb.hidden=true;card.classList.remove('has-image')}
  dock.dataset.hasActive=active.length?'1':'0';
  dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
  dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos. Arraste para mover.':'Abrir avisos. Arraste para mover.');
- if(animate&&active.length)dock._showAutoPeek?.();
+ if(animate&&active.length)dock._showAutoPeek?.(8500);
  if(!dock._idlePeekTimer){dock._idlePeekTimer=window.setInterval(()=>{
   if(!dock.isConnected||dock.dataset.hasActive!=='1'||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden||dock.classList.contains('is-dragging')||dock.classList.contains('is-manually-open'))return;
-  dock._showAutoPeek?.();
- },19000)}
+  dock._rotateNoticePreview?.();
+  dock._showAutoPeek?.(8500);
+ },30000)}
+
 }
 function showYouthNoticeToast(notice){
  const old=document.getElementById('youth-live-notice-toast');if(old)old.remove();
