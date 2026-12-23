@@ -3164,3 +3164,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .youth-notice-float{position:fixed!important;z-index:9999!important}
 .community-polls-section{scroll-margin-top:22px}
 .community-polls-section:has(.community-poll-card){margin:0 0 18px}
+
+/* v221 — Avisos sai da barra inferior e passa a ser o botão flutuante principal */
+#youth-view .youth-nav-notices{display:none!important}
+.youth-notice-float{right:16px!important;top:48%!important;width:112px!important;min-height:52px!important;padding:9px 12px!important;flex-direction:row!important;justify-content:flex-start!important;gap:9px!important;border-radius:17px!important;z-index:9999!important}
+.youth-notice-float-icon{flex:0 0 29px!important}
+.youth-notice-float-copy{display:block!important;flex:1!important;min-width:0!important}
+.youth-notice-float-copy strong{font-size:12px!important}
+.youth-notice-float-copy small{display:none!important}
+.youth-notice-float.is-peeking{width:min(226px,calc(100vw - 28px))!important;min-height:62px!important}
+.youth-notice-float.is-peeking .youth-notice-float-copy small{display:block!important}
+@media(max-width:560px){.youth-notice-float{right:10px!important;top:46%!important;width:104px!important;min-height:48px!important;padding:8px 10px!important}}
