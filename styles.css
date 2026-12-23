@@ -3759,3 +3759,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-view .youth-nav{left:6px;right:6px;padding-left:3px!important;padding-right:3px!important}
  #youth-view .youth-nav>.nav-tab>span:last-child{font-size:8px!important}
 }
+
+
+/* v248 — reforça a leitura do título principal de Explorar */
+#youth-view #youth-explore .youth-explore-hero h2{
+  position:relative!important;z-index:2!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  opacity:1!important;visibility:visible!important;
+  font-weight:900!important;
+  text-shadow:0 2px 3px rgba(17,10,28,.48),0 0 18px rgba(255,255,255,.13)!important;
+  letter-spacing:-.8px!important;
+}
