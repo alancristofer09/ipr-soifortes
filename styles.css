@@ -4415,3 +4415,46 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
  #youth-view .community-poll-option-row{min-height:39px!important}
  #youth-view .community-poll-option-row button{min-height:29px!important;height:29px!important;padding:5px 9px!important;font-size:11px!important}
 }
+
+
+/* v260 — linhas de votação compactas e bem separadas */
+#youth-view .community-poll-options{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ margin-top:12px!important;border-top:1px solid #eee8f0!important;
+}
+#youth-view .community-poll-option-row{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;width:100%!important;min-height:0!important;
+ padding:7px 2px!important;border:0!important;border-bottom:1px solid #eee8f0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#youth-view .community-poll-option-row:last-child{border-bottom:0!important}
+#youth-view .community-poll-option-row button{
+ display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex:0 1 auto!important;flex-grow:0!important;width:auto!important;
+ min-width:0!important;max-width:calc(100% - 42px)!important;
+ min-height:27px!important;height:auto!important;margin:0!important;
+ padding:4px 9px!important;border:0!important;border-radius:7px!important;
+ background:transparent!important;color:#51465a!important;
+ font:650 11.5px/1.35 Manrope,sans-serif!important;text-align:left!important;
+ white-space:normal!important;box-shadow:none!important;
+}
+#youth-view .community-poll-option-row button.primary{
+ background:#f1eaf6!important;color:#593779!important;font-weight:850!important;
+}
+#youth-view .community-poll-option-row:has(button.primary){
+ border-color:#eee8f0!important;background:#fbf9fc!important;
+}
+#youth-view .community-poll-vote-count{
+ display:grid!important;place-items:center!important;flex:0 0 25px!important;
+ width:25px!important;height:25px!important;margin-left:auto!important;
+ border-radius:8px!important;background:#f1eef3!important;color:#6b6071!important;
+ font:800 10px/1 Manrope,sans-serif!important;
+}
+#youth-view .community-poll-option-row:has(button.primary) .community-poll-vote-count{
+ background:#e9def1!important;color:#593779!important;
+}
+@media(max-width:520px){
+ #youth-view .community-poll-option-row{padding:6px 1px!important}
+ #youth-view .community-poll-option-row button{min-height:26px!important;padding:4px 8px!important;font-size:11px!important}
+}
