@@ -4503,7 +4503,7 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 
 /* v264 — acréscimos ao mural: ampliar fotos e refinar a área de conversa */
 #youth-view .community-photo-zoomable{position:relative!important;cursor:zoom-in!important;outline-offset:-3px!important}
-#youth-view .community-photo-zoomable:after{content:"⌕  Ampliar foto";position:absolute;right:12px;bottom:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba( forty,27,50,.72);background:rgba(48,35,56,.72);color:#fff;font:700 10px/1 Manrope,sans-serif;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+#youth-view .community-photo-zoomable:after{content:"⌕  Ampliar foto";position:absolute;right:12px;bottom:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(48,35,56,.72);color:#fff;font:700 10px/1 Manrope,sans-serif;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
 #youth-view .community-photo-zoomable:hover:after,#youth-view .community-photo-zoomable:focus-visible:after{opacity:1;transform:translateY(0)}
 .community-photo-lightbox{position:fixed!important;inset:0!important;z-index:2200!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(24,17,30,.92)!important;backdrop-filter:blur(8px)!important}
 .community-photo-lightbox-stage{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
