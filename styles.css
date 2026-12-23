@@ -2689,3 +2689,10 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .admin-back-overview .admin-fab-chevron{display:none}
 .admin-fab-main-icon{width:23px;height:23px;font-size:13px}
 @media(max-width:600px){.admin-back-overview{width:35px;min-width:35px;height:35px;min-height:35px;padding:0}}
+
+/* Estrela de navegação e retorno à visão geral em controles separados */
+.admin-fab-star{width:42px;min-width:42px;height:42px;min-height:42px;border:1px solid #d7b65d;background:linear-gradient(145deg,#fff4c9,#e7bd50 58%,#c99427);color:#553a0a;box-shadow:0 5px 0 rgba(126,87,18,.16),0 10px 25px rgba(110,75,15,.28)}
+.admin-fab-star .admin-fab-main-icon{width:27px;height:27px;background:transparent;color:#67430a;font-size:22px}
+.admin-return-overview{pointer-events:auto;display:grid;place-items:center;width:36px;height:36px;border:1px solid #d9c9ec;border-radius:50%;background:#fff;color:#654583;box-shadow:0 5px 15px rgba(45,30,67,.16);font-size:19px;font-weight:800;cursor:pointer}
+.admin-return-overview[hidden]{display:none!important}
+@media(max-width:600px){.admin-fab-star{width:39px;min-width:39px;height:39px;min-height:39px}.admin-return-overview{width:33px;height:33px}}
