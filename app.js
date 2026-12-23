@@ -1369,7 +1369,7 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
   dock.addEventListener('click',async event=>{
    if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
    event.preventDefault();
-   if(!dock.classList.contains('is-peeking')){showAutoPeek(6500,true);return;}
+   if(!dock.classList.contains('is-peeking')){showAutoPeek(6500,true);dock.classList.add('is-details-open');return;}
    if(!dock.classList.contains('is-details-open')){
     window.clearTimeout(dock._peekTimer);
     dock.classList.add('is-details-open','is-manually-open');
