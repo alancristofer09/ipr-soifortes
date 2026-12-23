@@ -1302,6 +1302,7 @@ async function pollYouthAnnouncements(){
   if(fresh.length){
    fresh.sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
    showYouthNoticeToast(fresh[0]);
+   if($('youth-home')&&!$('youth-home').hidden)await youthSection('home');
    const hub=document.querySelector('#youth-home-announcements .youth-notice-hub');
    if(hub){const count=Number(hub.dataset.unread||0)+fresh.length;hub.dataset.unread=String(count);const badge=hub.querySelector('.youth-notice-hub-count');if(badge)badge.textContent=count+' NOVO'+(count===1?'':'S');}
   }
