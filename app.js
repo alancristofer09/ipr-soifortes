@@ -1934,12 +1934,18 @@ async function renderYouthCommunity(){
   card.append(el('strong','',poll.question));
   if(poll.description)card.append(el('p','muted community-poll-description',poll.description));
   const options=el('div','community-poll-options');
-  (poll.options||[]).slice().sort((a,b)=>Number(b.votes||0)-Number(a.votes||0)).forEach(option=>{
-   const line=el('div','community-poll-option-row'),vote=btn((poll.my_vote===option.id?'✓ ':'')+option.label,async()=>{vote.disabled=true;try{await youthCall('vote_poll',{poll_id:poll.id,option_id:option.id});await renderYouthCommunity()}catch(e){alert(e.message);vote.disabled=false}},poll.my_vote===option.id?'primary small-button':'secondary small-button');
-   line.append(vote);
-   const count=el('span','community-poll-vote-count',String(Number(option.votes||0)));
-   count.setAttribute('aria-label',String(Number(option.votes||0))+' votos');
-   line.append(count);
+  const sortedOptions=(poll.options||[]).slice().sort((a,b)=>Number(b.votes||0)-Number(a.votes||0));
+  const totalVotes=sortedOptions.reduce((sum,option)=>sum+Number(option.votes||0),0);
+  sortedOptions.forEach((option,index)=>{
+   const votes=Number(option.votes||0),percent=totalVotes?Math.round(votes/totalVotes*100):0;
+   const line=el('div','community-poll-option-row'+(index===0&&votes>0?' is-leading':'')+(poll.my_vote===option.id?' is-selected':''));
+   const vote=btn((poll.my_vote===option.id?'✓ ':'')+option.label,async()=>{vote.disabled=true;try{await youthCall('vote_poll',{poll_id:poll.id,option_id:option.id});await renderYouthCommunity()}catch(e){alert(e.message);vote.disabled=false}},'community-poll-option-vote');
+   vote.setAttribute('aria-label','Votar em '+option.label);
+   const result=el('div','community-poll-result');
+   const meter=el('span','community-poll-result-fill');meter.style.width=percent+'%';result.append(meter);
+   const meta=el('div','community-poll-option-meta');
+   meta.append(el('span','community-poll-vote-count',String(votes)),el('span','community-poll-percent',percent+'%'));
+   line.append(vote,meta,result);
    options.append(line);
   });
   card.append(options);if(poll.my_vote)card.append(el('small','community-voted-note','Seu voto foi registrado. Você pode alterá-lo enquanto a enquete estiver aberta.'));
