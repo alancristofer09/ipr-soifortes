@@ -223,9 +223,13 @@ async function loadCommunityAdmin(){
  const [{data:polls,error:pollError},{data:questions,error:questionError},{data:votes,error:voteError}]=await Promise.all([
   db.from('youth_polls').select('id,question,description,active,closes_at,created_at,youth_poll_options(id,label,position)').order('created_at',{ascending:false}).limit(40),
   db.from('youth_questions').select('id,category,message,status,response,created_at,replied_at,participants!inner(display_name)').order('created_at',{ascending:false}).limit(100),
-  db.from('youth_poll_votes').select('poll_id,option_id')
+  db.from('youth_poll_votes').select('poll_id,option_id,participant_id')
  ]);
  if(pollError||questionError||voteError){pollsBox.textContent='Não foi possível carregar a comunidade: '+(pollError||questionError||voteError).message;return}
+ const voterIds=[...new Set((votes||[]).map(v=>v.participant_id).filter(Boolean))];
+ let voterProfiles=[];
+ if(voterIds.length){const {data,error}=await db.from('participants').select('id,display_name').in('id',voterIds);if(error){pollsBox.textContent='Não foi possível identificar os votos: '+error.message;return}voterProfiles=data||[]}
+ const voterNames=new Map(voterProfiles.map(person=>[person.id,person.display_name||'Participante']));
  reviewPending+=(questions||[]).filter(q=>q.status==='open'||q.status==='in_progress').length;
  pollsBox.replaceChildren();
  if(!polls?.length)pollsBox.append(el('p','empty-state','Nenhuma enquete cadastrada.'));
@@ -234,7 +238,12 @@ async function loadCommunityAdmin(){
   const actions=el('div','session-actions'),toggle=btn(poll.active?'Encerrar':'Publicar',async()=>{const {error}=await db.from('youth_polls').update({active:!poll.active}).eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
   const remove=btn('Excluir',async()=>{if(!confirm('Excluir esta enquete e os votos?'))return;const {error}=await db.from('youth_polls').delete().eq('id',poll.id);if(error)alert(error.message);else loadCommunityAdmin()},'secondary small-button');
   actions.append(toggle,remove);card.append(heading,meta);
-  (poll.youth_poll_options||[]).sort((a,b)=>a.position-b.position).forEach(option=>{const total=(votes||[]).filter(v=>v.option_id===option.id).length;card.append(el('p','community-poll-option',option.label+' · '+total+' voto(s)'))});
+  (poll.youth_poll_options||[]).sort((a,b)=>a.position-b.position).forEach(option=>{
+   const optionVotes=(votes||[]).filter(v=>v.option_id===option.id),total=optionVotes.length;
+   card.append(el('p','community-poll-option',option.label+' · '+total+' voto(s)'));
+   const names=optionVotes.map(v=>voterNames.get(v.participant_id)).filter(Boolean);
+   if(names.length){const voters=el('small','community-poll-admin-voters','Quem votou: '+names.join(', '));card.append(voters)}
+  });
   card.append(actions);pollsBox.append(card);
  }
  questionsBox.replaceChildren();
@@ -1915,12 +1924,16 @@ async function renderYouthCommunity(){
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
  if(!data.polls?.length)pollSection.append(el('p','empty-state','Não há enquetes abertas no momento.'));
  (data.polls||[]).forEach(poll=>{
-  const card=el('article','community-poll-card');card.append(el('strong','',poll.question));if(poll.description)card.append(el('p','muted',poll.description));
+  const card=el('article','community-poll-card');
+  card.append(el('span','community-poll-kicker','✦  ENQUETE'),el('strong','',poll.question));
+  if(poll.description)card.append(el('p','muted community-poll-description',poll.description));
   const options=el('div','community-poll-options');
   (poll.options||[]).forEach(option=>{
    const line=el('div','community-poll-option-row'),vote=btn((poll.my_vote===option.id?'✓ ':'')+option.label,async()=>{vote.disabled=true;try{await youthCall('vote_poll',{poll_id:poll.id,option_id:option.id});await renderYouthCommunity()}catch(e){alert(e.message);vote.disabled=false}},poll.my_vote===option.id?'primary small-button':'secondary small-button');
    line.append(vote);
-   if(Number(option.votes||0)>0){const names=(option.voter_names||[]).map(n=>String(n).trim().split(/\\s+/)[0]).filter(Boolean),shown=names.slice(0,3).join(', '),extra=names.length>3?' +'+(names.length-3):'';line.append(el('small','community-poll-voters',(option.votes||0)+' '+(option.votes===1?'voto':'votos')+(shown?' · '+shown+extra:'')))}
+   const count=el('span','community-poll-vote-count',String(Number(option.votes||0)));
+   count.setAttribute('aria-label',String(Number(option.votes||0))+' votos');
+   line.append(count);
    options.append(line);
   });
   card.append(options);if(poll.my_vote)card.append(el('small','community-voted-note','Seu voto foi registrado. Você pode alterá-lo enquanto a enquete estiver aberta.'));
