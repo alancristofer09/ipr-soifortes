@@ -1751,6 +1751,7 @@ function renderReadingLibrary(box,arr){
  if(!arr.length)box.append(el('p','empty-state','Sua biblioteca está vazia. Abra um estudo ou devocional e use Favoritar ou Ler depois para guardá-lo aqui.'));
 }
 async function youthSection(name){
+ $('youth-view').classList.toggle('youth-home-active',name==='home');
  if(name==='movement'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-movement');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderMovement();return}
  if(name==='community'){document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-community');document.querySelectorAll('[data-youth]').forEach(b=>b.classList.toggle('active',b.dataset.youth===name));await renderYouthCommunity();return}
  document.querySelectorAll('.youth-section').forEach(s=>s.hidden=s.id!=='youth-'+name);
