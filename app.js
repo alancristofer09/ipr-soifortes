@@ -1286,8 +1286,8 @@ $('participant-login-form').addEventListener('submit',async e=>{e.preventDefault
 async function youthCall(action,payload={}){const {data,error}=await db.functions.invoke('participant-portal',{body:{session_token:state.youthToken,admin_mode:state.adminParticipantMode,action,...payload}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Não foi possível carregar.');return data}
 function showYouthNoticeToast(notice){
  const old=document.getElementById('youth-live-notice-toast');if(old)old.remove();
- const toast=el('section','youth-live-notice-toast');toast.id='youth-live-notice-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
- const icon=el('span','youth-live-notice-icon',notice.priority==='urgent'?'⚠':'🔔');
+ const toast=el('section','youth-live-notice-toast'+(notice.priority==='urgent'?' is-urgent':notice.priority==='important'?' is-important':''));toast.id='youth-live-notice-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+ const icon=el('span','youth-live-notice-icon',notice.priority==='urgent'?'⚠':notice.priority==='important'?'✦':'🔔');
  const copy=el('span','youth-live-notice-copy');copy.append(el('strong','',notice.priority==='urgent'?'AVISO URGENTE':'CHEGOU NOVIDADE'),el('small','',notice.title||'Há um novo comunicado da juventude.'));
  const open=btn('VER AGORA →',async()=>{toast.remove();try{await youthSection('announcements');openAnnouncementDetails(notice)}catch(e){alert(e.message)}},'youth-live-notice-open');
  const close=btn('×',()=>toast.remove(),'youth-live-notice-close');close.setAttribute('aria-label','Fechar alerta');
