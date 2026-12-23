@@ -2671,3 +2671,15 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .admin-fab-main-icon{width:22px;height:22px;font-size:12px}
 .admin-fab-chevron{font-size:11px}
 @media(max-width:600px){.admin-fab-menu{width:min(205px,calc(100vw - 24px));padding:6px}.admin-fab-item{min-height:34px;font-size:10px}.admin-back-overview{min-height:36px;padding:0 9px}}
+
+
+/* Menu flutuante completo — compacto para caber sem dominar a tela */
+.admin-fab-menu{width:min(196px,calc(100vw - 24px));max-height:min(54vh,410px);gap:2px;padding:6px;border-radius:14px}
+.admin-fab-item{min-height:31px;gap:7px;padding:4px 7px;border-radius:9px;font-size:10px;line-height:1.15}
+.admin-fab-item-icon{flex:0 0 22px;width:22px;height:22px;border-radius:7px;font-size:12px}
+.admin-fab-count{min-width:16px;height:16px;padding:0 4px;font-size:9px}
+.admin-floating-nav{gap:7px}
+.admin-back-overview{min-height:35px;gap:6px;padding:0 9px;font-size:10px}
+.admin-fab-main-icon{width:20px;height:20px;font-size:11px}
+.admin-fab-chevron{font-size:10px}
+@media(max-width:600px){.admin-fab-menu{width:min(188px,calc(100vw - 20px));max-height:52vh;padding:5px}.admin-fab-item{min-height:29px;font-size:9.5px}.admin-fab-item-icon{flex-basis:21px;width:21px;height:21px}.admin-floating-nav{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}.admin-back-overview{min-height:33px;padding:0 8px}}
