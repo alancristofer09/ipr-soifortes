@@ -2606,3 +2606,37 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #dashboard-view>.dashboard-heading.admin-context-compact{min-height:0;padding:0;margin:0 0 8px;border:0;background:transparent;box-shadow:none;justify-content:flex-end}
 #dashboard-view>.dashboard-heading.admin-context-compact>div:first-child{display:none}
 #dashboard-view>.dashboard-heading.admin-context-compact .dashboard-actions{margin-left:auto}
+
+
+/* Gamificação: painel de regras com leitura rápida e controles claros */
+#dashboard-view .gamification-settings-panel{overflow:hidden;border:1px solid #e9e0f0;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#fbf8ff 100%);box-shadow:0 8px 24px rgba(57,35,83,.055)}
+#dashboard-view .gamification-settings-panel>summary{display:flex;align-items:center;gap:12px;padding:16px 18px;list-style:none;cursor:pointer}
+#dashboard-view .gamification-settings-panel>summary::-webkit-details-marker{display:none}
+#dashboard-view .gamification-settings-panel>summary:before{content:'★';display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#f7e9bd,#fff7df);color:#9a6b18;font-size:19px}
+#dashboard-view .gamification-settings-panel>summary>span:first-child{display:grid;gap:4px;flex:1;min-width:0}
+#dashboard-view .gamification-settings-panel>summary strong{color:#40304f;font-size:14px}
+#dashboard-view .gamification-settings-panel>summary small{color:#84768f;font-size:11px;line-height:1.4}
+#dashboard-view .gamification-settings-panel>summary .collapse-hint{padding:7px 10px;border:1px solid #e8dff0;border-radius:999px;background:#fff;color:#6d4a88;font-size:10px;font-weight:800}
+#dashboard-view .gamification-settings-panel[open]>summary{border-bottom:1px solid #eee7f3}
+#dashboard-view .gamification-settings-panel .admin-collapsible-content{padding:15px 16px 17px}
+#dashboard-view .gamification-settings-panel .helper-note{margin:0 0 14px;padding:11px 13px;border-radius:11px;background:#f5f0fa;color:#71617e;font-size:11px;line-height:1.55}
+#dashboard-view .gamification-settings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dashboard-view .gamification-rule-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;padding:15px;border:1px solid #eae2f0;border-radius:15px;background:#fff;box-shadow:0 4px 13px rgba(58,37,78,.035);transition:border-color .18s,opacity .18s}
+#dashboard-view .gamification-rule-row.is-disabled{background:#faf9fb;border-color:#eeeaf1}
+#dashboard-view .gamification-rule-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0}
+#dashboard-view .gamification-rule-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#f1eafa;color:#69458c;font-size:17px}
+#dashboard-view .gamification-rule-title{display:grid;gap:3px;min-width:0}
+#dashboard-view .gamification-rule-title strong{color:#433251;font-size:13px;line-height:1.3}
+#dashboard-view .gamification-rule-title small{color:#94889d;font-size:10px;font-weight:600}
+#dashboard-view .gamification-field{position:relative;display:grid;gap:6px;align-content:start;color:#776b82;font-size:10px;font-weight:800}
+#dashboard-view .gamification-field input[type=number]{width:100%;min-width:0;min-height:43px;padding:9px 37px 9px 11px;border:1px solid #e7dfed;border-radius:10px;background:#fcfbfd;color:#3f304e;font-size:16px;font-weight:800}
+#dashboard-view .gamification-field input:focus{outline:2px solid #c9b4df;outline-offset:1px}
+#dashboard-view .gamification-input-suffix{position:absolute;right:11px;bottom:13px;color:#9276a8;font-size:10px;font-weight:900}
+#dashboard-view .gamification-field-hint{color:#a095aa;font-size:9px;font-weight:600}
+#dashboard-view .gamification-rule-controls{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #f0ebf3}
+#dashboard-view .gamification-enabled{display:flex;align-items:center;gap:8px;color:#5e526a;font-size:10px;font-weight:800}
+#dashboard-view .gamification-enabled input{width:17px;height:17px;accent-color:#76519a}
+#dashboard-view .gamification-rule-controls button{min-height:35px;padding:7px 12px;border-radius:10px;font-size:10px;font-weight:800}
+#dashboard-view .gamification-rule-row.is-disabled .gamification-rule-icon{background:#f0eef2;color:#9b929f}
+#dashboard-view .gamification-rule-row.is-disabled .gamification-rule-title strong{color:#827987}
+@media(max-width:650px){#dashboard-view .gamification-settings-list{grid-template-columns:1fr}#dashboard-view .gamification-rule-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:13px}#dashboard-view .gamification-rule-controls{align-items:center}#dashboard-view .gamification-settings-panel>summary{padding:14px 13px}#dashboard-view .gamification-settings-panel .admin-collapsible-content{padding:12px}}
