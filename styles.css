@@ -3939,3 +3939,54 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .content-grid>article.youth-home-devotional,
  #youth-home .content-grid>article.youth-home-study{padding:16px!important}
 }
+
+
+/* v251 — Comunidade: mural com identidade editorial e leitura mais clara */
+#youth-view #youth-community-content{position:relative}
+#youth-view .community-page-title{
+ display:grid;gap:5px;position:relative;overflow:hidden;
+ margin:0 0 17px!important;padding:20px 22px!important;
+ border:1px solid #e6d9ef!important;border-radius:20px!important;
+ background:radial-gradient(circle at 92% 12%,rgba(220,199,239,.62),transparent 34%),linear-gradient(125deg,#f4edf9 0%,#fff 74%)!important;
+ box-shadow:0 8px 22px rgba(64,39,82,.055);
+}
+#youth-view .community-page-title:after{
+ content:"✦";position:absolute;right:20px;top:4px;
+ color:rgba(119,81,151,.13);font-size:66px;line-height:1;pointer-events:none
+}
+#youth-view .community-page-title .eyebrow{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#8964a8}
+#youth-view .community-page-title h2{position:relative;z-index:1;margin:0!important;color:#39234f!important;font:850 25px Manrope,sans-serif!important}
+#youth-view .community-page-subtitle{position:relative;z-index:1;max-width:540px;margin:0!important;color:#756980!important;font-size:12px!important;line-height:1.55}
+#youth-view .community-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 11px;border-bottom:1px solid #eae2f0}
+#youth-view .community-feed-heading h3{margin:0;color:#39234f;font:850 17px Manrope,sans-serif}
+#youth-view .community-feed-count{flex:0 0 auto;padding:6px 10px;border:1px solid #e9dff0;border-radius:999px;background:#f7f1fa;color:#74558c;font-size:10px;font-weight:800}
+#youth-view .community-post{border:1px solid #e9e1ee!important;border-radius:19px!important;box-shadow:0 7px 22px rgba(55,35,73,.055)!important;transition:transform .18s ease,box-shadow .18s ease}
+#youth-view .community-post-top{padding:15px 17px 11px}
+#youth-view .community-post-avatar{background:linear-gradient(145deg,#f0e5f8,#d9c6eb);color:#593879;box-shadow:0 0 0 4px #faf7fc}
+#youth-view .community-post-identity strong{font-size:13px;font-weight:850;color:#39234f}
+#youth-view .community-post-identity small{font-size:10px;color:#8a7d91}
+#youth-view .community-post-caption{padding:3px 18px 14px;color:#51445d!important;font-size:13px;line-height:1.75}
+#youth-view .community-post-image{max-height:580px;background:#f5f0f7}
+#youth-view .community-post-actions{display:flex;align-items:center;gap:8px;padding:11px 15px;background:linear-gradient(180deg,#fff,#fdfbfe);border-top:1px solid #f0eaf3}
+#youth-view .community-post-actions button{min-height:38px!important;border-radius:11px!important;font-size:11px!important}
+#youth-view .community-post-actions .community-share{margin-left:auto}
+#youth-view .community-conversation{background:#faf7fc;border-color:#e9e0ef}
+#youth-view .community-comment-form button{border-radius:11px!important}
+#youth-view .community-polls-section{padding:18px!important;border:1px solid #e8deef!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#fbf8fd)!important;box-shadow:0 7px 20px rgba(55,35,73,.045)!important}
+#youth-view .community-polls-section>h3{margin:0 0 5px;color:#39234f;font:850 17px Manrope,sans-serif}
+#youth-view .community-polls-section>p{margin:0 0 8px;font-size:12px;line-height:1.55}
+#youth-view .community-poll-card{padding:13px 0;border-top:1px solid #eee7f2}
+#youth-view .community-poll-card>strong{color:#443052;font-size:13px;line-height:1.5}
+#youth-view .community-poll-option-row button{min-height:40px!important;border-radius:11px!important}
+#youth-view .community-empty{border:1px dashed #d9c9e7!important;border-radius:17px!important;background:linear-gradient(145deg,#faf6fd,#fff)!important}
+@media(max-width:600px){
+ #youth-view .community-page-title{padding:17px 18px!important;border-radius:17px!important}
+ #youth-view .community-page-title h2{font-size:23px!important}
+ #youth-view .community-page-title:after{right:13px;font-size:55px}
+ #youth-view .community-post-top{padding:13px 13px 9px}
+ #youth-view .community-post-caption{padding:3px 14px 12px}
+ #youth-view .community-post-actions{padding:10px;gap:5px}
+ #youth-view .community-post-actions button{font-size:10px!important;padding:8px 9px!important}
+ #youth-view .community-polls-section{padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){#youth-view .community-post{transition:none}}
