@@ -4200,3 +4200,23 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-view .community-post-caption{padding:11px 14px 12px!important;font-size:12px!important}
  #youth-view .community-post-actions{padding:9px 11px 10px!important}
 }
+
+
+/* v255 — FAB da comunidade ancorado diretamente à viewport */
+body>.community-tools-fab{
+ position:fixed!important;
+ right:22px!important;
+ bottom:calc(84px + env(safe-area-inset-bottom))!important;
+ top:auto!important;left:auto!important;
+ z-index:1250!important;
+ margin:0!important;
+ transform:none!important;
+}
+body:not(.community-tools-active)>.community-tools-fab{display:none!important}
+body.community-tools-active>.community-tools-fab{display:flex!important}
+@media(max-width:600px){
+ body>.community-tools-fab{
+  right:14px!important;
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+ }
+}
