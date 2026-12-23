@@ -3152,3 +3152,9 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 @keyframes soifortes-notice-peek{0%{opacity:.7;transform:translateX(14px) scale(.94)}65%{transform:translateX(-3px) scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}}
 @media(max-width:560px){.youth-notice-float{right:9px;top:43%;width:56px;min-height:58px;border-radius:17px!important}.youth-notice-float.is-peeking{width:min(218px,calc(100vw - 20px));min-height:64px}}
 @media(prefers-reduced-motion:reduce){.youth-notice-float,.youth-notice-float.is-peeking{animation:none!important;transition:none!important}}
+
+/* v219 — marcador discreto de enquetes pendentes na Comunidade */
+#youth-view [data-youth="community"]{position:relative}
+.youth-community-new-badge{position:absolute;top:5px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--nav-bg,#fff);border-radius:99px;background:#e6ad4e;color:#34204e;font-size:9px;font-weight:900;line-height:1;box-shadow:0 2px 7px rgba(42,28,75,.22)}
+.youth-community-new-badge[hidden]{display:none}
+#youth-view [data-youth="community"].has-community-pending .nav-icon{filter:drop-shadow(0 0 4px rgba(230,173,78,.55))}
