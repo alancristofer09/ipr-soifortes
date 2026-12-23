@@ -3843,3 +3843,99 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .content-grid>article:nth-child(3){animation-delay:.14s}
 }
 @keyframes soifortes-home-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* v250 — correção de contraste dos cards finais e restauração do destaque do versículo */
+#youth-home .content-grid>article.youth-home-devotional,
+#youth-home .content-grid>article.youth-home-study{
+ color:#493b55!important;
+ min-height:0!important;
+ height:auto!important;
+ padding:20px!important;
+ align-self:start!important;
+ justify-content:flex-start!important;
+}
+#youth-home .content-grid>article.youth-home-devotional{
+ background:linear-gradient(145deg,#fff8eb 0%,#fff 92%)!important;
+ border:1px solid #eddfc8!important;
+}
+#youth-home .content-grid>article.youth-home-study{
+ background:linear-gradient(145deg,#f5effa 0%,#fff 92%)!important;
+ border:1px solid #e5d9ef!important;
+}
+#youth-home .content-grid>article.youth-home-devotional h2,
+#youth-home .content-grid>article.youth-home-study h2{
+ color:#44304f!important;
+ -webkit-text-fill-color:#44304f!important;
+ font-size:17px!important;line-height:1.3!important;
+ margin:3px 0 5px!important;
+}
+#youth-home .content-grid>article.youth-home-devotional p,
+#youth-home .content-grid>article.youth-home-study p,
+#youth-home .content-grid>article.youth-home-devotional #youth-daily-word,
+#youth-home .content-grid>article.youth-home-devotional #youth-daily-word p{
+ color:#706579!important;
+ -webkit-text-fill-color:#706579!important;
+ font-size:12px!important;line-height:1.55!important;
+ margin:0!important;
+}
+#youth-home .content-grid>article.youth-home-devotional .eyebrow{color:#9b7135!important}
+#youth-home .content-grid>article.youth-home-study .eyebrow{color:#80619b!important}
+#youth-home .content-grid>article.youth-home-devotional button,
+#youth-home .content-grid>article.youth-home-study button{
+ margin-top:12px!important;align-self:flex-start!important;
+}
+#youth-home .content-grid>article.youth-support-panel{
+ grid-column:1/-1!important;
+ min-height:0!important;height:auto!important;
+ padding:0!important;align-self:stretch!important;
+ background:linear-gradient(118deg,#402064 0%,#62417f 100%)!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ color:#fff!important;
+}
+#youth-home .youth-support-details>summary{
+ padding:17px 20px!important;color:#fff!important;
+}
+#youth-home .youth-support-details>summary strong{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-size:16px!important;line-height:1.3!important;
+}
+#youth-home .youth-support-details>summary small{
+ color:#eee5f5!important;-webkit-text-fill-color:#eee5f5!important;
+ font-size:11px!important;line-height:1.45!important;
+}
+#youth-home .youth-support-details>summary .eyebrow{color:#f0d28d!important}
+#youth-home .youth-support-content{color:#fff!important}
+#youth-home .youth-support-content .home-leader-contact strong,
+#youth-home .youth-support-content .home-leader-contact .muted{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#youth-home .youth-support-content .secondary{
+ background:#fff!important;color:#50316c!important;border-color:#fff!important;
+}
+#youth-home .content-grid>article.verse-of-day{
+ grid-column:1/-1!important;
+ min-height:0!important;height:auto!important;
+ padding:24px 25px!important;
+ color:#fff!important;
+ background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.18),transparent 30%),
+ linear-gradient(118deg,#254b70 0%,#386c88 52%,#526f83 100%)!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+ box-shadow:0 12px 28px rgba(37,75,112,.16)!important;
+}
+#youth-home .verse-of-day>.eyebrow{color:#f1d99d!important}
+#youth-home .verse-of-day .verse-text{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-size:clamp(20px,3vw,27px)!important;line-height:1.48!important;
+ margin:17px 0 14px!important;max-width:900px!important;
+}
+#youth-home .verse-of-day .verse-reference{color:#f5d995!important;-webkit-text-fill-color:#f5d995!important}
+#youth-home .verse-of-day .verse-reflection{color:#eaf1f5!important;-webkit-text-fill-color:#eaf1f5!important}
+#youth-home .verse-of-day .verse-source{color:#d0e0e9!important}
+#youth-home .verse-of-day .verse-source-link{color:#ffe2a4!important}
+#youth-home .verse-of-day .muted{color:#eaf1f5!important}
+@media(max-width:700px){
+ #youth-home .content-grid>article.verse-of-day{padding:21px 19px!important}
+ #youth-home .content-grid>article.youth-home-devotional,
+ #youth-home .content-grid>article.youth-home-study{padding:16px!important}
+}
