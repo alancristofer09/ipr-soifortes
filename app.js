@@ -1346,13 +1346,14 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
   const showAutoPeek=()=>{
    if(dock.classList.contains('is-manually-open')||dock.classList.contains('is-dragging'))return;
    window.clearTimeout(dock._peekTimer);
-   const side=dock.dataset.dockSide||'right',baseTop=dock.getBoundingClientRect().top;
+   const side=dock.dataset.dockSide||'right',baseTop=dock.getBoundingClientRect().top,wide=Math.min(258,innerWidth-24);
    dock.classList.toggle('opens-left',side==='right');dock.classList.toggle('opens-right',side==='left');
+   dock.style.setProperty('left',(side==='right'?Math.max(0,innerWidth-wide):0)+'px','important');
    dock.classList.add('is-peeking');
    window.clearTimeout(dock._peekTimer);
    dock._peekTimer=window.setTimeout(()=>{
     dock.classList.remove('is-peeking','opens-left','opens-right');
-    dock.style.setProperty('left',(dock.dataset.dockSide==='left'?0:Math.max(0,innerWidth-dock.offsetWidth))+'px','important');
+    dock.style.setProperty('left',(dock.dataset.dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
     dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,baseTop))+'px','important');
    },3800);
   };
