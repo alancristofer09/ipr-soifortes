@@ -1811,7 +1811,7 @@ async function renderYouthCommunity(){
   const retry=btn('Tentar novamente',()=>renderYouthCommunity().catch(e=>console.warn('Falha ao recarregar comunidade',e)),'primary');
   failed.append(retry);box.append(failed);return;
  }
- const heading=el('div','page-section-heading community-page-title');heading.append(el('h2','','Comunidade'));box.append(heading);
+ const heading=el('div','page-section-heading community-page-title');heading.append(el('span','eyebrow','UM ESPAÇO DE COMUNHÃO'),el('h2','','Comunidade'),el('p','community-page-subtitle','Compartilhe o que inspira você e celebre os passos da juventude.'));box.append(heading);
  if(data.restricted){box.append(el('section','panel','Peça ajuda a um responsável ou converse com a liderança da igreja.'));return}
 
  const feed=el('section','community-feed');
