@@ -3624,3 +3624,36 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
   #youth-view .youth-more-nav[open]>summary{background:#f0eafa;border:1px solid #dfd0ed}
   #youth-view .youth-more-menu{z-index:300;right:0;bottom:calc(100% + 8px);min-width:min(238px,calc(100vw - 20px))}
 }
+
+
+/* v246 — Explorar vira página própria; barra inferior uniforme e sem menu suspenso */
+#youth-view .youth-nav{width:100%;box-sizing:border-box;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+#youth-view .youth-nav>.nav-tab{flex:0 0 auto;min-width:92px}
+#youth-view .youth-nav .youth-more-nav{display:none!important}
+#youth-view .youth-explore-page{padding-top:8px}
+#youth-view .youth-explore-heading{margin:0 0 22px;padding:4px 2px}
+#youth-view .youth-explore-heading h2{margin:5px 0 7px;font-size:clamp(22px,3vw,29px);color:#34234b}
+#youth-view .youth-explore-heading p{margin:0;max-width:620px;line-height:1.5}
+#youth-view .youth-explore-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#youth-view .youth-explore-card{position:relative;display:flex;align-items:center;gap:14px;min-width:0;min-height:94px;padding:16px;border:1px solid #ece6f2;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#fbf9fd 100%);box-shadow:0 5px 18px rgba(48,31,69,.045);text-align:left;color:#443451;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#youth-view .youth-explore-card:hover{transform:translateY(-2px);border-color:#d9c8e8;box-shadow:0 10px 24px rgba(48,31,69,.09)}
+#youth-view .youth-explore-card:focus-visible{outline:3px solid #c6a9e0;outline-offset:3px}
+#youth-view .youth-explore-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:#f0eafa;color:#76549a;font-size:24px;font-weight:700}
+#youth-view .explore-studies .youth-explore-icon{background:#edf5f4;color:#367d79}
+#youth-view .explore-videos .youth-explore-icon{background:#fff1e9;color:#b66d48}
+#youth-view .explore-verses .youth-explore-icon{background:#fdf5df;color:#a47d32}
+#youth-view .explore-library .youth-explore-icon{background:#edf1fb;color:#6377a8}
+#youth-view .explore-contacts .youth-explore-icon{background:#fceef3;color:#a65e7b}
+#youth-view .youth-explore-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+#youth-view .youth-explore-copy strong{font-size:14px;font-weight:800;color:#3e304b}
+#youth-view .youth-explore-copy small{font-size:11px;line-height:1.4;color:#777184}
+#youth-view .youth-explore-arrow{align-self:center;color:#9b86ad;font-size:17px}
+@media(max-width:760px){
+ #youth-view .youth-nav{left:0;right:0;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:2px;padding-left:10px!important;padding-right:10px!important}
+ #youth-view .youth-nav>.nav-tab{flex:1 1 20%;min-width:0;max-width:none;margin:0!important;padding:5px 1px!important}
+ #youth-view .youth-nav>.nav-tab>span:last-child{font-size:9px!important}
+ #youth-view .youth-nav>.nav-tab .nav-icon{font-size:20px}
+ #youth-view .youth-explore-grid{grid-template-columns:1fr;gap:10px}
+ #youth-view .youth-explore-card{min-height:82px;padding:13px}
+ #youth-view .youth-explore-icon{width:44px;height:44px;flex-basis:44px;border-radius:13px}
+}
