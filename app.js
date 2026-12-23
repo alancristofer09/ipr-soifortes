@@ -324,7 +324,7 @@ $('youth-poll-form')?.addEventListener('submit',async e=>{
 async function showSection(name){
  const isOverview=name==='overview';
  const adminHeading=document.querySelector('#dashboard-view>.dashboard-heading');if(adminHeading)adminHeading.classList.toggle('admin-context-compact',!isOverview);
- const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=false;
+ const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=false;const returnOverview=$('admin-return-overview');if(returnOverview)returnOverview.hidden=isOverview;
  const fabMenu=$('admin-fab-menu');if(fabMenu)fabMenu.hidden=true;if(backOverview)backOverview.setAttribute('aria-expanded','false');
  const topStats=$('admin-top-stats');if(topStats)topStats.hidden=!isOverview;
  document.querySelectorAll('.admin-quick-access,.admin-all-tools,#admin-participant-card').forEach(el=>el.hidden=!isOverview);
@@ -1198,6 +1198,7 @@ $('administrator-link-form')?.addEventListener('submit',async e=>{
 
 document.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.view).catch(e=>alert(e.message))));
 $('admin-back-overview')?.addEventListener('click',()=>{const menu=$('admin-fab-menu'),button=$('admin-back-overview');if(!menu||!button)return;const opening=menu.hidden;menu.hidden=!opening;button.setAttribute('aria-expanded',String(opening));button.classList.toggle('is-open',opening);});
+$('admin-return-overview')?.addEventListener('click',()=>showSection('overview').catch(e=>alert(e.message)));
 $('admin-fab-menu')?.querySelectorAll('.nav-tab[data-view]').forEach(b=>b.addEventListener('click',()=>{$('admin-fab-menu').hidden=true;$('admin-back-overview')?.setAttribute('aria-expanded','false');$('admin-back-overview')?.classList.remove('is-open');if(b.dataset.view==='overview')window.scrollTo({top:0,behavior:'smooth'});}));
 $('pastoral-period')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar: '+e.message)));
 $('pastoral-report-month')?.addEventListener('change',()=>loadPastoralDashboard().catch(e=>msg('pastoral-message','Não foi possível atualizar o relatório: '+e.message)));
