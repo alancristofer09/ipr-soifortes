@@ -2640,3 +2640,23 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #dashboard-view .gamification-rule-row.is-disabled .gamification-rule-icon{background:#f0eef2;color:#9b929f}
 #dashboard-view .gamification-rule-row.is-disabled .gamification-rule-title strong{color:#827987}
 @media(max-width:650px){#dashboard-view .gamification-settings-list{grid-template-columns:1fr}#dashboard-view .gamification-rule-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:13px}#dashboard-view .gamification-rule-controls{align-items:center}#dashboard-view .gamification-settings-panel>summary{padding:14px 13px}#dashboard-view .gamification-settings-panel .admin-collapsible-content{padding:12px}}
+
+
+/* Navegação flutuante administrativa — menu compacto expansível */
+#dashboard-view .admin-quick-access,#dashboard-view .admin-all-tools{display:none!important}
+.admin-floating-nav{position:fixed;right:22px;bottom:22px;z-index:1200;display:flex;flex-direction:column;align-items:flex-end;gap:11px;pointer-events:none}
+.admin-fab-menu{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:min(250px,calc(100vw - 34px));max-height:min(65vh,520px);overflow-y:auto;padding:10px;border:1px solid rgba(222,210,236,.95);border-radius:19px;background:rgba(255,255,255,.96);box-shadow:0 18px 48px rgba(44,29,61,.22),inset 0 1px 0 #fff;backdrop-filter:blur(16px);pointer-events:auto;animation:adminFabReveal .16s ease-out}
+.admin-fab-menu[hidden]{display:none!important}
+.admin-fab-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:7px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:#574568;text-align:left;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.admin-fab-item:hover,.admin-fab-item:focus-visible{background:#f4eff9;border-color:#e6d9f0;outline:none}
+.admin-fab-item.active{background:linear-gradient(110deg,#eee5f7,#f8f5fb);color:#68448a;border-color:#dfd0ec}
+.admin-fab-item-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#f0eafa;color:#704c91;font-size:16px}
+.admin-fab-count{margin-left:auto;display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#b94760;color:white;font-size:10px;font-weight:900}
+.admin-fab-count[hidden]{display:none!important}
+.admin-back-overview{pointer-events:auto;position:relative;right:auto;bottom:auto;display:flex;align-items:center;gap:9px;min-height:49px;padding:0 14px;border:1px solid #d9c9ec;border-radius:999px;background:linear-gradient(145deg,#fff,#eee5f7);color:#573779;box-shadow:inset 0 1px 0 #fff,0 4px 0 rgba(69,43,97,.09),0 10px 24px rgba(45,30,67,.2);font:800 12px 'DM Sans',sans-serif;cursor:pointer;transition:transform .16s,box-shadow .16s}
+.admin-back-overview:hover{transform:translateY(-2px)}
+.admin-fab-main-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e4d7f0;color:#67458a;font-size:16px}
+.admin-fab-chevron{font-size:14px;transition:transform .16s}
+.admin-back-overview.is-open .admin-fab-chevron{transform:rotate(180deg)}
+@keyframes adminFabReveal{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.admin-floating-nav{right:13px;bottom:calc(13px + env(safe-area-inset-bottom));gap:9px}.admin-fab-menu{width:min(235px,calc(100vw - 26px));padding:8px;border-radius:16px}.admin-fab-item{min-height:41px;font-size:11px}.admin-back-overview{min-height:44px;padding:0 12px}}
