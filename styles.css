@@ -3594,3 +3594,33 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-view .youth-more-nav[open]>summary,#youth-view .youth-more-nav:has(.nav-tab.active)>summary{background:#f0eafa;color:#65458f}
  #youth-view .youth-more-menu{position:absolute;right:4px;top:auto;bottom:calc(100% + 11px);min-width:min(245px,calc(100vw - 24px));max-height:min(65vh,440px);overflow:auto;padding:8px;border-radius:16px;box-shadow:0 14px 40px rgba(24,20,40,.2)}
 }
+
+
+/* v245 — Explorar compacto e com abertura explícita do menu */
+#youth-view .youth-more-nav{flex:0 0 auto;min-width:76px}
+#youth-view .youth-more-nav>summary{
+  min-width:76px;min-height:54px;padding:6px 9px;gap:2px;
+  cursor:pointer;list-style:none;position:relative;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+#youth-view .youth-more-nav>summary::-webkit-details-marker{display:none}
+#youth-view .youth-more-nav>summary::marker{content:""}
+#youth-view .youth-more-nav>summary:hover{background:#f6f1fb;border-color:#d9c9e9}
+#youth-view .youth-more-nav>summary:focus-visible{outline:3px solid #b99bd8;outline-offset:3px}
+#youth-view .youth-more-chevron{display:block!important;font-size:10px;line-height:9px;color:#9275ae;transition:transform .2s ease}
+#youth-view .youth-more-nav[open]>summary .youth-more-chevron{transform:rotate(180deg)}
+/* O display explícito do menu precisa respeitar o estado nativo de <details>. */
+#youth-view .youth-more-nav:not([open])>.youth-more-menu{display:none!important}
+#youth-view .youth-more-nav[open]>.youth-more-menu{display:grid!important}
+#youth-view .youth-more-menu{z-index:300;min-width:230px}
+@media(max-width:760px){
+  #youth-view .youth-more-nav{flex:0 0 62px;min-width:62px;max-width:62px}
+  #youth-view .youth-more-nav>summary{
+    width:100%;min-width:62px;min-height:54px;height:54px;
+    padding:4px 1px;gap:2px;border-radius:12px;
+  }
+  #youth-view .youth-more-nav>summary .nav-icon{font-size:18px;line-height:19px}
+  #youth-view .youth-more-chevron{font-size:9px;line-height:8px}
+  #youth-view .youth-more-nav[open]>summary{background:#f0eafa;border:1px solid #dfd0ed}
+  #youth-view .youth-more-menu{z-index:300;right:0;bottom:calc(100% + 8px);min-width:min(238px,calc(100vw - 20px))}
+}
