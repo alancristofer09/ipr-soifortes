@@ -2992,3 +2992,28 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .community-create-panel{max-width:760px;margin:0 auto;width:100%}
 @media(max-width:600px){.community-mural-heading{padding:20px!important}.community-post-top{padding:13px 14px 9px}.community-post-actions{padding:11px 12px;gap:6px}.community-post-actions button{font-size:11px!important;padding:8px 10px!important}.community-share{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){#youth-view[data-journey-level="semente"] .journey-level-icon,#youth-home .youth-home-notice.is-unread,#youth-home .youth-home-notice.is-unread:has(.priority-urgent),#youth-home .youth-home-notice.is-unread .youth-home-unread,.community-post-highlight{animation:none!important}}
+
+/* v204 — central de avisos com alta visibilidade */
+.youth-notice-hub{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 14px;padding:14px 15px;border:1px solid #d8c4ed;border-radius:16px;background:linear-gradient(110deg,#f0e4ff 0%,#fff 78%);color:#43215f;box-shadow:0 7px 20px rgba(85,45,125,.12);cursor:pointer;animation:soifortes-hub-arrive .55s cubic-bezier(.2,.8,.2,1) both,soifortes-hub-breathe 3.2s ease-in-out .6s infinite}
+.youth-notice-hub.is-urgent{border-color:#e6aaa8;background:linear-gradient(110deg,#ffe4e2 0%,#fff 78%);color:#8d2732;box-shadow:0 8px 22px rgba(184,53,65,.16);animation:soifortes-hub-arrive .55s cubic-bezier(.2,.8,.2,1) both,soifortes-hub-urgent 2.1s ease-in-out .6s infinite}
+.youth-notice-hub-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#fff;color:#70429a;font-size:22px;box-shadow:0 3px 10px rgba(60,30,90,.12)}
+.youth-notice-hub.is-urgent .youth-notice-hub-icon{color:#bd3945}
+.youth-notice-hub-copy{display:grid;gap:4px;flex:1;min-width:0}
+.youth-notice-hub-copy strong{font:900 12px Manrope,sans-serif;letter-spacing:.55px}
+.youth-notice-hub-copy small{font-size:11px;line-height:1.35;color:inherit;opacity:.8}
+.youth-notice-hub-count{white-space:nowrap;padding:6px 8px;border-radius:99px;background:#70429a;color:#fff;font-size:9px;letter-spacing:.4px}
+.youth-notice-hub.is-urgent .youth-notice-hub-count{background:#bd3945}
+.youth-live-notice-toast{position:fixed;z-index:10050;top:calc(env(safe-area-inset-top,0px) + 76px);right:18px;width:min(410px,calc(100vw - 36px));display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #d8c4ed;border-radius:16px;background:linear-gradient(120deg,#4e286e,#71439a);color:#fff;box-shadow:0 14px 38px rgba(31,15,48,.32);animation:soifortes-toast-in .45s cubic-bezier(.2,.85,.2,1) both}
+.youth-live-notice-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16);font-size:21px}
+.youth-live-notice-copy{display:grid;gap:4px;min-width:0;flex:1}
+.youth-live-notice-copy strong{font-size:10px;letter-spacing:.7px;color:#ffe09a}
+.youth-live-notice-copy small{font-size:11px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.youth-live-notice-open{border:0!important;background:#ffe09a!important;color:#43215f!important;border-radius:10px!important;padding:9px 10px!important;font-size:9px!important;font-weight:900!important;white-space:nowrap}
+.youth-live-notice-close{border:0!important;background:transparent!important;color:#fff!important;padding:3px 5px!important;font-size:20px!important;min-width:22px}
+.youth-live-notice-toast.is-settling{opacity:.82;transform:translateY(-4px);transition:opacity .7s,transform .7s}
+@keyframes soifortes-hub-arrive{from{opacity:0;transform:translateY(-9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes soifortes-hub-breathe{0%,100%{box-shadow:0 7px 20px rgba(85,45,125,.12)}50%{box-shadow:0 9px 25px rgba(85,45,125,.23)}}
+@keyframes soifortes-hub-urgent{0%,100%{box-shadow:0 8px 22px rgba(184,53,65,.16)}50%{box-shadow:0 9px 29px rgba(184,53,65,.34)}}
+@keyframes soifortes-toast-in{from{opacity:0;transform:translateY(-18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){.youth-live-notice-toast{top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;width:calc(100vw - 20px);gap:8px;padding:11px}.youth-live-notice-open{padding:8px!important;font-size:8px!important}.youth-notice-hub{padding:12px;gap:9px}.youth-notice-hub-icon{width:36px;height:36px;flex-basis:36px}.youth-notice-hub-copy strong{font-size:10px}.youth-notice-hub-count{font-size:8px;padding:5px 6px}}
+@media(prefers-reduced-motion:reduce){.youth-notice-hub,.youth-notice-hub.is-urgent,.youth-live-notice-toast{animation:none!important;transition:none!important}}
