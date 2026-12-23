@@ -1298,28 +1298,63 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  if(!state.youth||!$('youth-view')||$('youth-view').hidden)return;
  let dock=document.getElementById('youth-notice-float');
  if(!dock){
-  dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';dock.style.left='auto';dock.style.right='14px';dock.style.top='48%';
-  dock.setAttribute('aria-label','Abrir página de avisos');dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
+  dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
+  dock.setAttribute('aria-label','Abrir avisos');dock.setAttribute('title','Arraste para mudar de lugar • Toque para abrir os avisos');
+  dock.innerHTML='<span class="youth-notice-float-grip" aria-hidden="true">⠿</span><span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-position')||'null')}catch{return null}})();
+  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.left=Math.max(8,Math.min(innerWidth-58,saved.left))+'px';dock.style.top=Math.max(88,Math.min(innerHeight-100,saved.top))+'px';dock.style.right='auto'}
+  else{dock.style.right='12px';dock.style.top='46%'}
   document.body.append(dock);
-  let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false;
-  dock.addEventListener('pointerdown',event=>{if(event.button!==0&&event.pointerType==='mouse')return;startX=event.clientX;startY=event.clientY;const rect=dock.getBoundingClientRect();originX=rect.left;originY=rect.top;moved=false;dragging=true;try{dock.setPointerCapture(event.pointerId)}catch{}});
-  dock.addEventListener('pointermove',event=>{if(!dragging)return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(!moved)return;const left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,originX+dx)),top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-100,originY+dy));dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';dock.classList.add('is-dragging')});
-  const finish=()=>{if(!dragging)return;dragging=false;dock.classList.remove('is-dragging');if(moved)window.setTimeout(()=>{moved=false},100)};
-  dock.addEventListener('pointerup',finish);dock.addEventListener('pointercancel',finish);
-  dock.addEventListener('click',event=>{if(moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}youthSection('announcements').catch(error=>alert(error.message))});
-  window.addEventListener('resize',()=>{if(!dock.isConnected)return;const r=dock.getBoundingClientRect();dock.style.left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px';dock.style.top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-100,r.top))+'px';dock.style.right='auto'});
-
+  let startX=0,startY=0,originX=0,originY=0,moved=false,dragging=false,suppressClickUntil=0,pointerId=null;
+  const finish=event=>{
+   if(!dragging||event&&pointerId!==null&&event.pointerId!==pointerId)return;
+   dragging=false;pointerId=null;dock.classList.remove('is-dragging');
+   if(moved){suppressClickUntil=Date.now()+550;try{localStorage.setItem('ipr-youth-notice-position',JSON.stringify({left:dock.getBoundingClientRect().left,top:dock.getBoundingClientRect().top}))}catch{}}
+  };
+  dock.addEventListener('pointerdown',event=>{
+   if(event.isPrimary===false||event.button!==0&&event.pointerType==='mouse')return;
+   event.preventDefault();startX=event.clientX;startY=event.clientY;
+   const rect=dock.getBoundingClientRect();originX=rect.left;originY=rect.top;
+   moved=false;dragging=true;pointerId=event.pointerId;dock.classList.add('is-pressed');
+  });
+  window.addEventListener('pointermove',event=>{
+   if(!dragging||event.pointerId!==pointerId)return;
+   const dx=event.clientX-startX,dy=event.clientY-startY;
+   if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+   if(!moved)return;
+   event.preventDefault();
+   const left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,originX+dx));
+   const top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,originY+dy));
+   dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';
+   dock.classList.add('is-dragging');
+  },{passive:false});
+  window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+  dock.addEventListener('click',event=>{
+   if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
+   youthSection('announcements').catch(error=>alert(error.message));
+  });
+  window.addEventListener('resize',()=>{
+   if(!dock.isConnected)return;const r=dock.getBoundingClientRect();
+   dock.style.left=Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px';
+   dock.style.top=Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,r.top))+'px';dock.style.right='auto';
+  });
  }
  const active=(announcements||[]).filter(item=>(!['rehearsal','event'].includes(item.communication_type)||!item.event_starts_at||new Date(item.event_starts_at)>new Date())&&(!item.expires_at||new Date(item.expires_at)>new Date()));
  const ackMap=new Map((acknowledgements||[]).map(item=>[item.announcement_id,item]));
- const unread=active.filter(item=>!ackMap.get(item.id)?.viewed_at),urgent=unread.some(item=>item.priority==='urgent'),latest=unread[0]||active[0];
+ const unread=active.filter(item=>!ackMap.get(item.id)?.viewed_at);
+ const urgent=unread.some(item=>item.priority==='urgent');
+ const latest=unread[0]||active[0];
  const count=dock.querySelector('.youth-notice-float-count'),preview=dock.querySelector('.youth-notice-float-preview'),heading=dock.querySelector('.youth-notice-float-copy strong');
- count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);heading.textContent=urgent?'Aviso importante':'Avisos';
- preview.textContent=latest?(unread.length?(latest.title||'Você tem um aviso não lido'):(latest.title||'Ver comunicados')):'Nenhum aviso novo';
+ count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);
+ heading.textContent=urgent?'Aviso importante':unread.length?unread.length+' aviso(s) novo(s)':'Avisos da igreja';
+ preview.textContent=latest?(latest.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
  dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
- dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos.':'Abrir página de avisos');
- if(animate&&unread.length){dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),3600)}
- if(!dock._idlePeekTimer){dock._idlePeekTimer=window.setInterval(()=>{if(!dock.isConnected||!dock.classList.contains('has-unread')||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden)return;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),3000)},26000)}
+ dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos. Arraste para mover.':'Abrir avisos. Arraste para mover.');
+ if(animate&&unread.length){dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),4200)}
+ if(!dock._idlePeekTimer){dock._idlePeekTimer=window.setInterval(()=>{
+  if(!dock.isConnected||!active.length||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden||dock.classList.contains('is-dragging'))return;
+  dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),3600);
+ },19000)}
 }
 function showYouthNoticeToast(notice){
  const old=document.getElementById('youth-live-notice-toast');if(old)old.remove();
