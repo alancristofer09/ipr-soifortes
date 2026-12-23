@@ -4515,3 +4515,20 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 #youth-view .community-comment-form{gap:7px!important;margin-top:10px!important}
 @media(hover:none){#youth-view .community-photo-zoomable:after{opacity:1;transform:none}}
 @media(max-width:520px){.community-photo-lightbox{padding:12px!important}.community-photo-lightbox-image{max-width:96vw!important;max-height:84vh!important}}
+
+
+/* Comunidade viva: pergunta diária e ordenação do feed, sem alterar interações ou XP */
+#youth-view .community-prompt-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;padding:17px 18px;border:1px solid #e9def1;border-radius:18px;background:linear-gradient(115deg,#fbf7fd 0%,#f4edf9 58%,#f8f5fb 100%);box-shadow:0 7px 20px rgba(65,38,83,.055)}
+#youth-view .community-prompt-copy{min-width:0;flex:1}
+#youth-view .community-prompt-copy h3{margin:5px 0 6px;color:#452b5d;font:800 15px/1.3 Manrope,sans-serif}
+#youth-view .community-prompt-copy p{margin:0;color:#574765;font-size:13px;line-height:1.5;font-weight:700}
+#youth-view .community-prompt-copy small{display:block;margin-top:6px;color:#81748b;font-size:10px}
+#youth-view .community-prompt-action{flex:0 0 auto;min-height:38px!important;padding:9px 12px!important;border-radius:11px!important;font-size:10px!important}
+#youth-view .community-feed-sort{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+#youth-view .community-feed-sort-label{margin-right:2px;color:#877b90;font-size:10px;font-weight:700}
+#youth-view .community-sort-button{min-height:29px!important;padding:5px 11px!important;border:1px solid #e8dfed!important;border-radius:20px!important;background:#fff!important;color:#74677e!important;font-size:10px!important;font-weight:750!important;box-shadow:none!important}
+#youth-view .community-sort-button.is-active{border-color:#d8c6e7!important;background:#eee5f5!important;color:#593779!important}
+@media(max-width:520px){
+ #youth-view .community-prompt-card{align-items:flex-start;flex-direction:column;gap:11px;padding:15px}
+ #youth-view .community-prompt-action{width:100%!important}
+}
