@@ -28,6 +28,7 @@ const APP_VERSION='0.3.00';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,adminUser:null,adminParticipantMode:false,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let youthNoticeMonitorTimer=null;
+let youthHomeCarouselTimer=null;
 let youthKnownNoticeIds=new Set();
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
 let participantListFilter='all',participantSearchTerm='',participantSearchTimer=null;
@@ -1822,9 +1823,10 @@ async function youthSection(name){
   const [contacts,noticeData]=await Promise.all([youthCall('contacts'),youthCall('announcements')]);const [journeyData,communityData]=await Promise.all([youthCall('profile').catch(()=>({progress:{}})),youthCall('community').catch(()=>({}))]);
   const journeyMount=$('youth-home-journey');if(journeyMount){journeyMount.replaceChildren();const progressData=journeyData.progress||{},points=Number(progressData.points||0);applyJourneySkin(points);const levels=[{name:'Semente',icon:'🌱',min:0},{name:'Broto',icon:'🌿',min:100},{name:'Raiz',icon:'🌳',min:250},{name:'Luz',icon:'✨',min:500},{name:'Chama',icon:'🔥',min:800},{name:'Farol',icon:'🏆',min:1200}],level=[...levels].reverse().find(x=>points>=x.min)||levels[0],nextLevel=levels[levels.indexOf(level)+1],percent=nextLevel?Math.min(100,Math.round((points-level.min)/(nextLevel.min-level.min)*100)):100;const journey=el('section','journey-level-card home-journey-level');journey.append(el('span','journey-level-icon',level.icon));const copy=el('div','journey-level-copy');copy.append(el('span','eyebrow','SUA JORNADA'),el('h3','',level.name),el('p','',nextLevel?(nextLevel.min-points)+' XP para '+nextLevel.name:'Você chegou ao nível máximo!'));journey.append(copy,el('strong','',points+' XP'));const track=el('div','journey-level-track'),fill=el('span');fill.style.width=percent+'%';track.append(fill);journey.append(track);const profileLink=btn('Ver meu perfil →',()=>youthSection('profile'),'home-profile-link');journey.append(profileLink);journeyMount.append(journey);const dailyDays=Number(progressData.daily_access_streak||0),streakCard=el('section','daily-streak-card'),streakIcon=el('span','daily-streak-icon','🔥'),streakCopy=el('div','daily-streak-copy');streakCopy.append(el('span','eyebrow','SEQUÊNCIA DIÁRIA'),el('strong','',dailyDays+' '+(dailyDays===1?'dia seguido':'dias seguidos')),el('p','',dailyDays>1?'Você está no ritmo! Volte amanhã para manter a chama acesa.':dailyDays===1?'Primeiro dia concluído. Amanhã tem mais!':'Entre no app todos os dias e comece sua sequência.'));streakCard.append(streakIcon,streakCopy,btn('Meu progresso →',()=>youthSection('profile'),'daily-streak-link'));journeyMount.append(streakCard);if(communityData.campaign){const ranking=el('section','panel youth-leaderboard-card home-leaderboard-card'),head=el('div','leaderboard-heading');head.append(el('span','eyebrow','DISPUTA SAUDÁVEL · 6 MESES'),el('h3','',communityData.campaign.name||'Ranking Soifortes'));const endDate=new Date(communityData.campaign.end_date+'T12:00:00'),daysLeft=Math.max(0,Math.ceil((endDate-new Date())/86400000));head.append(el('p','muted',daysLeft+' dias restantes para fechar o ciclo'));ranking.append(head);const list=el('div','youth-leaderboard-list');(communityData.leaderboard||[]).slice(0,5).forEach(person=>{const row=el('div','youth-leaderboard-row'),place=el('span','leaderboard-place',person.rank===1?'👑':person.rank===2?'🥈':person.rank===3?'🥉':String(person.rank).padStart(2,'0'));row.append(place,el('strong','',person.name),el('b','',person.points+' XP'));if(person.participant_id===state.youth?.id)row.classList.add('is-me');list.append(row)});if(!communityData.leaderboard?.length)list.append(el('p','empty-state','O ranking começa com suas próximas conquistas.'));if(communityData.my_rank&&!(communityData.leaderboard||[]).some(p=>p.participant_id===state.youth?.id))ranking.append(el('p','leaderboard-my-rank','Você está em '+communityData.my_rank.rank+'º lugar · '+communityData.my_rank.points+' XP'));ranking.append(list,el('small','muted','Cada participação conta. Continue avançando para subir no ranking!'));journeyMount.append(ranking)}}
   const homeNotices=$('youth-home-announcements');homeNotices.replaceChildren();
+  if(youthHomeCarouselTimer){window.clearInterval(youthHomeCarouselTimer);youthHomeCarouselTimer=null}
   const homeAcks=new Map((noticeData.acknowledgements||[]).map(a=>[a.announcement_id,a]));
   (noticeData.announcements||[]).forEach(item=>youthKnownNoticeIds.add(item.id));
-  const notices=(noticeData.announcements||[]).filter(a=>!['rehearsal','event'].includes(a.communication_type)||!a.event_starts_at||new Date(a.event_starts_at)>new Date()).sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
+  const notices=(noticeData.announcements||[]).filter(a=>(!['rehearsal','event'].includes(a.communication_type)||!a.event_starts_at||new Date(a.event_starts_at)>new Date())&&(!a.expires_at||new Date(a.expires_at)>new Date())).sort((a,b)=>({urgent:0,important:1,normal:2}[a.priority]??2)-({urgent:0,important:1,normal:2}[b.priority]??2)||new Date(b.created_at||0)-new Date(a.created_at||0));
   const unreadNotices=notices.filter(item=>!homeAcks.get(item.id)?.viewed_at);
   const urgentUnread=unreadNotices.some(item=>item.priority==='urgent');
   if(unreadNotices.length){
@@ -1835,28 +1837,54 @@ async function youthSection(name){
    hub.append(hubIcon,hubCopy,hubCount);hub.addEventListener('click',()=>youthSection('announcements').catch(e=>alert(e.message)));homeNotices.append(hub);
   }
   if(!notices.length)homeNotices.append(el('p','empty-state','Nenhum aviso novo por enquanto. Quando a liderança publicar um comunicado, ele aparecerá aqui.'));
-  notices.slice(0,3).forEach(notice=>{
-   const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
-   const item=el('article','youth-home-notice'+(!ack.viewed_at?' is-unread':''));
-   if(notice.media_url){
-    const mediaBox=el('div','youth-home-notice-media');
-    if(notice.media_type==='video'){
-     const video=el('video','youth-home-notice-image');video.src=notice.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';video.controls=true;mediaBox.append(video);
-     mediaBox.append(el('span','youth-home-notice-video-label','▶ VÍDEO'));
-    }else{
-     const photo=el('img','youth-home-notice-image');photo.src=notice.media_url;photo.alt='Imagem do comunicado';photo.loading='lazy';mediaBox.append(photo);
-    }
-    item.append(mediaBox);
+  else{
+   const carousel=el('section','church-notice-carousel');carousel.setAttribute('aria-label','Destaques e avisos da igreja');
+   const track=el('div','church-notice-track');track.setAttribute('aria-live','polite');
+   const controls=el('div','church-notice-controls'),dots=el('div','church-notice-dots');
+   let activeSlide=0,paused=false,touchStartX=null;
+   const slides=[];
+   notices.forEach((notice,index)=>{
+    const ack=homeAcks.get(notice.id)||{};notice.viewed_at=ack.viewed_at;notice.acknowledged_at=ack.acknowledged_at;notice.attendance_response=ack.attendance_response||null;
+    const slide=el('article','church-notice-slide'+(!ack.viewed_at?' is-unread':'')+(notice.priority==='urgent'?' is-urgent':''));
+    slide.hidden=index!==0;
+    const visual=el('div','church-notice-visual'+(notice.media_url?' has-media':''));
+    if(notice.media_url){
+     if(notice.media_type==='video'){
+      const video=el('video','church-notice-image');video.src=notice.media_url;video.muted=true;video.playsInline=true;video.preload='metadata';video.controls=true;visual.append(video);
+      visual.append(el('span','church-notice-video-label','▶ VÍDEO'));
+     }else{const photo=el('img','church-notice-image');photo.src=notice.media_url;photo.alt='Imagem do comunicado';photo.loading=index===0?'eager':'lazy';visual.append(photo)}
+    }else visual.append(el('span','church-notice-art-mark','✦'));
+    const shade=el('div','church-notice-shade');visual.append(shade);
+    const content=el('div','church-notice-content'),meta=el('div','church-notice-meta');
+    const priority=notice.priority==='urgent'?'URGENTE':notice.priority==='important'?'IMPORTANTE':'DA IGREJA';
+    meta.append(el('span','church-notice-tag priority-'+(notice.priority||'normal'),priority));
+    if(!ack.viewed_at)meta.append(el('span','church-notice-new','NOVO'));
+    const title=el('h3','',notice.title||'Comunicado da igreja');content.append(meta,title);
+    const summary=cleanContentText(notice.body||notice.description||'');if(summary)content.append(el('p','church-notice-summary',summary.length>170?summary.slice(0,167)+'…':summary));
+    const date=notice.created_at?new Date(notice.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+    const footer=el('div','church-notice-footer');footer.append(el('small','',date),btn('Ver comunicado',()=>openAnnouncementDetails(notice),'church-notice-open'));
+    slide.append(visual,content,footer);track.append(slide);slides.push(slide);
+    const dot=btn(String(index+1),()=>showSlide(index),'church-notice-dot');dot.setAttribute('aria-label','Mostrar aviso '+(index+1));dot.setAttribute('aria-current',index===0?'true':'false');dots.append(dot);
+   });
+   function showSlide(next){
+    if(!slides.length)return;activeSlide=(next+slides.length)%slides.length;
+    slides.forEach((slide,i)=>{slide.hidden=i!==activeSlide});
+    [...dots.children].forEach((dot,i)=>{dot.setAttribute('aria-current',i===activeSlide?'true':'false')});
    }
-   const meta=el('div','youth-home-notice-meta');
-   const priority=notice.priority==='urgent'?'URGENTE':notice.priority==='important'?'IMPORTANTE':'COMUNICADO';
-   meta.append(el('span','youth-home-notice-tag priority-'+(notice.priority||'normal'),priority));
-   if(!ack.viewed_at)meta.append(el('span','youth-home-unread','NOVO'));
-   item.append(meta,el('strong','',notice.title||'Comunicado da igreja'));
-   const summary=cleanContentText(notice.body||notice.description||'');if(summary)item.append(el('p','',summary.length>150?summary.slice(0,147)+'…':summary));
-   const date=notice.created_at?new Date(notice.created_at).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
-   const open=btn('Ler comunicado →',()=>openAnnouncementDetails(notice),'secondary small-button');const footer=el('div','youth-home-notice-footer');footer.append(el('small','muted',date),open);item.append(footer);homeNotices.append(item);
-  });const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
+   const previous=btn('‹',()=>showSlide(activeSlide-1),'church-notice-arrow');previous.setAttribute('aria-label','Aviso anterior');
+   const next=btn('›',()=>showSlide(activeSlide+1),'church-notice-arrow');next.setAttribute('aria-label','Próximo aviso');
+   controls.append(previous,dots,next);carousel.append(track,controls);
+   if(notices.length<2)controls.hidden=true;
+   carousel.addEventListener('mouseenter',()=>paused=true);carousel.addEventListener('mouseleave',()=>paused=false);
+   carousel.addEventListener('focusin',()=>paused=true);carousel.addEventListener('focusout',e=>{if(!carousel.contains(e.relatedTarget))paused=false});
+   carousel.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0]?.clientX??null},{passive:true});
+   carousel.addEventListener('touchend',e=>{if(touchStartX===null)return;const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)showSlide(activeSlide+(delta<0?1:-1));touchStartX=null},{passive:true});
+   if(notices.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    youthHomeCarouselTimer=window.setInterval(()=>{if(!paused&&!document.hidden)showSlide(activeSlide+1)},6500);
+   }
+   homeNotices.append(carousel);
+  }
+  const contactBox=$('youth-home-leader-contacts');contactBox.replaceChildren();(contacts.contacts||[]).slice(0,2).forEach(c=>{const row=el('div','home-leader-contact'),label=el('strong','',c.name),role=el('small','muted',c.role_label||'Liderança');row.append(label,role);if(c.whatsapp){let wa=c.whatsapp.replace(/\\D/g,'');if(wa.length===10||wa.length===11)wa='55'+wa;const link=el('a','whatsapp-contact-link','Conversar');link.href='https://wa.me/'+wa;link.target='_blank';link.rel='noopener';row.append(link)}contactBox.append(row)});if(!(contacts.contacts||[]).length)contactBox.textContent='Os contatos da liderança estarão disponíveis em breve.';
   const verse=data.daily_verse,verseBox=$('youth-daily-verse');verseBox.replaceChildren();if(verse){const quote=el('div','verse-text','“'+verse.summary+'”'),ref=el('div','verse-reference',verse.verse_reference),reflection=el('p','verse-reflection',verse.body||'');verseBox.append(quote,ref,reflection);if(verse.content_sources?.name)verseBox.append(el('small','verse-source','Fonte: '+verse.content_sources.name));if(verse.external_url){const link=el('a','verse-source-link','Abrir fonte do versículo');link.href=verse.external_url;link.target='_blank';link.rel='noopener noreferrer';verseBox.append(link)}}else verseBox.append(el('p','muted','O versículo do dia será publicado em breve.'));
   const word=arr[0];
   if(word){const title=el('h2','',word.title||'Palavra para hoje'),body=el('p','',cleanContentText(word.summary||word.body)||'Reserve alguns minutos para refletir e colocar essa palavra em prática.');box.append(title,body)}
