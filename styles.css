@@ -3262,3 +3262,8 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-notice-float.is-peeking .youth-notice-float-close{display:none!important;}
 #youth-notice-float.is-peeking .youth-notice-float-hint{display:block!important;}
 #youth-notice-float.is-dragging{transition:none!important;}
+
+/* v232 — prévia automática e expansão no primeiro toque; segundo toque abre Avisos */
+#youth-notice-float.is-peeking{transform-origin:center!important;animation:soifortes-notice-peek .48s cubic-bezier(.2,.85,.2,1) both!important}
+#youth-notice-float.is-manually-open{box-shadow:0 12px 34px rgba(53,29,82,.42),0 0 0 4px rgba(231,173,78,.25)!important}
+#youth-notice-float.is-peeking .youth-notice-float-hint{display:block!important;margin-top:4px!important;color:#fff2cf!important;font-size:9px!important;font-weight:800!important}
