@@ -2864,3 +2864,28 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-profile .profile-xp-guide-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
  #youth-profile .profile-xp-guide-row button{grid-column:1/-1;justify-self:start}
 }
+
+
+/* v198 — animação sutil da chama e destaque da sequência */
+@keyframes soifortes-flame-flicker{
+  0%,100%{transform:translateY(0) rotate(-3deg) scale(1);filter:drop-shadow(0 2px 3px rgba(194,111,27,.18))}
+  25%{transform:translateY(-2px) rotate(3deg) scale(1.07);filter:drop-shadow(0 4px 7px rgba(224,128,30,.32))}
+  50%{transform:translateY(0) rotate(-2deg) scale(.98);filter:drop-shadow(0 2px 4px rgba(194,111,27,.22))}
+  75%{transform:translateY(-1px) rotate(2deg) scale(1.04);filter:drop-shadow(0 4px 6px rgba(224,128,30,.28))}
+}
+@keyframes soifortes-flame-glow{
+  0%,100%{box-shadow:0 7px 15px rgba(196,135,44,.18),0 0 0 0 rgba(245,189,88,0)}
+  50%{box-shadow:0 8px 19px rgba(196,135,44,.25),0 0 0 6px rgba(245,189,88,.10)}
+}
+.daily-streak-icon,.profile-streak-mark{
+  animation:soifortes-flame-flicker 1.65s ease-in-out infinite,soifortes-flame-glow 2.4s ease-in-out infinite;
+  transform-origin:50% 78%;
+  will-change:transform,filter;
+}
+.daily-streak-card:hover .daily-streak-icon,
+#youth-profile .profile-streak-card:hover .profile-streak-mark{
+  animation-duration:1.1s,1.8s;
+}
+@media(prefers-reduced-motion:reduce){
+  .daily-streak-icon,.profile-streak-mark{animation:none!important;will-change:auto}
+}
