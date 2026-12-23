@@ -1741,11 +1741,12 @@ async function renderYouthCommunity(){
  const muralView=el('section','community-view community-mural-view');muralView.append(feed,createPublication);
  const createView=el('section','community-view community-create-view');createView.hidden=true;createView.append(createPanel);
  const extrasView=el('section','community-view community-extras-view');extrasView.hidden=true;extrasView.append(weeklyCard,studySection,devotionalForm);
- function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';if(view==='create')caption.focus();if(view==='extras')communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded',String(!communityToolsMenu.hidden))}
+ function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded','false');if(view==='create')caption.focus()}
  const communityTools=el('div','community-tools-fab');
  const communityToolsMenu=el('div','community-tools-fab-menu');communityToolsMenu.hidden=true;
+ const publishShortcut=btn('＋  Publicar no mural',()=>showCommunityView('create'),'community-tools-fab-item');communityToolsMenu.append(publishShortcut);
  const extrasShortcut=btn('✦  Estudos e devocionais',()=>showCommunityView('extras'),'community-tools-fab-item');communityToolsMenu.append(extrasShortcut);
- const communityToolsToggle=btn('＋',()=>{communityToolsMenu.hidden=!communityToolsMenu.hidden;communityToolsToggle.setAttribute('aria-expanded',String(!communityToolsMenu.hidden))},'community-tools-fab-toggle');communityToolsToggle.type='button';communityToolsToggle.setAttribute('aria-label','Abrir ferramentas da comunidade');communityToolsToggle.setAttribute('aria-expanded','false');
+ const communityToolsToggle=btn('＋',()=>{communityToolsMenu.hidden=!communityToolsMenu.hidden;communityToolsToggle.setAttribute('aria-expanded',String(!communityToolsMenu.hidden))},'community-tools-fab-toggle');communityToolsToggle.type='button';communityToolsToggle.setAttribute('aria-label','Abrir opções da comunidade');communityToolsToggle.setAttribute('aria-expanded','false');
  communityTools.append(communityToolsMenu,communityToolsToggle);
  box.append(muralView,createView,extrasView,communityTools);
  
