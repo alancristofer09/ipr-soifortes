@@ -1300,7 +1300,7 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  if(!dock){
   dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
   dock.setAttribute('aria-label','Abrir avisos');dock.setAttribute('title','Arraste pela tela para posicionar na lateral • Toque para abrir os avisos');
-  dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small><em class="youth-notice-float-hint">Toque para ver todos</em></span><b class="youth-notice-float-count" hidden></b>';
+  dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small><em class="youth-notice-float-hint">Toque para ver todos</em></span><span class="youth-notice-float-card"><img class="youth-notice-float-thumb" alt="" hidden><span class="youth-notice-float-card-copy"><b class="youth-notice-float-card-title">Avisos da igreja</b><small class="youth-notice-float-card-body">Fique por dentro das novidades</small></span></span><b class="youth-notice-float-count" hidden></b>';
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-position')||'null')}catch{return null}})();
   const initialSide=saved?.side==='left'?'left':'right';
   const initialTop=Number.isFinite(saved?.top)?saved.top:Math.round(innerHeight*.46);
@@ -1371,7 +1371,10 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    event.preventDefault();
    if(!dock.classList.contains('is-peeking')){showAutoPeek(6500,true);return;}
    window.clearTimeout(dock._peekTimer);
+   const dockSide=dock.dataset.dockSide||'right',dockTop=dock.getBoundingClientRect().top;
    dock.classList.remove('is-peeking','opens-left','opens-right','is-manually-open');
+   dock.style.setProperty('left',(dockSide==='left'?0:Math.max(0,innerWidth-48))+'px','important');
+   dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-dock.offsetHeight-88,dockTop))+'px','important');
    try{await youthSection('announcements')}catch(error){console.warn('Não foi possível abrir os avisos',error)}
   });
   window.addEventListener('resize',()=>{
@@ -1389,9 +1392,13 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  const urgent=unread.some(item=>item.priority==='urgent');
  const latest=unread[0]||active[0];
  const count=dock.querySelector('.youth-notice-float-count'),preview=dock.querySelector('.youth-notice-float-preview'),heading=dock.querySelector('.youth-notice-float-copy strong');
+ const card=dock.querySelector('.youth-notice-float-card'),thumb=dock.querySelector('.youth-notice-float-thumb'),cardTitle=dock.querySelector('.youth-notice-float-card-title'),cardBody=dock.querySelector('.youth-notice-float-card-body');
  count.hidden=!unread.length;count.textContent=unread.length>99?'99+':String(unread.length);
  heading.textContent=urgent?'Aviso importante':unread.length?unread.length+' aviso(s) novo(s)':'Avisos da igreja';
  preview.textContent=latest?(latest.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
+ cardTitle.textContent=latest?.title||'Avisos da igreja';
+ cardBody.textContent=latest?cleanContentText(latest.body||'Confira os detalhes deste comunicado.'):'Fique por dentro das novidades';
+ if(latest?.media_url&&latest.media_type==='image'){thumb.src=latest.media_url;thumb.hidden=false;card.classList.add('has-image')}else{thumb.removeAttribute('src');thumb.hidden=true;card.classList.remove('has-image')}
  dock.dataset.hasActive=active.length?'1':'0';
  dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
  dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos. Arraste para mover.':'Abrir avisos. Arraste para mover.');
