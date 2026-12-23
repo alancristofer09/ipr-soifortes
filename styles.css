@@ -2710,3 +2710,19 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 .admin-return-overview::before,.admin-return-overview::after{content:none}
 .admin-return-overview:hover{transform:translateX(-2px);background:#f0e5fa}
 @media(max-width:600px){.admin-return-overview{flex-basis:31px;width:31px;min-width:31px;height:31px;margin:3px 8px 0 0;border-radius:10px;font-size:19px}}
+
+
+/* Frequência individual recolhida por padrão para manter o painel de acompanhamento compacto */
+.pastoral-people-collapsible{margin-top:18px;padding:0;overflow:hidden}
+.pastoral-people-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;cursor:pointer;list-style:none}
+.pastoral-people-collapsible>summary::-webkit-details-marker{display:none}
+.pastoral-people-summary-copy{display:grid;gap:5px;min-width:0}
+.pastoral-people-summary-copy strong{font:800 16px Manrope;color:var(--text)}
+.pastoral-people-summary-copy small{font-size:11px;color:var(--muted);line-height:1.5}
+.pastoral-people-open-label{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #ded3eb;border-radius:10px;background:#f7f2fb;color:#65458f;font-size:11px;font-weight:800}
+.pastoral-people-open-label span{font-size:15px;transition:transform .2s}
+.pastoral-people-collapsible[open]>summary{border-bottom:1px solid var(--line)}
+.pastoral-people-collapsible[open] .pastoral-people-open-label span{transform:rotate(180deg)}
+.pastoral-people-content{padding:0 22px 20px}
+.pastoral-people-content>.helper-note{margin:16px 0}
+@media(max-width:600px){.pastoral-people-collapsible>summary{align-items:flex-start;padding:16px;gap:10px}.pastoral-people-open-label{font-size:10px;padding:7px 9px}.pastoral-people-content{padding:0 16px 16px}}
