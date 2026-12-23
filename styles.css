@@ -2604,7 +2604,7 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 /* Saudação do administrador apenas na visão geral; tipografia mais natural. */
 #dashboard-view>.dashboard-heading h1{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:-.8px}
 #dashboard-view>.dashboard-heading.admin-context-compact{min-height:0;padding:0;margin:0 0 8px;border:0;background:transparent;box-shadow:none;justify-content:flex-end}
-#dashboard-view>.dashboard-heading.admin-context-compact>div:first-child{display:none}
+#dashboard-view>.dashboard-heading.admin-context-compact>div:first-of-type{display:none}
 #dashboard-view>.dashboard-heading.admin-context-compact .dashboard-actions{margin-left:auto}
 
 
