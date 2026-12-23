@@ -1300,7 +1300,7 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  if(!dock){
   dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';
   dock.setAttribute('aria-label','Abrir avisos');dock.setAttribute('title','Arraste para mudar de lugar • Toque para abrir os avisos');
-  dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small></span><b class="youth-notice-float-count" hidden></b>';
+  dock.innerHTML='<span class="youth-notice-float-icon" aria-hidden="true">✦</span><span class="youth-notice-float-copy"><strong>Avisos</strong><small class="youth-notice-float-preview">Fique por dentro</small><em class="youth-notice-float-hint">Toque para ver todos</em></span><span class="youth-notice-float-close" aria-hidden="true">×</span><b class="youth-notice-float-count" hidden></b>';
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('ipr-youth-notice-position')||'null')}catch{return null}})();
   if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-58,saved.left))+'px','important');dock.style.setProperty('top',Math.max(88,Math.min(innerHeight-100,saved.top))+'px','important');dock.style.setProperty('right','auto','important')}
   else{dock.style.setProperty('left',Math.max(8,innerWidth-60)+'px','important');dock.style.setProperty('top',Math.round(innerHeight*.46)+'px','important');dock.style.setProperty('right','auto','important')}
@@ -1330,11 +1330,25 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
    dock.classList.add('is-dragging');
   },{passive:false});
   window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+  const setNoticePeek=open=>{
+   window.clearTimeout(dock._peekTimer);
+   if(open){
+    const rect=dock.getBoundingClientRect(),wide=Math.min(258,innerWidth-24),onRight=rect.left+rect.width/2>innerWidth/2;
+    dock.classList.toggle('opens-left',onRight);dock.classList.toggle('opens-right',!onRight);
+    dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-wide-8,onRight?rect.right-wide:rect.left))+'px','important');
+    dock.classList.add('is-peeking','is-manually-open');
+   }else{
+    dock.classList.remove('is-peeking','is-manually-open','opens-left','opens-right');
+    const rect=dock.getBoundingClientRect();
+    dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-56,rect.left))+'px','important');
+   }
+  };
   dock.addEventListener('click',event=>{
    if(Date.now()<suppressClickUntil||moved){event.preventDefault();event.stopImmediatePropagation();moved=false;return}
-   dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');
-   window.clearTimeout(dock._openTimer);dock._openTimer=window.setTimeout(()=>youthSection('announcements').catch(error=>alert(error.message)),380);
+   setNoticePeek(!dock.classList.contains('is-manually-open'));
   });
+  document.addEventListener('pointerdown',event=>{if(dock.classList.contains('is-manually-open')&&!dock.contains(event.target))setNoticePeek(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dock.classList.contains('is-manually-open'))setNoticePeek(false)});
   window.addEventListener('resize',()=>{
    if(!dock.isConnected)return;const r=dock.getBoundingClientRect();
    dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,r.left))+'px','important');
@@ -1352,10 +1366,10 @@ function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=fal
  preview.textContent=latest?(latest.title||'Toque para ver os comunicados'):'Tudo em dia por aqui';
  dock.classList.toggle('has-unread',unread.length>0);dock.classList.toggle('is-urgent',urgent);
  dock.setAttribute('aria-label',unread.length?'Abrir avisos. '+unread.length+' não lidos. Arraste para mover.':'Abrir avisos. Arraste para mover.');
- if(animate&&unread.length){dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),4200)}
+ if(animate&&unread.length&&!dock.classList.contains('is-manually-open')){dock.classList.remove('is-peeking');void dock.offsetWidth;dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>{if(!dock.classList.contains('is-manually-open'))dock.classList.remove('is-peeking','opens-left','opens-right')},4200)}
  if(!dock._idlePeekTimer){dock._idlePeekTimer=window.setInterval(()=>{
   if(!dock.isConnected||!active.length||document.hidden||document.getElementById('youth-announcements')&&!document.getElementById('youth-announcements').hidden||dock.classList.contains('is-dragging'))return;
-  dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking'),3600);
+  if(!dock.classList.contains('is-manually-open')){const rect=dock.getBoundingClientRect(),wide=Math.min(258,innerWidth-24),onRight=rect.left+rect.width/2>innerWidth/2;dock.classList.toggle('opens-left',onRight);dock.classList.toggle('opens-right',!onRight);dock.style.setProperty('left',Math.max(8,Math.min(innerWidth-wide-8,onRight?rect.right-wide:rect.left))+'px','important');dock.classList.add('is-peeking');window.clearTimeout(dock._peekTimer);dock._peekTimer=window.setTimeout(()=>dock.classList.remove('is-peeking','opens-left','opens-right'),3600)}
  },19000)}
 }
 function showYouthNoticeToast(notice){
