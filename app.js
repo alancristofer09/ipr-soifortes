@@ -1896,7 +1896,19 @@ async function renderYouthCommunity(){
   report.setAttribute('aria-label','Mais opções da publicação');
   top.append(avatar,identity,report);card.append(top);
   if(post.caption){const captionText=el('p','community-post-caption',post.caption);card.append(captionText)}
-  if(post.image_url){const media=el('div','community-post-media'),photo=el('img','community-post-image');photo.src=post.image_url;photo.alt='Foto compartilhada por '+(post.name||'participante');photo.loading='lazy';media.append(photo);card.append(media)}
+  if(post.image_url){const media=el('div','community-post-media'),photo=el('img','community-post-image');photo.src=post.image_url;photo.alt='Foto compartilhada por '+(post.name||'participante');photo.loading='lazy';media.append(photo);
+   media.classList.add('community-photo-zoomable');media.tabIndex=0;media.setAttribute('role','button');media.setAttribute('aria-label','Ampliar foto da publicação');
+   const openPhoto=()=>{
+    if(document.querySelector('.community-photo-lightbox'))return;
+    const overlay=el('div','community-photo-lightbox'),stage=el('div','community-photo-lightbox-stage'),large=el('img','community-photo-lightbox-image'),close=btn('×',closePhoto,'community-photo-lightbox-close');
+    function closePhoto(){overlay.remove();document.removeEventListener('keydown',onEscape)}
+    function onEscape(event){if(event.key==='Escape')closePhoto()}
+    large.src=post.image_url;large.alt=photo.alt;close.type='button';close.setAttribute('aria-label','Fechar foto ampliada');
+    stage.append(large);overlay.append(close,stage);overlay.addEventListener('click',event=>{if(event.target===overlay)closePhoto()});
+    document.addEventListener('keydown',onEscape);document.body.append(overlay);close.focus();
+   };
+   media.addEventListener('click',openPhoto);media.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhoto()}});
+   card.append(media)}
   const actions=el('div','community-post-actions');
   const like=btn((post.liked_by_me?'♥':'♡')+' Curtir · '+(post.likes_count||0),async()=>{like.disabled=true;try{await youthCall('community_like',{post_id:post.id,liked:!post.liked_by_me});await renderYouthCommunity()}catch(e){alert(e.message);like.disabled=false}},post.liked_by_me?'community-action is-liked':'community-action');like.title=post.liked_by_me?'Descurtir':'Curtir';
   const commentsButton=btn('▤ Comentar · '+(post.comments_count||0),async()=>{commentsButton.disabled=true;try{if(!conversation.hidden){conversation.hidden=true;commentsButton.classList.remove('is-active');commentsButton.textContent='▤ Comentar · '+(post.comments_count||0);return}const full=await youthCall('community_comments',{post_id:post.id});conversation.replaceChildren();(full.comments||[]).forEach(c=>{const line=el('p','community-comment');line.append(el('strong','',c.name+': '),document.createTextNode(c.body));conversation.append(line)});if(!full.comments?.length)conversation.append(el('p','muted community-no-comments','Seja o primeiro a comentar este momento.'));conversation.append(commentTools,commentForm);conversation.hidden=false;commentsButton.classList.add('is-active');commentsButton.textContent='▤ Fechar comentários · '+(post.comments_count||0);commentInput.focus()}catch(e){alert(e.message)}finally{commentsButton.disabled=false}},'community-action community-comment-trigger');commentsButton.title='Comentar';
