@@ -4532,3 +4532,24 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
  #youth-view .community-prompt-card{align-items:flex-start;flex-direction:column;gap:11px;padding:15px}
  #youth-view .community-prompt-action{width:100%!important}
 }
+
+
+/* CTA da pergunta diária: contraste e presença sem alterar o card */
+#youth-view .community-prompt-action{
+ background:linear-gradient(135deg,#70439a 0%,#593078 100%)!important;
+ border:1px solid #593078!important;
+ color:#fff!important;
+ font-weight:850!important;
+ box-shadow:0 5px 13px rgba(82,48,112,.24)!important;
+ text-shadow:0 1px 1px rgba(35,18,50,.12);
+}
+#youth-view .community-prompt-action:hover,
+#youth-view .community-prompt-action:focus-visible{
+ background:linear-gradient(135deg,#8052a8 0%,#654083 100%)!important;
+ border-color:#654083!important;
+ color:#fff!important;
+ box-shadow:0 7px 16px rgba(82,48,112,.3)!important;
+ outline:2px solid rgba(112,67,154,.2);
+ outline-offset:2px;
+}
+#youth-view .community-prompt-action:active{transform:translateY(1px)}
