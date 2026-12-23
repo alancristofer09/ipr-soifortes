@@ -1295,7 +1295,7 @@ function updateYouthCommunityBadge(data){
  button.setAttribute('aria-label','Comunidade. '+pending+' enquete(s) aguardando seu voto.');
 }
 function renderYouthNoticeFloat(announcements=[],acknowledgements=[],animate=false){
- if(!state.youthToken||!$('youth-view'))return;
+ if(!state.youth||!$('youth-view')||$('youth-view').hidden)return;
  let dock=document.getElementById('youth-notice-float');
  if(!dock){
   dock=el('button','youth-notice-float');dock.id='youth-notice-float';dock.type='button';dock.style.left='auto';dock.style.right='14px';dock.style.top='48%';
