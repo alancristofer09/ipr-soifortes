@@ -4487,3 +4487,15 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 #youth-view .community-poll-vote-count{display:inline-flex!important;flex:0 0 24px!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;margin:0 2px 0 auto!important;padding:0!important;border-radius:8px!important;background:#f1eef3!important;color:#766b7b!important;font:750 10px/1 Manrope,sans-serif!important}
 #youth-view .community-poll-option-row.is-leading .community-poll-vote-count{background:#e9def0!important;color:#593779!important}
 @media(max-width:520px){#youth-view .community-poll-option-row{padding:7px 1px!important}#youth-view .community-poll-option-vote{font-size:11.5px!important}}
+
+
+/* v263 — somente cores das enquetes; preserva integralmente o layout v262 */
+#youth-view .community-poll-option-row{border-bottom-color:#e8deee!important}
+#youth-view .community-poll-option-vote{color:#51405f!important}
+#youth-view .community-poll-option-row.is-leading{background:#faf6fd!important}
+#youth-view .community-poll-option-row.is-leading .community-poll-option-vote{color:#684487!important}
+#youth-view .community-poll-option-row.is-selected{background:#f4f8f3!important}
+#youth-view .community-poll-option-row.is-selected .community-poll-option-vote{color:#46684d!important}
+#youth-view .community-poll-vote-count{background:#f0e9f5!important;color:#73588a!important}
+#youth-view .community-poll-option-row.is-leading .community-poll-vote-count{background:#e9ddf2!important;color:#65427f!important}
+#youth-view .community-poll-option-row.is-selected .community-poll-vote-count{background:#e2eee1!important;color:#4d704f!important}
