@@ -2945,3 +2945,7 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
  #youth-home .youth-home-notice.is-unread,
  #youth-home .youth-home-notice.is-unread.priority-urgent{animation:none!important;transition:none!important}
 }
+
+
+/* v201 — saudação do participante somente na página inicial */
+#youth-view:not(.youth-home-active)>.dashboard-heading{display:none!important}
