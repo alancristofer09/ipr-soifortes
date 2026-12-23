@@ -2889,3 +2889,59 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 @media(prefers-reduced-motion:reduce){
   .daily-streak-icon,.profile-streak-mark{animation:none!important;will-change:auto}
 }
+
+
+/* v199 — avisos com identidade por prioridade e movimento discreto */
+@keyframes soifortes-notice-arrive{
+ from{opacity:0;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes soifortes-urgent-glow{
+ 0%,100%{box-shadow:0 5px 16px rgba(175,65,65,.07),0 0 0 0 rgba(202,76,76,0)}
+ 50%{box-shadow:0 7px 20px rgba(175,65,65,.12),0 0 0 3px rgba(202,76,76,.055)}
+}
+#youth-home .youth-home-notice{
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#youth-home .youth-home-notice.is-unread{
+ animation:soifortes-notice-arrive .42s ease both;
+}
+#youth-home .youth-home-notice.is-unread.priority-urgent{
+ border:1px solid #f0c9c7!important;
+ border-left:4px solid #c95b5b!important;
+ background:linear-gradient(112deg,#fff5f3 0%,#fff 58%,#fffafa 100%)!important;
+ animation:soifortes-notice-arrive .42s ease both,soifortes-urgent-glow 3.2s ease-in-out .5s infinite;
+}
+#youth-home .youth-home-notice.is-unread:has(.priority-important){
+ border:1px solid #f0dfb9!important;
+ border-left:4px solid #d2a24c!important;
+ background:linear-gradient(112deg,#fff9e9 0%,#fff 66%)!important;
+}
+#youth-home .youth-home-notice-tag.priority-urgent{
+ background:#fbe2e0!important;color:#a83d42!important;
+}
+#youth-home .youth-home-notice-tag.priority-urgent:before{content:"⚠";margin-right:5px;font-size:10px}
+#youth-home .youth-home-notice-tag.priority-important{
+ background:#fff0ce!important;color:#89601f!important;
+}
+#youth-home .youth-home-notice-tag.priority-important:before{content:"✦";margin-right:5px;font-size:10px}
+#youth-home .youth-home-notice-tag.priority-normal{
+ background:#eee7f7!important;color:#6d4c8d!important;
+}
+#youth-home .youth-home-notice.is-unread .youth-home-unread{
+ background:#eee5f8;color:#704b91;font-weight:900;letter-spacing:.35px;
+}
+#youth-home .youth-home-notice.is-unread.priority-urgent .youth-home-unread{
+ background:#f8dfdc;color:#a83d42;
+}
+#youth-home .youth-home-notice.is-unread.priority-important .youth-home-unread{
+ background:#fff0ce;color:#89601f;
+}
+#youth-home .youth-home-notice:hover{
+ transform:translateY(-2px);box-shadow:0 9px 20px rgba(57,35,79,.09)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #youth-home .youth-home-notice,
+ #youth-home .youth-home-notice.is-unread,
+ #youth-home .youth-home-notice.is-unread.priority-urgent{animation:none!important;transition:none!important}
+}
