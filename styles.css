@@ -4242,3 +4242,15 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 #youth-notice-float{will-change:width,left,opacity!important;transition:width .32s ease,min-width .32s ease,max-width .32s ease,height .32s ease,min-height .32s ease,opacity .2s ease,box-shadow .25s ease!important}
 #youth-notice-float.is-peeking{animation:none!important;transform:none!important}
 @media(max-width:520px){#youth-view .community-polls-section{padding:14px!important;border-radius:17px!important}#youth-view .community-poll-card{padding:12px!important}#youth-view .community-poll-option-row button{min-height:38px!important;font-size:11px!important}}
+
+
+/* v257 — neutraliza keyframes antigos que ainda aplicavam translate/scale ao atalho */
+#youth-notice-float.is-opening,
+#youth-notice-float.is-peeking:not(.is-dragging),
+#youth-notice-float.has-unread{
+ animation:none!important;
+ transform:none!important;
+}
+#youth-notice-float.is-peeking:not(.is-dragging){
+ transition:width .32s ease,min-width .32s ease,max-width .32s ease,height .32s ease,min-height .32s ease,opacity .2s ease,box-shadow .25s ease!important;
+}
