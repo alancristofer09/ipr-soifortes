@@ -3088,3 +3088,19 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 #youth-home .church-notice-track::-webkit-scrollbar{display:none}
 #youth-home .church-notice-slide{display:grid!important;position:relative!important;inset:auto!important;align-self:stretch!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;margin:0!important;scroll-snap-align:start!important;scroll-snap-stop:always}
 #youth-home .church-notice-slide[hidden]{display:none!important}
+
+
+/* v215 — notificação do participante com hierarquia visual e fundo no bloco de texto */
+.youth-live-notice-toast{gap:11px;padding:11px;border:1px solid rgba(224,205,245,.9);border-radius:19px;background:linear-gradient(135deg,#39204f 0%,#68418b 58%,#8663a5 100%);box-shadow:0 16px 42px rgba(34,17,49,.34),inset 0 1px 0 rgba(255,255,255,.18)}
+.youth-live-notice-icon{width:43px;height:43px;flex-basis:43px;border-radius:14px;background:linear-gradient(145deg,#f8e8c8,#e8c987);color:#4b2b63;box-shadow:0 4px 12px rgba(20,10,30,.18)}
+.youth-live-notice-copy{padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.youth-live-notice-copy strong{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:1px;color:#ffe5ae}
+.youth-live-notice-copy small{font-size:12px;line-height:1.4;font-weight:650;color:#fff}
+.youth-live-notice-open{background:linear-gradient(135deg,#ffe7b0,#eacb83)!important;color:#432454!important;border-radius:11px!important;padding:10px 12px!important;box-shadow:0 4px 12px rgba(20,10,30,.18);font-size:9px!important}
+.youth-live-notice-close{align-self:flex-start;width:25px;height:25px;border-radius:50%!important;background:rgba(255,255,255,.12)!important;color:#fff!important;line-height:1}
+.youth-live-notice-toast.is-important{background:linear-gradient(135deg,#39204f,#76508c 65%,#9a7950);border-color:#e4c88e}
+.youth-live-notice-toast.is-urgent{background:linear-gradient(135deg,#681f36,#a63849 62%,#c16b58);border-color:#f0b2a9;box-shadow:0 16px 42px rgba(112,27,49,.38),inset 0 1px 0 rgba(255,255,255,.2)}
+.youth-live-notice-toast.is-urgent .youth-live-notice-icon{background:linear-gradient(145deg,#fff0e4,#f4c4b7);color:#982c3e}
+.youth-live-notice-toast.is-urgent .youth-live-notice-copy{background:rgba(70,12,29,.28);border-color:rgba(255,226,221,.25)}
+.youth-live-notice-toast.is-urgent .youth-live-notice-copy strong{color:#ffe0c9}
+@media(max-width:560px){.youth-live-notice-toast{gap:7px;padding:9px;border-radius:16px}.youth-live-notice-icon{width:36px;height:36px;flex-basis:36px}.youth-live-notice-copy{padding:8px 9px}.youth-live-notice-copy small{font-size:11px}.youth-live-notice-open{padding:8px 9px!important}}
