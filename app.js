@@ -323,6 +323,7 @@ $('youth-poll-form')?.addEventListener('submit',async e=>{
 
 async function showSection(name){
  const isOverview=name==='overview';
+ const adminHeading=document.querySelector('#dashboard-view>.dashboard-heading');if(adminHeading)adminHeading.classList.toggle('admin-context-compact',!isOverview);
  const backOverview=$('admin-back-overview');if(backOverview)backOverview.hidden=isOverview;
  const topStats=$('admin-top-stats');if(topStats)topStats.hidden=!isOverview;
  document.querySelectorAll('.admin-quick-access,.admin-all-tools,#admin-participant-card').forEach(el=>el.hidden=!isOverview);
