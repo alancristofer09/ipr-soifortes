@@ -4553,3 +4553,16 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
  outline-offset:2px;
 }
 #youth-view .community-prompt-action:active{transform:translateY(1px)}
+
+
+/* v268 — jornada por fase de vida: conteúdo contextual sem alterar XP ou ranking */
+#youth-view .age-journey-card{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #e8deee;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#faf7fc 100%);box-shadow:0 7px 20px rgba(65,38,83,.055)}
+#youth-view .age-journey-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#youth-view .age-journey-top .eyebrow{margin:0;color:#806b8d;font-size:9px;letter-spacing:.09em}
+#youth-view .age-journey-age{flex:0 0 auto;padding:5px 8px;border-radius:20px;background:#eee6f3;color:#65427f;font-size:9px;font-weight:850}
+#youth-view .age-journey-card h3{margin:0;color:#402b50;font:850 16px/1.3 Manrope,sans-serif}
+#youth-view .age-journey-description{margin:0;color:#665a6e;font-size:12px;line-height:1.6}
+#youth-view .age-journey-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+#youth-view .age-journey-action{min-height:34px!important;padding:8px 10px!important;border:1px solid #e5d9ed!important;border-radius:10px!important;background:#f6f1f9!important;color:#5e3d77!important;font-size:10px!important;font-weight:800!important;box-shadow:none!important}
+#youth-view .age-journey-action:hover,#youth-view .age-journey-action:focus-visible{background:#ece2f3!important;border-color:#d7c4e5!important;color:#482d61!important}
+@media(max-width:520px){#youth-view .age-journey-card{padding:15px}.age-journey-actions{display:grid!important;grid-template-columns:1fr}.age-journey-action{width:100%!important}}
