@@ -1819,6 +1819,7 @@ function renderDevotionalDice(host){
 }
 
 async function renderYouthCommunity(){
+ if(communityChatPollTimer){clearInterval(communityChatPollTimer);communityChatPollTimer=null}
  document.querySelectorAll('.community-tools-fab').forEach(node=>node.remove());
  const box=$('youth-community-content');box.replaceChildren();
  let data;
@@ -1828,7 +1829,7 @@ async function renderYouthCommunity(){
   const retry=btn('Tentar novamente',()=>renderYouthCommunity().catch(e=>console.warn('Falha ao recarregar comunidade',e)),'primary');
   failed.append(retry);box.append(failed);return;
  }
- const heading=el('div','page-section-heading community-page-title');heading.append(el('span','eyebrow','UM ESPAÇO DE COMUNHÃO'),el('h2','','Comunidade'),el('p','community-page-subtitle','Compartilhe o que inspira você e celebre os passos da juventude.'));box.append(heading);
+ const heading=el('div','page-section-heading community-page-title');heading.append(el('span','eyebrow','UM ESPAÇO DE COMUNHÃO'),el('h2','','Comunidade'),el('p','community-page-subtitle','Converse com a juventude e acompanhe as partilhas de todos.'));box.append(heading);
  if(data.restricted){box.append(el('section','panel','Peça ajuda a um responsável ou converse com a liderança da igreja.'));return}
 
  const feed=el('section','community-feed');
@@ -2030,7 +2031,7 @@ async function renderYouthCommunity(){
  showCommunityView('chat');
  await refreshCommunityChat(true);
  if(communityChatPollTimer)clearInterval(communityChatPollTimer);
- communityChatPollTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!chatView.hidden)refreshCommunityChat(false)},6500);
+ if(!$('youth-community').hidden)communityChatPollTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!chatView.hidden)refreshCommunityChat(false)},6500);
  
 
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
