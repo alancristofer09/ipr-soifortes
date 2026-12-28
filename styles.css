@@ -4527,6 +4527,10 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 
 /* Comunidade viva: pergunta diária e ordenação do feed, sem alterar interações ou XP */
 #youth-view .community-prompt-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;padding:17px 18px;border:1px solid #e9def1;border-radius:18px;background:linear-gradient(115deg,#fbf7fd 0%,#f4edf9 58%,#f8f5fb 100%);box-shadow:0 7px 20px rgba(65,38,83,.055)}
+#youth-view .community-empty-welcome{display:grid;justify-items:center;gap:9px;padding:25px 20px;text-align:center;border:1px dashed #d9c9e7!important;background:linear-gradient(145deg,#fbf8fd,#fff)!important}
+#youth-view .community-empty-welcome>strong{color:#4d3562;font:800 15px Manrope,sans-serif}
+#youth-view .community-empty-welcome>p{max-width:440px;margin:0;color:#756982;font-size:12px;line-height:1.6}
+#youth-view .community-empty-action{margin-top:3px}
 #youth-view .community-prompt-copy{min-width:0;flex:1}
 #youth-view .community-prompt-copy h3{margin:5px 0 6px;color:#452b5d;font:800 15px/1.3 Manrope,sans-serif}
 #youth-view .community-prompt-copy p{margin:0;color:#574765;font-size:13px;line-height:1.5;font-weight:700}
