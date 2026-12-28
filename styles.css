@@ -4628,3 +4628,6 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
  #youth-view .community-chat-body{font-size:12px}
  #youth-view .community-chat-form{padding:9px}
 }
+
+#youth-view .community-chat-hide{display:block;margin:5px 0 0 auto;padding:3px 6px!important;min-height:0!important;border:0!important;background:transparent!important;color:#9a7180!important;font-size:9px!important;box-shadow:none!important}
+#youth-view .community-chat-hide:hover{color:#a33f57!important;text-decoration:underline}
