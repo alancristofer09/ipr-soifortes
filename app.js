@@ -28,6 +28,7 @@ const APP_VERSION='0.3.00';
 if($('app-version'))$('app-version').textContent='v'+APP_VERSION;
 const state={staff:null,adminUser:null,adminParticipantMode:false,attendance:null,youthToken:null,youth:null,youthProfile:null,groups:[],pushRegistered:false,pushEndpoint:null};
 let youthNoticeMonitorTimer=null;
+let communityChatPollTimer=null;
 let youthHomeCarouselTimer=null;
 let youthKnownNoticeIds=new Set();
 let calendarFocusSessionId=null,calendarFocusParticipantId=null;
@@ -1957,7 +1958,65 @@ async function renderYouthCommunity(){
  promptCard.append(promptCopy,promptAction);
  const createView=el('section','community-view community-create-view');createView.hidden=true;createView.append(createPanel);
  const extrasView=el('section','community-view community-extras-view');extrasView.hidden=true;extrasView.append(weeklyCard,studySection,devotionalForm);
- function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded','false');if(view==='create')caption.focus()}
+ const chatView=el('section','community-view community-chat-view');
+ const chatPanel=el('section','panel community-chat-panel');
+ const chatTop=el('div','community-chat-top'),chatIdentity=el('div','community-chat-identity');
+ const chatMark=el('span','community-chat-mark','✦'),chatTitle=el('strong','','Juventude Ipê Soifortes'),chatSubtitle=el('small','','Grupo geral · Todo mundo junto');
+ chatIdentity.append(chatTitle,chatSubtitle);chatTop.append(chatMark,chatIdentity);
+ const chatMessagesBox=el('div','community-chat-messages');chatMessagesBox.setAttribute('role','log');chatMessagesBox.setAttribute('aria-live','polite');chatMessagesBox.setAttribute('aria-label','Mensagens do grupo da juventude');chatMessagesBox.append(el('p','community-chat-loading','Carregando conversa…'));
+ const chatStatus=el('p','community-chat-status','');
+ const chatForm=el('form','community-chat-form');
+ const chatInput=el('textarea','community-chat-input');chatInput.rows=1;chatInput.maxLength=1200;chatInput.placeholder='Mensagem para a juventude…';chatInput.setAttribute('aria-label','Escreva uma mensagem');
+ const chatSend=btn('➤',null,'community-chat-send');chatSend.type='submit';chatSend.setAttribute('aria-label','Enviar mensagem');
+ chatForm.append(chatInput,chatSend);chatPanel.append(chatTop,chatMessagesBox,chatStatus,chatForm);chatView.append(chatPanel);
+ let lastChatMessageId=null;
+ function paintChatMessages(messages,forceBottom=false){
+  const nearBottom=chatMessagesBox.scrollHeight-chatMessagesBox.scrollTop-chatMessagesBox.clientHeight<110;
+  chatMessagesBox.replaceChildren();
+  if(!messages.length){chatMessagesBox.append(el('div','community-chat-empty', 'A conversa começa aqui. Dê um oi para a juventude!'));lastChatMessageId=null;return}
+  messages.forEach(message=>{
+   const mine=message.participant_id===state.youth?.id;
+   const row=el('div','community-chat-row'+(mine?' is-mine':''));
+   const avatar=el('span','community-chat-avatar',(message.name||'J').trim().slice(0,1).toUpperCase());
+   const bubble=el('div','community-chat-bubble');
+   if(!mine)bubble.append(el('strong','community-chat-name',message.name||'Participante'));
+   bubble.append(el('p','community-chat-body',message.body));
+   const stamp=new Date(message.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+   bubble.append(el('small','community-chat-time',stamp));
+   if(mine)row.append(bubble);else row.append(avatar,bubble);
+   chatMessagesBox.append(row);
+  });
+  lastChatMessageId=messages[messages.length-1]?.id||null;
+  if(forceBottom||nearBottom)chatMessagesBox.scrollTop=chatMessagesBox.scrollHeight;
+ }
+ async function refreshCommunityChat(forceBottom=false){
+  try{
+   const result=await youthCall('community_chat');
+   if(result.restricted)return;
+   const messages=result.messages||[],latest=messages[messages.length-1]?.id||null;
+   if(forceBottom||latest!==lastChatMessageId)paintChatMessages(messages,forceBottom||lastChatMessageId===null);
+   chatStatus.textContent='';
+  }catch(error){chatStatus.textContent=error.message||'Não foi possível atualizar a conversa.'}
+ }
+ chatForm.addEventListener('submit',async event=>{
+  event.preventDefault();const message=chatInput.value.trim();if(!message)return;
+  chatSend.disabled=true;chatStatus.textContent='Enviando…';
+  try{await youthCall('community_send_message',{message});chatInput.value='';await refreshCommunityChat(true);chatInput.focus()}
+  catch(error){chatStatus.textContent=error.message||'Não foi possível enviar sua mensagem.'}
+  finally{chatSend.disabled=false}
+ });
+ chatInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatForm.requestSubmit()}});
+ const communityTabs=el('nav','community-section-tabs');communityTabs.setAttribute('aria-label','Seções da comunidade');
+ const tabChat=btn('Conversa',()=>showCommunityView('chat'),'community-section-tab is-active');
+ const tabMural=btn('Publicações',()=>showCommunityView('mural'),'community-section-tab');
+ const tabExtras=btn('Estudos e enquetes',()=>showCommunityView('extras'),'community-section-tab');
+ communityTabs.append(tabChat,tabMural,tabExtras);
+ function showCommunityView(view){
+  chatView.hidden=view!=='chat';muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';communityTabs.hidden=view==='create';
+  tabChat.classList.toggle('is-active',view==='chat');tabMural.classList.toggle('is-active',view==='mural'||view==='create');tabExtras.classList.toggle('is-active',view==='extras');
+  communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded','false');
+  if(view==='create')caption.focus();if(view==='chat')chatInput.focus();
+ }
  if(emptyState){const startPosting=btn('Compartilhar primeiro momento  →',()=>showCommunityView('create'),'primary small-button community-empty-action');emptyState.append(startPosting)}
  muralView.insertBefore(promptCard,feed);
  const communityTools=el('div','community-tools-fab');
@@ -1966,8 +2025,12 @@ async function renderYouthCommunity(){
  const extrasShortcut=btn('✦  Estudos e devocionais',()=>showCommunityView('extras'),'community-tools-fab-item');communityToolsMenu.append(extrasShortcut);
  const communityToolsToggle=btn('＋',()=>{communityToolsMenu.hidden=!communityToolsMenu.hidden;communityToolsToggle.setAttribute('aria-expanded',String(!communityToolsMenu.hidden))},'community-tools-fab-toggle');communityToolsToggle.type='button';communityToolsToggle.setAttribute('aria-label','Abrir opções da comunidade');communityToolsToggle.setAttribute('aria-expanded','false');
  communityTools.append(communityToolsMenu,communityToolsToggle);
- box.append(muralView,createView,extrasView);
+ box.append(communityTabs,chatView,muralView,createView,extrasView);
  document.body.append(communityTools);
+ showCommunityView('chat');
+ await refreshCommunityChat(true);
+ if(communityChatPollTimer)clearInterval(communityChatPollTimer);
+ communityChatPollTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!chatView.hidden)refreshCommunityChat(false)},6500);
  
 
  const pollSection=el('section','panel community-polls-section');pollSection.append(el('h3','','Enquetes da juventude'),el('p','muted','Escolha uma opção. Você pode alterar seu voto enquanto a enquete estiver aberta.'));
@@ -2056,6 +2119,7 @@ function renderAgeJourney(profile,mount){
  mount.append(card);
 }
 async function youthSection(name){
+ if(name!=='community'&&communityChatPollTimer){clearInterval(communityChatPollTimer);communityChatPollTimer=null}
  document.body.classList.toggle('community-tools-active',name==='community');
  if(name==='explore'){
   $('youth-view').classList.remove('youth-home-active');
