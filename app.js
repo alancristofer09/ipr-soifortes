@@ -1982,8 +1982,9 @@ async function renderYouthCommunity(){
    const bubble=el('div','community-chat-bubble');
    if(!mine)bubble.append(el('strong','community-chat-name',message.name||'Participante'));
    bubble.append(el('p','community-chat-body',message.body));
-   const stamp=new Date(message.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+   const created=new Date(message.created_at),timeLabel=created.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),stamp=created.toDateString()===new Date().toDateString()?timeLabel:created.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+timeLabel;
    bubble.append(el('small','community-chat-time',stamp));
+   if(state.adminParticipantMode){const moderate=btn('Ocultar',async()=>{if(!confirm('Ocultar esta mensagem para todos?'))return;moderate.disabled=true;try{await youthCall('community_chat_hide_message',{message_id:message.id});await refreshCommunityChat(true)}catch(error){alert(error.message);moderate.disabled=false}},'community-chat-hide');moderate.type='button';bubble.append(moderate)}
    if(mine)row.append(bubble);else row.append(avatar,bubble);
    chatMessagesBox.append(row);
   });
