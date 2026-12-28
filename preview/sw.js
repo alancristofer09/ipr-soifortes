@@ -1,5 +1,5 @@
-const CACHE='ipr-soifortes-shell-v268';;;
-const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon-64.png','./logo.svg'];
+const CACHE='ipr-soifortes-preview-shell-v269';;;
+const FILES=['./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./logo.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith('ipr-soifortes-shell-')&&key!==CACHE).map(key=>caches.delete(key)));
+    await Promise.all(keys.filter(key=>key.startsWith('ipr-soifortes-preview-shell-')&&key!==CACHE).map(key=>caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -17,8 +17,8 @@ self.addEventListener('push',event=>{
   const isInvite=data.kind==='invite';
   event.waitUntil(self.registration.showNotification(data.title||'IPR SOIFORTES | Nova mensagem',{
     body:data.body||'Há uma nova comunicação da juventude.',
-    icon:'./icon-64.png',
-    badge:'./icon-64.png',
+    icon:'./icon.svg',
+    badge:'./icon.svg',
     image:data.image||undefined,
     tag:data.tag||('ipr-soifortes-'+Date.now()),
     renotify:true,
