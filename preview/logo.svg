@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">IPR SOIFORTES</title><desc id="d">Ícone roxo com uma cruz dourada iluminada sobre montanhas em tons de roxo.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#21105f"/><stop offset=".58" stop-color="#24106c"/><stop offset="1" stop-color="#10083c"/></linearGradient>
+ <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9b55f4"/><stop offset="1" stop-color="#4320a7"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4a0"/><stop offset=".55" stop-color="#ffd447"/><stop offset="1" stop-color="#f49a21"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffdc68" stop-opacity=".95"/><stop offset="1" stop-color="#ff9b2e" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="13" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<ellipse cx="256" cy="270" rx="165" ry="140" fill="url(#sun)"/>
+<path d="M256 91v188M191 157h130" fill="none" stroke="#ffb52f" stroke-width="47" stroke-linecap="round" opacity=".55" filter="url(#glow)"/>
+<path d="M256 91v188M191 157h130" fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M0 350 91 302l61 35 104-72 91 70 67-34 98 49v162H0Z" fill="url(#mount)"/>
+<path d="m0 383 90-81 68 55 98-92 90 83 76-46 90 72v138H0Z" fill="#5425bd"/>
+<path d="m0 414 106-67 61 37 89-48 93 54 75-40 88 51v111H0Z" fill="#32147f"/>
+<path d="m0 455 117-60 80 37 59-31 92 48 73-36 91 46v53H0Z" fill="#160b50"/>
+<path d="M0 350 91 302l61 35 104-72 91 70 67-34 98 49" fill="none" stroke="#c18aff" stroke-opacity=".38" stroke-width="5"/>
+</svg>
