@@ -1852,7 +1852,7 @@ async function renderYouthCommunity(){
    const {error:uploadError}=await db.storage.from('youth-community-media').uploadToSignedUrl(signed.path,signed.token,selected,{contentType:selected.type,cacheControl:'3600',upsert:false});
    if(uploadError)throw uploadError;
    await youthCall('community_create_post',{image_path:signed.path,caption:caption.value.trim()});
-   composer.reset();preview.hidden=true;preview.removeAttribute('src');fileLabel.querySelector('span:last-of-type').textContent='Adicionar foto da leitura';
+   composer.reset();preview.hidden=true;preview.removeAttribute('src');fileLabel.querySelector('span:last-of-type').textContent='Escolher uma foto para acompanhar sua publicação';
    publishStatus.textContent='Seu momento foi publicado!';
    await renderYouthCommunity();
   }catch(error){publishStatus.textContent=error.message;publish.disabled=false;publish.textContent='Publicar no mural  →'}
