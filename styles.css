@@ -2793,6 +2793,14 @@ input:focus,select:focus,textarea:focus{border-color:#a985eb!important;box-shado
 }
 .share-app-button:before{content:"↗";font-size:16px;font-weight:800;line-height:1}
 .share-app-button:hover{transform:translateY(-1px);background:#e7daf2!important}
+.youth-home-streak{margin:10px 0 14px}
+#youth-home-streak .daily-streak-card{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:9px 13px;border-radius:14px;box-shadow:0 4px 12px rgba(103,76,39,.06)}
+#youth-home-streak .daily-streak-icon{width:36px;height:36px;border-radius:11px;font-size:20px}
+#youth-home-streak .daily-streak-copy .eyebrow{font-size:8px;letter-spacing:1px}
+#youth-home-streak .daily-streak-copy strong{margin:1px 0;font-size:16px}
+#youth-home-streak .daily-streak-copy p{display:none}
+#youth-home-streak .daily-streak-link{grid-column:auto;justify-self:end;margin:0!important;min-height:29px!important;padding:5px 9px!important;font-size:9px!important;white-space:nowrap}
+@media(max-width:420px){#youth-home-streak .daily-streak-card{grid-template-columns:34px minmax(0,1fr);padding:8px 10px}#youth-home-streak .daily-streak-link{grid-column:2;justify-self:start;margin-top:1px!important}}
 .daily-streak-card{
  position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;
  min-width:0;padding:17px 18px;border:1px solid rgba(229,194,119,.42);border-radius:19px;
