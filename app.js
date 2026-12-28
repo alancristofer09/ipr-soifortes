@@ -1834,11 +1834,11 @@ async function renderYouthCommunity(){
  const composer=el('form','panel community-composer');
  composer.append(el('div','community-composer-heading','',''));
  const composerTitle=el('div','community-composer-title');
- composerTitle.append(el('span','community-composer-icon','✦'),el('div','','Compartilhe seu momento'),el('small','','Uma foto da sua leitura, uma reflexão ou algo que te inspirou.'));
- const caption=el('textarea','community-caption');caption.rows=3;caption.maxLength=600;caption.placeholder='O que Deus falou com você hoje?';
- const safetyNote=el('small','community-safety-note','Compartilhe fotos da sua Bíblia, caderno ou leitura. Evite expor dados pessoais ou publicar fotos de outras pessoas sem autorização.');
+ composerTitle.append(el('span','community-composer-icon','✦'),el('div','','Chega mais, compartilha com a gente'),el('small','','Vale uma foto da sua leitura, de um encontro ou de um momento simples da semana.'));
+ const caption=el('textarea','community-caption');caption.rows=3;caption.maxLength=600;caption.placeholder='Conte o que aconteceu, o que passou pela sua cabeça ou o que você gostaria de dividir…';
+ const safetyNote=el('small','community-safety-note','Uma legenda do seu jeito já aproxima a galera. Ao escolher a foto, evite expor dados pessoais ou outras pessoas sem autorização.');
  const file=el('input','community-photo-input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.required=true;
- const fileLabel=el('label','community-photo-label');fileLabel.append(el('span','community-photo-label-icon','＋'),el('span','','Adicionar foto da leitura'));fileLabel.append(file);
+ const fileLabel=el('label','community-photo-label');fileLabel.append(el('span','community-photo-label-icon','＋'),el('span','','Escolher uma foto para acompanhar sua publicação'));fileLabel.append(file);
  const preview=el('img','community-photo-preview');preview.hidden=true;preview.alt='Prévia da foto escolhida';
  file.addEventListener('change',()=>{const selected=file.files?.[0];if(!selected){preview.hidden=true;preview.removeAttribute('src');return}if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>5*1024*1024){file.value='';preview.hidden=true;alert('Escolha uma foto JPG, PNG ou WebP de até 5 MB.');return}preview.src=URL.createObjectURL(selected);preview.hidden=false;fileLabel.querySelector('span:last-of-type').textContent=selected.name});
  const publish=btn('Publicar no mural  →',null,'primary community-publish');publish.type='submit';const publishStatus=el('p','message','');
@@ -1896,7 +1896,7 @@ async function renderYouthCommunity(){
   sortRecent.classList.toggle('is-active',mode==='recent');sortPopular.classList.toggle('is-active',mode==='popular');
  }
  feedSort.append(el('span','community-feed-sort-label','Ver:'),sortRecent,sortPopular);feed.append(feedSort);
- if(!data.posts?.length)feed.append(el('div','panel community-empty', 'O mural está começando! Compartilhe uma foto da sua leitura e incentive a juventude.'));
+ const emptyState=!data.posts?.length?el('div','panel community-empty community-empty-welcome'):null;if(emptyState)emptyState.append(el('strong','','Esse espaço também é seu.'),el('p','','Compartilhe um momento, uma descoberta ou algo bom da sua semana. Toda boa conversa começa de algum lugar.'));if(emptyState)feed.append(emptyState);
  (data.posts||[]).forEach(post=>{
   const card=el('article','panel community-post'),top=el('div','community-post-top'),avatar=el('span','community-post-avatar',(post.name||'J').trim().slice(0,1).toUpperCase()),identity=el('div','community-post-identity');card.id='community-post-'+post.id;
   const createdAt=new Date(post.created_at),now=new Date(),sameDay=createdAt.toDateString()===now.toDateString(),yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1).toDateString()===createdAt.toDateString();
@@ -1938,22 +1938,27 @@ async function renderYouthCommunity(){
  setFeedSort('recent');
  const muralView=el('section','community-view community-mural-view');muralView.append(feed);
  const communityPrompts=[
-  'Qual pequeno hábito tem ajudado você a se aproximar de Deus?',
-  'Que trecho da Bíblia falou com você nesta semana?',
-  'Qual foi uma atitude de alguém da juventude que te inspirou?',
-  'O que você aprendeu recentemente e gostaria de compartilhar?',
-  'Qual motivo de gratidão você quer deixar registrado hoje?'
- ];
+  'Qual foi uma coisa boa que aconteceu com você nesta semana?',
+  'Que música você está ouvindo bastante ultimamente?',
+  'Tem algum versículo ou frase que ficou na sua cabeça esses dias?',
+  'O que você gostaria que a juventude fizesse junto no próximo encontro?',
+  'Qual foi uma atitude simples de alguém que fez diferença no seu dia?',
+  'Se pudesse indicar um filme, série ou livro para a galera, qual seria?',
+  'O que você aprendeu recentemente e gostaria de dividir?',
+  'Qual lembrança de um encontro da juventude sempre faz você sorrir?',
+  'Tem algum motivo de gratidão que você quer compartilhar hoje?',
+  'O que ajuda você a recarregar as energias depois de uma semana corrida?' ];
  const dayNumber=Math.floor((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(new Date().getFullYear(),0,1))/86400000);
  const dailyPrompt=communityPrompts[dayNumber%communityPrompts.length];
  const promptCard=el('section','community-prompt-card');
  const promptCopy=el('div','community-prompt-copy');
- promptCopy.append(el('span','eyebrow','PARA CONVERSAR HOJE'),el('h3','','Uma pergunta para aproximar a galera'),el('p','',dailyPrompt),el('small','','Compartilhe uma foto e conte sua resposta no mural.'));
- const promptAction=btn('Compartilhar minha resposta  →',()=>{caption.value=dailyPrompt+'\\n\\n';showCommunityView('create');caption.focus()},'community-prompt-action');
+ promptCopy.append(el('span','eyebrow','UM PAPO PRA COMEÇAR'),el('h3','','Se quiser, comece por aqui.'),el('p','',dailyPrompt),el('small','','Responda do seu jeito e escolha uma foto para compartilhar no mural.'));
+ const promptAction=btn('Puxar esse papo  →',()=>{caption.value=dailyPrompt+'\\n\\n';showCommunityView('create');caption.focus()},'community-prompt-action');
  promptCard.append(promptCopy,promptAction);
  const createView=el('section','community-view community-create-view');createView.hidden=true;createView.append(createPanel);
  const extrasView=el('section','community-view community-extras-view');extrasView.hidden=true;extrasView.append(weeklyCard,studySection,devotionalForm);
  function showCommunityView(view){muralView.hidden=view!=='mural';createView.hidden=view!=='create';extrasView.hidden=view!=='extras';communityToolsMenu.hidden=true;communityToolsToggle.setAttribute('aria-expanded','false');if(view==='create')caption.focus()}
+ if(emptyState){const startPosting=btn('Compartilhar primeiro momento  →',()=>showCommunityView('create'),'primary small-button community-empty-action');emptyState.append(startPosting)}
  muralView.insertBefore(promptCard,feed);
  const communityTools=el('div','community-tools-fab');
  const communityToolsMenu=el('div','community-tools-fab-menu');communityToolsMenu.hidden=true;
