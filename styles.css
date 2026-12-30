@@ -4631,3 +4631,109 @@ body.community-tools-active>.community-tools-fab{display:flex!important}
 
 #youth-view .community-chat-hide{display:block;margin:5px 0 0 auto;padding:3px 6px!important;min-height:0!important;border:0!important;background:transparent!important;color:#9a7180!important;font-size:9px!important;box-shadow:none!important}
 #youth-view .community-chat-hide:hover{color:#a33f57!important;text-decoration:underline}
+
+
+/* v274 — direção visual inspirada no Radar: editorial quente, leve e organizado.
+   Mantém a identidade IPR Soifortes e não altera estrutura, ações ou navegação. */
+#youth-home{
+ --home-ink:#302a2b;--home-muted:#81766f;--home-accent:#c96c3d;
+ --home-accent-dark:#9e4f2c;--home-line:#eee2d7;
+ color:var(--home-ink)!important;
+}
+#youth-home .youth-home-intro{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ min-height:210px!important;margin:0 0 17px!important;padding:27px 30px!important;
+ border:1px solid #f0d7c5!important;border-radius:23px!important;
+ background:linear-gradient(112deg,#fff0e4 0%,#ffe4d1 63%,#ffdbc0 100%)!important;
+ box-shadow:0 12px 30px rgba(117,70,39,.08)!important;
+}
+#youth-home .youth-home-intro:before{
+ content:"";position:absolute;z-index:-1;width:245px;height:245px;right:28px;top:-18px;
+ border:1px dashed rgba(190,112,67,.32);border-radius:50%;
+ box-shadow:0 0 0 22px rgba(255,255,255,.12),0 0 0 48px rgba(255,255,255,.08);
+}
+#youth-home .youth-home-intro:after{
+ content:"✦";position:absolute;z-index:-1;right:104px;top:37px;
+ color:rgba(197,105,57,.22);font:100px/1 Georgia,serif;transform:rotate(-12deg);
+}
+#youth-home .youth-home-intro .eyebrow{
+ display:inline-flex!important;align-items:center!important;gap:8px!important;
+ color:#ad6038!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.7px!important;
+}
+#youth-home .youth-home-intro .eyebrow:before{content:"";width:19px;height:2px;border-radius:4px;background:#d88754}
+#youth-home .youth-home-intro h2{
+ position:relative;z-index:1;max-width:570px;margin:9px 0 7px!important;
+ color:#342b29!important;-webkit-text-fill-color:#342b29!important;
+ font:850 clamp(25px,4vw,34px)/1.12 Manrope,sans-serif!important;letter-spacing:-1.1px!important;
+}
+#youth-home .youth-home-intro p{
+ position:relative;z-index:1;max-width:520px;margin:0!important;
+ color:#786357!important;-webkit-text-fill-color:#786357!important;
+ font-size:12px!important;line-height:1.65!important;
+}
+#youth-home .youth-home-notices,
+#youth-home .content-grid>article,
+#youth-home .youth-home-community,
+#youth-home .youth-support-panel{
+ border:1px solid var(--home-line)!important;border-radius:17px!important;
+ background:#fff!important;color:var(--home-ink)!important;
+ box-shadow:0 9px 27px rgba(72,49,34,.055)!important;
+}
+#youth-home .youth-home-notices{padding:20px 22px!important}
+#youth-home .youth-home-section-heading{align-items:center!important}
+#youth-home .eyebrow{color:#b96b43!important;letter-spacing:1.5px!important}
+#youth-home h2,#youth-home h3{color:#342d2a!important}
+#youth-home .muted{color:#81766f!important}
+#youth-home .youth-home-section-heading h2{font:800 18px/1.25 Manrope,sans-serif!important;letter-spacing:-.35px}
+#youth-home .youth-home-section-heading p{font-size:11px!important}
+#youth-home .youth-home-notices .secondary,
+#youth-home .content-grid>article .secondary,
+#youth-home .youth-home-community .secondary,
+#youth-home .youth-support-panel .secondary{
+ background:#fff5ed!important;border:1px solid #f1dfd1!important;color:#a65b35!important;
+ box-shadow:none!important;border-radius:10px!important;font-weight:800!important;
+}
+#youth-home .content-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;margin-top:14px!important;
+}
+#youth-home .content-grid>article{padding:19px!important;min-width:0!important}
+#youth-home .content-grid>article .eyebrow{font-size:9px!important}
+#youth-home .content-grid>article h2{font:800 16px/1.3 Manrope,sans-serif!important;margin:7px 0!important}
+#youth-home .content-grid>article p,
+#youth-home .content-grid>article #youth-daily-word{color:#786f69!important;font-size:11px!important;line-height:1.6!important}
+#youth-home .content-grid>article.verse-of-day{
+ background:linear-gradient(145deg,#263c4b 0%,#344f5c 100%)!important;
+ border:1px solid #314d5b!important;color:#fff!important;
+ box-shadow:0 10px 24px rgba(37,60,73,.14)!important;
+}
+#youth-home .content-grid>article.verse-of-day .eyebrow{color:#f2c78d!important}
+#youth-home .content-grid>article.verse-of-day h2,
+#youth-home .content-grid>article.verse-of-day p,
+#youth-home .content-grid>article.verse-of-day .muted{color:#f8f3eb!important;-webkit-text-fill-color:#f8f3eb!important}
+#youth-home .content-grid>article.youth-home-devotional{background:linear-gradient(145deg,#fff9f1,#fff)!important;border-color:#f0e1d1!important}
+#youth-home .content-grid>article.youth-home-study{background:linear-gradient(145deg,#f4f1ed,#fff)!important;border-color:#e9e2da!important}
+#youth-home .youth-home-community{margin-top:14px!important;padding:20px 22px!important}
+#youth-home .youth-home-community-identity{color:#443a35!important}
+#youth-home .youth-home-community-caption{color:#6f655f!important}
+#youth-home .youth-home-community-empty p{color:#81766f!important}
+#youth-home .youth-home-community-image{border-radius:12px!important}
+#youth-home .youth-support-panel{padding:15px 18px!important}
+#youth-home .youth-support-details summary strong{color:#3d332e!important}
+#youth-home .youth-support-details summary small{color:#81766f!important}
+#youth-home .home-journey-grid{margin:14px 0 18px!important}
+@media(max-width:700px){
+ #youth-home .youth-home-intro{min-height:0!important;padding:22px 19px!important;border-radius:19px!important}
+ #youth-home .youth-home-intro:before{width:155px;height:155px;right:-35px;top:0}
+ #youth-home .youth-home-intro:after{right:34px;top:38px;font-size:70px}
+ #youth-home .youth-home-intro h2{max-width:75%;font-size:25px!important}
+ #youth-home .youth-home-intro p{max-width:88%;font-size:11px!important}
+ #youth-home .youth-home-notices,#youth-home .youth-home-community{padding:16px!important}
+ #youth-home .content-grid{grid-template-columns:1fr 1fr!important;gap:9px!important}
+ #youth-home .content-grid>article{padding:15px!important}
+ #youth-home .content-grid>article h2{font-size:14px!important}
+}
+@media(max-width:390px){
+ #youth-home .content-grid{grid-template-columns:1fr!important}
+ #youth-home .youth-home-intro h2{max-width:100%;font-size:24px!important}
+ #youth-home .youth-home-intro p{max-width:100%}
+}
